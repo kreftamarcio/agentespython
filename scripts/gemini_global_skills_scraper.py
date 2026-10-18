@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
 """
-Gemini Global Skills Scraper & Harvester
-----------------------------------------
-Specialized engine for Google Antigravity & Google Gemini Pro.
-Discovers, extracts, compresses and installs the highest-rated Gemini
-and Antigravity agent skills directly into the private hub with maximum
-token economy.
+Gemini & Antigravity Authenticated API Skills Harvester
+------------------------------------------------------
+Uses authenticated GitHub API to discover, extract, token-optimize
+and install the world's highest-tier skills for Google Antigravity & Gemini.
 """
 
 import argparse
+import base64
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -24,15 +21,17 @@ HUB_SKILLS = HUB_ROOT / "skills"
 AGENTS_SKILLS = HUB_ROOT / ".agents" / "skills"
 WORKSPACE_ROOT = Path("/home/doido/ai-skills-workspace")
 
-# Top Curated Gemini & Antigravity Repositories
-CURATED_GEMINI_REPOS = [
-    ("rominirani/antigravity-skills", "Antigravity & Gemini CLI skills por Google Dev Advocate"),
-    ("rmyndharis/antigravity-skills", "Curated Agent Skills para Google Antigravity IDE"),
-    ("google-labs-code/stitch-skills", "Google Labs Stitch Design & UI Skills"),
-    ("google/skills", "Google Official Agent Skills (Identity, Cloud, Ads)"),
-    ("compnew2006/Spec-Kit-Antigravity-Skills", "Spec-Driven Development para Antigravity"),
-    ("nroadley/Creating-Oneshot-Hero-Landing-Pages", "Omni Visual Parallax Landing Page Skill"),
-    ("WilkoMarketing/antigravity-n8n-skills", "Antigravity n8n Automation Skills")
+# Top Repositories in the World for Gemini & Antigravity
+TOP_WORLD_GEMINI_REPOS = [
+    "google-gemini/gemini-skills",
+    "rominirani/antigravity-skills",
+    "rmyndharis/antigravity-skills",
+    "google/skills",
+    "google-labs-code/stitch-skills",
+    "compnew2006/Spec-Kit-Antigravity-Skills",
+    "gemini-cli-extensions/conductor",
+    "WilkoMarketing/antigravity-n8n-skills",
+    "nroadley/Creating-Oneshot-Hero-Landing-Pages"
 ]
 
 
@@ -71,7 +70,6 @@ def extract_or_build_frontmatter(content: str, fallback_name: str, fallback_desc
             if desc_m:
                 frontmatter["description"] = desc_m.group(1).strip().strip('"\'')
 
-    # Ensure description is concise and high density
     desc = frontmatter.get("description", fallback_desc)
     if not desc or desc.lower() == "none":
         first_line = [l for l in body.split('\n') if l.strip() and not l.startswith('#')]
@@ -87,7 +85,9 @@ def install_skill(skill_name: str, skill_content: str, description: str = "") ->
     target_dir.mkdir(parents=True, exist_ok=True)
     target_file = target_dir / "SKILL.md"
 
-    fm, body = extract_or_build_frontmatter(skill_content, clean_name, description or f"Skill otimizada para Google Gemini: {clean_name}")
+    fm, body = extract_or_build_frontmatter(
+        skill_content, clean_name, description or f"Skill otimizada para Google Gemini: {clean_name}"
+    )
     cleaned_body = clean_markdown_bloat(body)
 
     final_content = f"""---
@@ -109,92 +109,69 @@ description: {fm['description']}
     return target_file
 
 
-def harvest_local_source(source_path: Path, prefix: str = "") -> int:
-    """Harvests skills from a local directory."""
-    count = 0
-    if not source_path.exists():
-        return 0
-
-    print(f"[*] Inspecionando fonte local: {source_path.name}...")
-    for root, _, files in os.walk(source_path):
-        for f in files:
-            if f.lower() == "skill.md":
-                skill_file = Path(root) / f
-                parent_name = skill_file.parent.name
-                skill_name = f"{prefix}-{parent_name}" if prefix else parent_name
-                try:
-                    content = skill_file.read_text(encoding='utf-8', errors='replace')
-                    install_skill(skill_name, content)
-                    print(f"  [✓] Instalada: {sanitize_skill_name(skill_name)}")
-                    count += 1
-                except Exception as e:
-                    print(f"  [!] Erro ao instalar {skill_name}: {e}")
-    return count
+def fetch_gh_api_tree(owner: str, repo: str) -> List[dict]:
+    """Fetches recursive tree via authenticated GitHub API."""
+    for branch in ["main", "master"]:
+        try:
+            cmd = ["gh", "api", f"repos/{owner}/{repo}/git/trees/{branch}?recursive=1", "-q", ".tree[]"]
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+            files = []
+            for line in res.stdout.strip().split('\n'):
+                if line:
+                    files.append(json.loads(line))
+            if files:
+                return files
+        except Exception:
+            continue
+    return []
 
 
-def harvest_github_repo(repo: str, max_skills: int = 15) -> int:
-    """Clones shallowly and extracts all SKILL.md files from a GitHub repository."""
-    print(f"\n[*] Conectando ao repositório GitHub: {repo}...")
-    count = 0
-    with tempfile.TemporaryDirectory() as tmpdir:
-        cmd = ["git", "clone", "--depth", "1", f"https://github.com/{repo}.git", tmpdir]
-        res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-        if res.returncode != 0:
-            print(f"[!] Falha ao clonar {repo}: {res.stderr.strip()[:100]}")
-            return 0
-
-        repo_slug = sanitize_skill_name(repo.split('/')[-1])
-        tmp_path = Path(tmpdir)
-        for root, _, files in os.walk(tmp_path):
-            if count >= max_skills:
-                break
-            for f in files:
-                if f.lower() == "skill.md":
-                    skill_file = Path(root) / f
-                    parent_name = skill_file.parent.name
-                    skill_name = f"{repo_slug}-{parent_name}" if parent_name != "skills" else f"{repo_slug}-core"
-                    try:
-                        content = skill_file.read_text(encoding='utf-8', errors='replace')
-                        install_skill(skill_name, content)
-                        print(f"  [✓] Skill importada com sucesso: {sanitize_skill_name(skill_name)}")
-                        count += 1
-                        if count >= max_skills:
-                            break
-                    except Exception as e:
-                        print(f"  [!] Erro ao processar {skill_file}: {e}")
-
-    return count
-
-
-def search_and_harvest_github(query: str, limit_repos: int = 3, skills_per_repo: int = 5) -> int:
-    """Searches GitHub for top skills repos and harvests them."""
-    print(f"[*] Buscando repositórios no GitHub para a query: '{query}'...")
-    cmd = [
-        "gh", "search", "repos", query,
-        "--sort", "stars",
-        "--order", "desc",
-        "--limit", str(limit_repos),
-        "--json", "fullName,stargazersCount,description"
-    ]
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    if res.returncode != 0:
-        print(f"[!] Erro ao buscar no GitHub: {res.stderr}")
-        return 0
-
+def fetch_gh_api_content(owner: str, repo: str, file_path: str) -> str:
+    """Fetches file content via authenticated GitHub API."""
     try:
-        repos = json.loads(res.stdout)
+        cmd = ["gh", "api", f"repos/{owner}/{repo}/contents/{file_path}", "-q", ".content"]
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+        return base64.b64decode(res.stdout.strip()).decode('utf-8', errors='replace')
     except Exception:
+        return ""
+
+
+def harvest_repo_authenticated(repo_full_name: str, max_skills: int = 25) -> int:
+    """Scrapes skills from GitHub using the authenticated gh API."""
+    print(f"\n[🔑 API AUTENTICADA] Escaneando {repo_full_name} via GitHub REST API...")
+    parts = repo_full_name.split('/')
+    if len(parts) != 2:
+        return 0
+    owner, repo = parts
+
+    tree = fetch_gh_api_tree(owner, repo)
+    if not tree:
+        print(f"  [!] Árvore vazia ou repositório não acessível: {repo_full_name}")
         return 0
 
-    total_harvested = 0
-    for r in repos:
-        name = r.get("fullName")
-        stars = r.get("stargazersCount", 0)
-        desc = r.get("description", "")
-        print(f"\n[★] Repositório encontrado: {name} (⭐ {stars}) — {desc[:80]}")
-        total_harvested += harvest_github_repo(name, max_skills=skills_per_repo)
+    skill_files = [item["path"] for item in tree if item.get("path", "").lower().endswith("skill.md")]
+    print(f"  [★] {len(skill_files)} arquivo(s) SKILL.md encontrados na árvore do repo.")
 
-    return total_harvested
+    count = 0
+    repo_slug = sanitize_skill_name(repo)
+
+    for path in skill_files:
+        if count >= max_skills:
+            break
+        
+        # Name formulation
+        parent_name = path.split('/')[-2] if '/' in path else "core"
+        if parent_name == "skills":
+            parent_name = path.split('/')[-1].replace('.md', '')
+        
+        skill_name = f"{repo_slug}-{parent_name}"
+        content = fetch_gh_api_content(owner, repo, path)
+        if content and len(content.strip()) > 30:
+            install_skill(skill_name, content)
+            print(f"    [✓] Instalada: {sanitize_skill_name(skill_name)} (via API)")
+            count += 1
+
+    return count
 
 
 def sync_all_agents_symlinks() -> int:
@@ -211,71 +188,40 @@ def sync_all_agents_symlinks() -> int:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Gemini Global Skills Scraper & Harvester para Antigravity")
-    parser.add_argument("--all", action="store_true", help="Importa o acervo global completo de skills para Gemini e Antigravity")
-    parser.add_argument("--google-official", action="store_true", help="Importa skills oficiais do ecossistema Google")
-    parser.add_argument("--antigravity-top", action="store_true", help="Importa top skills da comunidade Antigravity IDE")
-    parser.add_argument("--repo", help="Importa skills de um repositório GitHub específico (ex: 'owner/repo')")
-    parser.add_argument("--local", help="Importa skills de um diretório local")
-    parser.add_argument("--search", help="Busca repositórios no GitHub e extrai as melhores skills")
-    parser.add_argument("--sync", action="store_true", help="Sincroniza todos os symlinks em .agents/skills")
-    parser.add_argument("--list", action="store_true", help="Lista todas as skills atualmente instaladas no hub")
-
+    parser = argparse.ArgumentParser(description="Scraper Autenticado de Skills para Antigravity & Google Gemini")
+    parser.add_argument("--top-world", action="store_true", help="Varre a lista dos melhores repositórios do mundo para Gemini & Antigravity via API autenticada")
+    parser.add_argument("--repo", help="Repositório GitHub específico para extrair skills via API autenticada (ex: 'google-gemini/gemini-skills')")
+    parser.add_argument("--sync", action="store_true", help="Sincroniza symlinks no diretório .agents/skills")
     args = parser.parse_args()
 
     print("╔══════════════════════════════════════════════════════════╗")
-    print("║     🧙 GEMINI GLOBAL SKILLS SCRAPER & HARVESTER         ║")
-    print("╚══════════════════════════════════════════════════════════╝\n")
+    print("║   🧙 GEMINI & ANTIGRAVITY AUTHENTICATED API HARVESTER    ║")
+    print("╚══════════════════════════════════════════════════════════╝")
+
+    # Verify gh auth
+    try:
+        auth_check = subprocess.run(["gh", "auth", "status"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if "Logged in to github.com" in auth_check.stdout or "Logged in to github.com" in auth_check.stderr:
+            print("[✓] GitHub API Autenticada Ativa (Limite: 5.000 requisições/hora)\n")
+        else:
+            print("[!] Aviso: GitHub CLI não autenticado, usando requisições públicas.")
+    except Exception as e:
+        print(f"[!] Erro ao checar autenticação: {e}")
 
     total = 0
-
-    if args.google_official or args.all:
-        print("═══ IMPORTANDO SKILLS OFICIAIS DO GOOGLE & STITCH ═══")
-        # Local Google Skills
-        local_google = WORKSPACE_ROOT / "02_agent_skills_e_harnesses" / "google-skills"
-        total += harvest_local_source(local_google, prefix="google")
-        
-        # Local Stitch Skills (Google Labs)
-        local_stitch = WORKSPACE_ROOT / "02_agent_skills_e_harnesses" / "stitch-skills"
-        total += harvest_local_source(local_stitch, prefix="stitch")
-
-    if args.antigravity_top or args.all:
-        print("\n═══ IMPORTANDO SKILLS DE ALTA PERFORMANCE DO ANTIGRAVITY ═══")
-        # Local Everything Antigravity
-        local_antigravity = WORKSPACE_ROOT / "02_agent_skills_e_harnesses" / "everything-antigravity"
-        total += harvest_local_source(local_antigravity, prefix="antigravity")
-
-        # GitHub Repos
-        for r_name, r_desc in [
-            ("rominirani/antigravity-skills", "Google Dev Advocate Skills"),
-            ("compnew2006/Spec-Kit-Antigravity-Skills", "Antigravity Spec-Kit")
-        ]:
-            total += harvest_github_repo(r_name, max_skills=6)
-
     if args.repo:
-        total += harvest_github_repo(args.repo)
+        total += harvest_repo_authenticated(args.repo)
+    elif args.top_world or len(sys.argv) == 1:
+        print("═══ INICIANDO VARREDURA DOS MELHORES REPOSITÓRIOS DO MUNDO ═══")
+        for repo in TOP_WORLD_GEMINI_REPOS:
+            total += harvest_repo_authenticated(repo)
 
-    if args.local:
-        total += harvest_local_source(Path(args.local))
-
-    if args.search:
-        total += search_and_harvest_github(args.search)
-
-    # Always ensure symlinks are synced
     synced = sync_all_agents_symlinks()
-
-    if args.list or total > 0 or len(sys.argv) == 1:
-        print(f"\n[✓] Operação concluída. Total de skills ativas no Hub: {synced}")
-        print("\n=== SKILLS DO GEMINI REGISTRADAS NO HUB ===")
-        for d in sorted(HUB_SKILLS.iterdir()):
-            if d.is_dir() and (d / "SKILL.md").exists():
-                name = d.name
-                desc = "Sem descrição"
-                for line in (d / "SKILL.md").read_text(encoding='utf-8', errors='ignore').split('\n')[:8]:
-                    if line.startswith("description:"):
-                        desc = line.replace("description:", "").strip()
-                        break
-                print(f"  • \033[1;36m{name:<38}\033[0m {desc[:75]}")
+    print("\n" + "="*70)
+    print(f"VARREDURA AUTENTICADA CONCLUÍDA")
+    print(f"Novas skills importadas nesta rodada: {total}")
+    print(f"Total de skills ativas e integradas no Hub: {synced}")
+    print("="*70)
 
 
 if __name__ == "__main__":
