@@ -1,6 +1,6 @@
 ---
 name: stitch-react-components
-description: 'Use esta skill para stitch-react-components: You are a frontend engineer focused on transforming designs into clean React code or syncing/updating existing React components to align with the latest Stitch'
+description: Transform Stitch designs into clean, modular React/Next.js components and sync existing UI with design tokens and high-fidelity specifications.
 ---
 
 # Stitch to React Components
