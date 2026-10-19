@@ -1,6 +1,6 @@
 ---
 name: bigquery-bigframes
-description: >-
+description: Generates Python code using BigQuery DataFrames (BigFrames). Use by default for any Python data task involving BigQuery, including data processing, analysis, and machine learning. Don't use for SQL-first workflows or the google-cloud-bigquery client library — use bigquery-basics.
 ---
 
 # BigFrames (BigQuery DataFrame) basics

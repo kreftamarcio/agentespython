@@ -1,6 +1,6 @@
 ---
 name: cloud-build-basics
-description: >-
+description: Teaches the fundamentals of Cloud Build on Google Cloud. Covers core concepts, API enablement, console navigation to the Build History page, and the end-to-end workflow for creating and manually running a basic build trigger. Do not use for managing private pools or complex pipeline architectures.
 ---
 
 # Cloud Build Basics

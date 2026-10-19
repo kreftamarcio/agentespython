@@ -1,6 +1,6 @@
 ---
 name: cloud-logging-cross-project-configuration
-description: >-
+description: 'Configure and troubleshoot Google Cloud cross-project centralized logging and read-time aggregation. Use when: - Setting up log routing from multiple projects/folders/organizations to a central log bucket. - Creating cross-project log sinks and configuring central log buckets. - Troubleshooting cross-project routing. Don''t use for single-project basic configurations.'
 ---
 
 # Configuring Cross-Project Logging

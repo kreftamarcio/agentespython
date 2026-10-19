@@ -1,6 +1,6 @@
 ---
 name: arm-cortex-expert
-description: >
+description: 'Use esta skill para arm-cortex-expert: - Working on @arm-cortex-expert tasks or workflows'
 ---
 
 # @arm-cortex-expert

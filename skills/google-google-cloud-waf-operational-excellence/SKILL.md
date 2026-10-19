@@ -1,6 +1,6 @@
 ---
 name: google-cloud-waf-operational-excellence
-description: >-
+description: Generates operational guidance for CI/CD deployment pipelines, observability, monitoring, logging, and incident management on Google Cloud based on the design principles and recommendations in the Operational Excellence pillar of the Google Cloud Well-Architected Framework (WAF). Use when the user asks about operations-related topics like capacity management, change management, incident and problem management, configuration management, deployment automation using infrastructure as code (IaC), or operational health checks for Google Cloud workloads.
 ---
 
 # Google Cloud Well-Architected Framework skill for the Operational Excellence pillar

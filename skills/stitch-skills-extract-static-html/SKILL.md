@@ -1,6 +1,6 @@
 ---
-name: stitch::extract-static-html
-description: >-
+name: stitch-extract-static-html
+description: 'Use esta skill para stitch-skills-extract-static-html: Extract a self-contained static HTML file from any web application.'
 ---
 
 # Extract Static HTML

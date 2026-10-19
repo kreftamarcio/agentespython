@@ -1,6 +1,6 @@
 ---
 name: legacy-modernizer
-description: Refactor legacy codebases, migrate outdated frameworks, and
+description: 'Use esta skill para legacy-modernizer: - Working on legacy modernizer tasks or workflows'
 ---
 
 ## Use this skill when

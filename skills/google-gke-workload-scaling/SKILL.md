@@ -1,6 +1,6 @@
 ---
 name: gke-workload-scaling
-description: >-
+description: Manages scaling for GKE workloads using HPA and VPA. Use when configuring Horizontal Pod Autoscaler (HPA), configuring Vertical Pod Autoscaler (VPA), or applying best practices for GKE workload autoscaling. Do not use for cluster-level autoscaling (Cluster Autoscaler), static cluster sizing, or configuring node-level machine styles directly.
 ---
 
 # GKE Workload Scaling
