@@ -1,6 +1,6 @@
 ---
 name: antigravity-coding-standards
-description: 'Use esta skill para antigravity-coding-standards: **Use these standards to maintain high-quality code in the Antigravity ecosystem.**'
+description: High-quality code principles, clean naming conventions, modularity, error handling and performance standards for the Antigravity ecosystem.
 ---
 
 # Antigravity Coding Standards

@@ -1,6 +1,6 @@
 ---
 name: stitch-manage-design-system
-description: 'Use esta skill para stitch-manage-design-system: Create a "source of truth" for your project''s design language to ensure'
+description: Create and manage a single source of truth for design tokens, typography, colors, and layout rules to ensure consistency across Stitch screens.
 ---
 
 # Design-System
