@@ -1,6 +1,6 @@
 ---
 name: iam-helper-for-privileged-access-management
-description: >-
+description: Manages the end-to-end lifecycle of on-demand, temporary access using Privileged Access Manager (PAM). Use when a user asks to create, read, update, or delete PAM entitlements, request temporary access, or approve/deny pending PAM grants. Do NOT use for permanent IAM policy bindings, troubleshooting IAM permission errors, or general Google Cloud resource provisioning.
 ---
 
 # Privileged Access Manager (PAM)

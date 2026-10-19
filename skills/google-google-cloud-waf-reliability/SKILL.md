@@ -1,6 +1,6 @@
 ---
 name: google-cloud-waf-reliability
-description: >-
+description: Generates guidance for reliability, resilience, availability, redundancy, fault-tolerance, and disaster recovery (DR) for Google Cloud workloads based on the design principles and recommendations in the Google Cloud Well-Architected Framework. Use when the user asks to evaluate, design, or improve the reliability, resilience, availability, or disaster recovery capabilities of Google Cloud workloads.
 ---
 
 # Google Cloud Well-Architected Framework skill for the Reliability pillar

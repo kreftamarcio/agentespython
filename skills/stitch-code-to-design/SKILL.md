@@ -1,6 +1,6 @@
 ---
-name: stitch::code-to-design
-description: >-
+name: stitch-code-to-design
+description: 'Use esta skill para stitch-code-to-design: Transform your existing frontend code (React + Vite, Next.js, Angular, Vue, etc.) into a Stitch Design so you can iterate and improve it using Stitch.'
 ---
 
 # Code to Design

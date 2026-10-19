@@ -1,6 +1,6 @@
 ---
 name: gke-cluster-creation
-description: >-
+description: Plans and executes GKE cluster creation, provisioning, and production readiness audits using pre-defined templates (Autopilot, Standard Regional, GPU/AI Inference, AI Hypercompute). Use when creating GKE clusters, provisioning GKE environments, selecting cluster modes, or auditing GKE clusters. Don't use for application onboarding or deployment configuration (use gke-app-onboarding instead).
 ---
 
 # GKE Cluster Creation

@@ -1,6 +1,6 @@
 ---
 name: iam-helper-for-policy-simulator
-description: >-
+description: Safely simulates and applies Identity and Access Management (IAM) v1 (Allow) policy changes on Google Cloud. Uses the Policy Simulator to replay historical access logs against proposed policies to prevent breaking active workloads before applying the changes. Use when simulating or applying IAM v1 allow policies across Projects, Folders, or Organizations. Don't use for analyzing IAM v2 deny policies, VPC Service Controls, or performing general policy troubleshooting.
 ---
 
 # IAM Policy Simulator (v1 Allow)

@@ -1,6 +1,6 @@
 ---
 name: creating-oneshot-landing-pages
-description: >-
+description: 'Use esta skill para creating-oneshot-hero-landing-pages-core: An Antigravity skill to design and build video-driven parallax hero landing pages and looping motion showcases.'
 ---
 
 # Creating Oneshot Hero Landing Pages

@@ -1,6 +1,6 @@
 ---
 name: antigravity-coding-standards
-description: Skill otimizada para Google Gemini: antigravity-coding-standards
+description: 'Use esta skill para antigravity-coding-standards: **Use these standards to maintain high-quality code in the Antigravity ecosystem.**'
 ---
 
 # Antigravity Coding Standards

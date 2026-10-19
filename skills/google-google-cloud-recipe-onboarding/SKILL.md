@@ -1,6 +1,6 @@
 ---
 name: google-cloud-recipe-onboarding
-description: >-
+description: Guides a developer's first steps on Google Cloud, covering account creation, billing setup, project management, and deploying a first resource. Use when a new developer wants to initialize their first Google Cloud project, configure billing, and verify deployment. Don't use for enterprise organization setup (use Google Cloud Setup guided flow for that instead). Don't use for complex multi-project architectures.
 ---
 
 # Onboarding to Google Cloud

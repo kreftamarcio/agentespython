@@ -1,6 +1,6 @@
 ---
 name: dbt-sf-to-bq-translator
-description: >-
+description: Translates Snowflake dbt SQL models to Standardized BigQuery SQL. Handles SQL compilation, Jinja macro placeholder masking, BigQuery Translation Service migration workflows, AST-based config transformations, explicit type casting, JSON extraction standardization, and deduplication. Use when migrating Snowflake dbt pipelines or models to BigQuery on Google Cloud. Don't use for generic BigQuery queries or non-Snowflake SQL migrations.
 ---
 
 # dbt Snowflake to BigQuery Translator

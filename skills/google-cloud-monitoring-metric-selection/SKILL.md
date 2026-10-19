@@ -1,6 +1,6 @@
 ---
 name: cloud-monitoring-metric-selection
-description: >-
+description: Retrieve, query, and identify relevant Cloud Monitoring metric descriptors on Google Cloud for a service or resource (such as Compute Engine, Spanner, BigQuery, Cloud Run, Cloud SQL, Pub/Sub, Cloud Storage, etc.). Use when asked to find, list, search, or discover GCP metric types, names, kind/value schemas, or descriptors.
 ---
 
 # Metric Selection (Service Query & Local Keyword Filtering)

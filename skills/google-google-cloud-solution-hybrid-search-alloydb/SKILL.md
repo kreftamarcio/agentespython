@@ -1,6 +1,6 @@
 ---
 name: google-cloud-solution-hybrid-search-alloydb
-description: >-
+description: Discovers requirements and generates architectural, design, and deployment guidance for dynamic hybrid search systems by combining semantic search and keyword search. Optimized for AlloyDB hybrid search use cases in Google Cloud. Use when users need vector search combined with structured SQL filtering, faceted attributes, semantic reranking, in-database AI validation, or serverless hosting across transactional relational databases, analytical data warehouses, or managed database engines. DON'T use this skill for simple keyword-only search, or when a standalone non-relational vector database is required.
 ---
 
 # Dynamic Hybrid Search using AlloyDB

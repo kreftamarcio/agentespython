@@ -1,6 +1,6 @@
 ---
-name: stitch::manage-design-system
-description: >-
+name: stitch-manage-design-system
+description: 'Use esta skill para stitch-manage-design-system: Create a "source of truth" for your project''s design language to ensure'
 ---
 
 # Design-System

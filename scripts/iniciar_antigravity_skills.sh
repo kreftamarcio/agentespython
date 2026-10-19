@@ -244,7 +244,7 @@ sync_git_hub() {
         commit_msg="${commit_msg:-feat: update skills and token economy components}"
         git add .
         git commit -m "$commit_msg"
-        git push origin main
+        git push kreftamarcio main 2>/dev/null || git push origin main
         echo -e "${C_GREEN}✔ Sincronização concluída com sucesso!${C_RESET}"
     else
         echo -e "${C_GRAY}Sincronização abortada.${C_RESET}"

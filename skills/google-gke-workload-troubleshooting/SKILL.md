@@ -1,6 +1,6 @@
 ---
 name: gke-workload-troubleshooting
-description: >-
+description: Diagnoses GKE workload failures (CrashLoopBackOff, OOMKilled, ImagePullBackOff, Pending, etc.) via logs and events. Use when pods fail to start or crash repeatedly. Don't use for GKE cluster infrastructure provisioning, node pool creation, or non-Kubernetes Google Cloud services.
 ---
 
 # GKE Workload Troubleshooting Skill

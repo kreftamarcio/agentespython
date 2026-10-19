@@ -1,6 +1,6 @@
 ---
 name: spanner-basics
-description: >-
+description: Assists in provisioning instances and databases, designing performant schemas, and querying data in Cloud Spanner on Google Cloud. Use when designing primary keys, writing SQL queries or client library code, or diagnosing performance issues.
 ---
 
 # Spanner Basics

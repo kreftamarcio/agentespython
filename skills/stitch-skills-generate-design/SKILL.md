@@ -1,6 +1,6 @@
 ---
-name: stitch::generate-design
-description: >-
+name: stitch-generate-design
+description: 'Use esta skill para stitch-skills-generate-design: Create new design screens from text descriptions, images, or mockups, edit'
 ---
 
 # Generate Design

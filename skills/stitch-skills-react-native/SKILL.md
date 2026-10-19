@@ -1,6 +1,6 @@
 ---
-name: stitch::react-native
-description: >-
+name: stitch-react-native
+description: 'Use esta skill para stitch-skills-react-native: You are a mobile engineer focused on transforming Stitch web designs into clean, production-ready React Native code or syncing/updating existing native componen'
 ---
 
 # Stitch to React Native Components

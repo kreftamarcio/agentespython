@@ -1,6 +1,6 @@
 ---
-name: stitch::extract-design-md
-description: >-
+name: stitch-extract-design-md
+description: 'Use esta skill para stitch-extract-design-md: Analyze frontend source code to extract a comprehensive design system document'
 ---
 
 # Extract Design System from Frontend Code

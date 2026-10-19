@@ -1,6 +1,6 @@
 ---
-name: stitch::upload-to-stitch
-description: >-
+name: stitch-upload-to-stitch
+description: 'Use esta skill para stitch-skills-upload-to-stitch: Upload local assets (images, mockups, HTML, and markdown files) to a Stitch project using the'
 ---
 
 # Upload-to-Stitch

@@ -68,22 +68,43 @@ def parse_repo_identifier(input_str: str) -> tuple[str, str]:
     raise ValueError(f"Formato de repositório inválido: '{input_str}'. Use 'dono/repo' ou URL do GitHub.")
 
 
+def get_gh_env() -> dict:
+    """Ensures GH_TOKEN is resolved from environment or gh auth token."""
+    env = os.environ.copy()
+    token = env.get("GH_TOKEN") or env.get("GITHUB_TOKEN")
+    if not token:
+        try:
+            proc = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True)
+            token = proc.stdout.strip()
+            if token:
+                env["GH_TOKEN"] = token
+                env["GITHUB_TOKEN"] = token
+        except Exception:
+            pass
+    return env
+
+
 def fetch_file_content_gh(owner: str, repo: str, file_path: str) -> str:
-    """Fetches a file content using gh CLI or raw.githubusercontent.com."""
-    # Attempt 1: Try gh api
+    """Fetches a file content using authenticated gh CLI or raw.githubusercontent.com."""
+    env = get_gh_env()
+    # Attempt 1: Try gh api with auth
     try:
         cmd = ["gh", "api", f"repos/{owner}/{repo}/contents/{file_path}", "-q", ".content"]
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True, env=env)
         import base64
         return base64.b64decode(res.stdout.strip()).decode('utf-8', errors='replace')
     except Exception:
         pass
 
     # Attempt 2: Try raw.githubusercontent.com via urllib
+    token = env.get("GH_TOKEN") or env.get("GITHUB_TOKEN")
+    headers = {'User-Agent': 'Antigravity-Token-Optimizer'}
+    if token:
+        headers['Authorization'] = f"token {token}"
     for branch in ["main", "master"]:
         try:
             url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{file_path}"
-            req = urllib.request.Request(url, headers={'User-Agent': 'Antigravity-Token-Optimizer'})
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=10) as resp:
                 return resp.read().decode('utf-8', errors='replace')
         except Exception:
@@ -92,15 +113,32 @@ def fetch_file_content_gh(owner: str, repo: str, file_path: str) -> str:
 
 
 def fetch_repo_tree(owner: str, repo: str) -> list[dict]:
-    """Gets repository tree via gh api or fallback."""
+    """Gets repository tree via authenticated gh api or fallback."""
+    env = get_gh_env()
     for branch in ["main", "master"]:
+        # Attempt A: Direct JSON array parse (10x faster and zero line splitting errors)
+        try:
+            cmd = ["gh", "api", f"repos/{owner}/{repo}/git/trees/{branch}?recursive=1", "-q", ".tree"]
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True, env=env)
+            if res.stdout.strip():
+                data = json.loads(res.stdout.strip())
+                if isinstance(data, list) and data:
+                    return data
+        except Exception:
+            pass
+
+        # Attempt B: Line-by-line fallback
         try:
             cmd = ["gh", "api", f"repos/{owner}/{repo}/git/trees/{branch}?recursive=1", "-q", ".tree[]"]
-            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True, env=env)
             files = []
             for line in res.stdout.strip().split('\n'):
+                line = line.strip()
                 if line:
-                    files.append(json.loads(line))
+                    try:
+                        files.append(json.loads(line))
+                    except Exception:
+                        continue
             if files:
                 return files
         except Exception:
