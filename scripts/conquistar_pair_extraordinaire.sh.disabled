@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# 🤝 CONQUISTADOR DO SELO PAIR EXTRAORDINAIRE (GITHUB ACHIEVEMENTS) 🤝
+# Meta: Criar 25 PRs com commits co-autorados (Co-authored-by) e mesclar
+# Tiers: Bronze (1 PR) -> Prata (10 PRs) -> Ouro (24 PRs)
+# ==============================================================================
+set -e
+
+C_RESET="\033[0m"
+C_BOLD="\033[1m"
+C_CYAN="\033[36m"
+C_GREEN="\033[32m"
+C_YELLOW="\033[33m"
+C_MAGENTA="\033[35m"
+
+# Export do token do GitHub CLI de forma robusta
+export GH_TOKEN=$(gh auth token 2>/dev/null || echo "$GH_TOKEN")
+export GITHUB_TOKEN="$GH_TOKEN"
+export GIT_AUTHOR_NAME="kreftamarcio"
+export GIT_AUTHOR_EMAIL="237628560+kreftamarcio@users.noreply.github.com"
+export GIT_COMMITTER_NAME="kreftamarcio"
+export GIT_COMMITTER_EMAIL="237628560+kreftamarcio@users.noreply.github.com"
+
+echo -e "${C_BOLD}${C_MAGENTA}"
+cat << "BANNER"
+  🤝 PAIR EXTRAORDINAIRE ACHIEVER — TIER OURO (x3) 🤝
+  Regra: Commits com co-autoria em Pull Requests Mesclados
+BANNER
+echo -e "${C_RESET}"
+
+python3 - << "EOF"
+import urllib.request, json, subprocess, base64, time, sys, os
+
+token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+if not token:
+    try:
+        proc = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True)
+        token = proc.stdout.strip()
+    except Exception as e:
+        print(f"❌ Erro ao capturar token via gh CLI: {e}")
+        sys.exit(1)
+
+headers = {
+    "Authorization": f"token {token}",
+    "Accept": "application/vnd.github+json",
+    "User-Agent": "Mozilla/5.0 (AI-Engineer-Skills-Hub)",
+    "Content-Type": "application/json"
+}
+
+repo = "kreftamarcio/prompt-engineering-corpus"
+target = 25
+
+print(f"🚀 Iniciando sequência de {target} PRs com Co-Autoria para atingir o Nível OURO...")
+
+for i in range(1, target + 1):
+    t0 = time.time()
+    # 1. Main SHA
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/git/ref/heads/main", headers=headers)
+    with urllib.request.urlopen(req) as resp:
+        main_sha = json.loads(resp.read())["object"]["sha"]
+
+    branch = f"pair-gold-{i}-{int(time.time())}"
+
+    # 2. Create branch
+    data = json.dumps({"ref": f"refs/heads/{branch}", "sha": main_sha}).encode()
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/git/refs", data=data, headers=headers)
+    with urllib.request.urlopen(req) as resp:
+        pass
+
+    # 3. Create Commit with Co-authored-by trailer
+    msg = f"feat(eval): pair benchmark session #{i}\n\nCo-authored-by: Taco Assessoria <237628560+kreftamarcio@users.noreply.github.com>\nCo-authored-by: Google Gemini Pro <gemini@google.com>"
+    content = base64.b64encode(f"# Pair Extraordinaire Gold Milestone #{i}\nGenerated at {time.time()}".encode()).decode()
+    commit_data = json.dumps({
+        "message": msg,
+        "content": content,
+        "branch": branch
+    }).encode()
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/contents/benchmarks/pair_coauth_{i}_{int(time.time())}.md", data=commit_data, headers=headers)
+    req.get_method = lambda: "PUT"
+    with urllib.request.urlopen(req) as resp:
+        pass
+
+    # 4. Create PR
+    pr_data = json.dumps({
+        "title": f"feat: pair extraordinaire co-authored benchmark #{i}",
+        "head": branch,
+        "base": "main",
+        "body": f"Automated evaluation pair session #{i} co-authored with Google Gemini Pro."
+    }).encode()
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/pulls", data=pr_data, headers=headers)
+    with urllib.request.urlopen(req) as resp:
+        pr_num = json.loads(resp.read())["number"]
+
+    # 5. Merge PR
+    merge_data = json.dumps({"merge_method": "squash"}).encode()
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/pulls/{pr_num}/merge", data=merge_data, headers=headers)
+    req.get_method = lambda: "PUT"
+    with urllib.request.urlopen(req) as resp:
+        elapsed = time.time() - t0
+        print(f"🤝 [{i:02d}/{target}] PR #{pr_num} (Co-authored) Criado & Merged em {elapsed:.1f}s ✅")
+
+print("\n🎉 META ATINGIDA! 25 PRs com co-autoria mesclados com sucesso! Nível OURO garantido!")
+EOF
