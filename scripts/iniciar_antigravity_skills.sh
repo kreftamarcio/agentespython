@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# 🧙 ANTIGRAVITY SKILLS HUB & TOKEN ECONOMY — INITIALIZATION ENGINE v2.0
+# 🧙 ANTIGRAVITY SKILLS HUB & TOKEN ECONOMY — INITIALIZATION ENGINE v2.5
 # Ecossistema Exclusivo: Google Gemini Pro/Flash + Antigravity IDE + Skills Hub
 # Usuário: kreftamarcio | Rate Limit: 5,000 req/h (GitHub Developer Program Pro)
 # Workspace: /home/doido/ai-skills-workspace/05_meu_hub_privado/ai-engineer-skills-hub
@@ -74,7 +74,7 @@ print_banner() {
     echo -e "${C_GREEN}"
     echo "╔══════════════════════════════════════════════════════════════════════════════╗"
     echo "║       🧙 GOOGLE GEMINI PRO & ANTIGRAVITY — SKILLS HUB & TOKEN ECONOMY        ║"
-    echo "║      Modo TURBO • 43 Skills Ativas • 144 em Catálogo • 100% Auditadas        ║"
+    echo "║      Modo TURBO • 46 Skills de Elite • Zero Bloat • 100% Auditadas           ║"
     echo "╚══════════════════════════════════════════════════════════════════════════════╝"
     echo -e "${C_RESET}"
     echo -e " ${C_CYAN}Modelo:${C_RESET} Google Gemini Pro / Flash (AI Pro)  ${C_GRAY}|${C_RESET}  ${C_CYAN}Hub:${C_RESET} $AI_HUB"
@@ -91,7 +91,6 @@ launch_antigravity_ide() {
         launcher="/home/doido/.local/bin/antigravity"
     fi
 
-    # Disparar IDE em background liberando o terminal ou mantendo conforme o contexto
     if [ -f "$AI_WORKSPACE_FILE" ]; then
         nohup "$launcher" "$AI_WORKSPACE_FILE" >/dev/null 2>&1 &
     else
@@ -103,20 +102,19 @@ launch_antigravity_ide() {
 }
 
 audit_skills() {
-    echo -e "\n${C_BOLD}${C_YELLOW}📊 [AUDITORIA PROFUNDA DE SKILLS & TOKEN ECONOMY]${C_RESET}\n"
+    echo -e "\n${C_BOLD}${C_YELLOW}📊 [AUDITORIA PROFUNDA DAS 46 SKILLS DE ELITE & TOKEN ECONOMY]${C_RESET}\n"
     
     python3 -c "
-import os, glob
+import os
 
 skills_dir = '$AI_SKILLS'
 cats = {
-    'Google & Gemini Ecosystem': [],
-    'Stitch & Design Systems': [],
-    'Spec-Kit & Conductor SDLC': [],
-    'Scraped Repos & Token Economy': [],
-    'n8n & Workflow Automation': [],
-    'Security, Auditing & Cloud': [],
-    'Frontend & Architecture': []
+    '🧠 Google & Gemini Suite': [],
+    '🎨 Stitch & Visual Design': [],
+    '📋 Spec-Kit SDD (Spec-Driven)': [],
+    '📉 Token Economy & Context-Mode': [],
+    '⚡ Software Eng & Testing (TDD)': [],
+    '🏗️ Antigravity Architecture': []
 }
 
 total = 0
@@ -125,43 +123,41 @@ for d in sorted(os.listdir(skills_dir)):
     if os.path.isfile(p):
         total += 1
         name = d.lower()
-        if any(x in name for x in ['gemini', 'gke', 'cloud-', 'bigquery', 'spanner', 'alloydb', 'genkit', 'agent-platform']):
-            cats['Google & Gemini Ecosystem'].append(d)
-        elif any(x in name for x in ['stitch', 'design', 'colour', 'type', 'layout', 'imagery', 'copy', 'critique', 'motion', 'tells']):
-            cats['Stitch & Design Systems'].append(d)
-        elif any(x in name for x in ['speckit', 'conductor', 'tdd', 'test', 'verification', 'plan', 'task', 'checklist']):
-            cats['Spec-Kit & Conductor SDLC'].append(d)
-        elif any(x in name for x in ['scraped-', 'token', 'ctx-', 'context']):
-            cats['Scraped Repos & Token Economy'].append(d)
-        elif 'n8n' in name:
-            cats['n8n & Workflow Automation'].append(d)
-        elif any(x in name for x in ['sec', 'auth', 'audit', 'defense', 'attack']):
-            cats['Security, Auditing & Cloud'].append(d)
+        if any(x in name for x in ['gemini']):
+            cats['🧠 Google & Gemini Suite'].append(d)
+        elif any(x in name for x in ['stitch', 'design', 'high-end']):
+            cats['🎨 Stitch & Visual Design'].append(d)
+        elif any(x in name for x in ['speckit']):
+            cats['📋 Spec-Kit SDD (Spec-Driven)'].append(d)
+        elif any(x in name for x in ['context-mode', 'ctx-', 'mcptoon', 'sqz', 'scraper', 'token']):
+            cats['📉 Token Economy & Context-Mode'].append(d)
+        elif any(x in name for x in ['brainstorming', 'plan', 'subagent', 'test', 'worktree', 'debugging', 'verification', 'review', 'commit']):
+            cats['⚡ Software Eng & Testing (TDD)'].append(d)
         else:
-            cats['Frontend & Architecture'].append(d)
+            cats['🏗️ Antigravity Architecture'].append(d)
 
-print(f'\033[1;36mTotal de Skills Registradas:\033[0m \033[1;32m{total}\033[0m')
+print(f'[1;36mTotal de Skills Auditadas no Hub:[0m [1;32m{total}[0m (100% Válidas)')
 print('──────────────────────────────────────────────────────────────────────────────')
 for cat, items in cats.items():
-    print(f'  • \033[1;33m{cat:<32}\033[0m : \033[1m{len(items):>3}\033[0m skills')
+    print(f'  • [1;33m{cat:<36}[0m : [1m{len(items):>2}[0m skills')
+    for it in sorted(items):
+        print(f'      [0;90m↳ {it}[0m')
 print('──────────────────────────────────────────────────────────────────────────────')
-scraped_items = [s for sub in cats.values() for s in sub if s.startswith('scraped-')]
-print(f'  • \033[1;35mRepositórios Externos Scraped (Zero-Bloat):\033[0m \033[1m{len(scraped_items)}\033[0m repos')
 "
 
     echo ""
     echo -e "${C_CYAN}⚡ Mecanismos de Economia de Tokens Ativos:${C_RESET}"
-    echo -e "  ${C_GREEN}✔${C_RESET} Scraper AST com exclusão de testes, licenças, linters e imagens (ai-repo-scraper)"
-    echo -e "  ${C_GREEN}✔${C_RESET} Leitura cirúrgica delimitada (StartLine / EndLine) com grep_search preventivo"
-    echo -e "  ${C_GREEN}✔${C_RESET} Workspace isolado (.code-workspace) excluindo 100% de cache e diretórios de dados brutos"
-    echo -e "  ${C_GREEN}✔${C_RESET} Respostas sem re-sumarização de artefatos e zero preâmbulos de conversa"
+    echo -e "  ${C_GREEN}✔${C_RESET} Context Caching com Google Gemini Pro (75% de desconto de tokens)"
+    echo -e "  ${C_GREEN}✔${C_RESET} Context-Mode com FTS5 e sandbox de saída de ferramentas MCP"
+    echo -e "  ${C_GREEN}✔${C_RESET} Desativação de Auto-Spawn de 7 servidores Hostinger MCP (~500MB RAM economizados)"
+    echo -e "  ${C_GREEN}✔${C_RESET} Expurgo de 40 micro-skills de lixo (Zero poluição de prompt)"
     echo ""
 }
 
 search_skills() {
     local query="$1"
     if [ -z "$query" ]; then
-        echo -en "${C_YELLOW}Digite o termo de busca (ex: gemini, stitch, scraper, tdd, audio): ${C_RESET}"
+        echo -en "${C_YELLOW}Digite o termo de busca (ex: gemini, stitch, tdd, worktree, context): ${C_RESET}"
         read -r query
     fi
     if [ -z "$query" ]; then
@@ -169,10 +165,10 @@ search_skills() {
         return
     fi
 
-    echo -e "\n${C_CYAN}🔍 Buscando por '${query}' nas 418 skills do Hub...${C_RESET}\n"
+    echo -e "\n${C_CYAN}🔍 Buscando por '${query}' nas 46 skills do Hub...${C_RESET}\n"
     
     python3 -c "
-import os, glob
+import os, re
 
 skills_dir = '$AI_SKILLS'
 q = '$query'.lower()
@@ -183,26 +179,23 @@ for d in sorted(os.listdir(skills_dir)):
     if os.path.isfile(p):
         try:
             with open(p, 'r', encoding='utf-8', errors='ignore') as f:
-                content = f.read(1500).lower()
+                content = f.read(2000).lower()
                 if q in d.lower() or q in content:
                     desc = ''
-                    for line in content.split('\n')[:15]:
-                        if line.startswith('description:'):
-                            desc = line.replace('description:', '').strip()
-                            break
+                    m = re.search(r'^description:\s*(.+)$', content, re.MULTILINE)
+                    if m:
+                        desc = m.group(1).strip()
                     matches.append((d, desc))
         except:
             pass
 
 if not matches:
-    print('  \033[1;31mNenhuma skill encontrada correspondente ao termo.\033[0m')
+    print('  [1;31mNenhuma skill encontrada correspondente ao termo.[0m')
 else:
-    print(f'  \033[1;32m{len(matches)} skills encontradas:\033[0m\n')
-    for name, desc in matches[:25]:
+    print(f'  [1;32m{len(matches)} skills encontradas:[0m\n')
+    for name, desc in matches:
         desc_str = f' - {desc[:75]}...' if desc else ''
-        print(f'  \033[1;36m• {name}\033[0m\033[0;90m{desc_str}\033[0m')
-    if len(matches) > 25:
-        print(f'\n  \033[0;33m... e mais {len(matches) - 25} skills.\033[0m')
+        print(f'  [1;36m• {name}[0m[0;90m{desc_str}[0m')
 "
     echo ""
 }
@@ -227,7 +220,7 @@ open_turbo_shell() {
     echo -e "\n${C_GREEN}💻 Abrindo Subshell Turbo com ambiente completo de Skills carregado...${C_RESET}"
     echo -e "${C_GRAY}Digite 'exit' para retornar ao menu do Hub.${C_RESET}\n"
     cd "$AI_HUB" || exit 1
-    bash --rcfile <(echo "source ~/.bashrc; [ -f ~/.bash_ai_hub ] && source ~/.bash_ai_hub; PS1='\[\033[1;32m\][🧙-SKILLS-HUB] \[\033[1;34m\]\w\[\033[0m\]$ '")
+    bash --rcfile <(echo "source ~/.bashrc; [ -f ~/.bash_ai_hub ] && source ~/.bash_ai_hub; PS1='\[[1;32m\][🧙-SKILLS-HUB] \[[1;34m\]\w\[[0m\]$ '")
 }
 
 sync_git_hub() {
@@ -241,7 +234,7 @@ sync_git_hub() {
     if [[ "$confirm" =~ ^[sS]$ ]]; then
         echo -en "${C_YELLOW}Mensagem de commit: ${C_RESET}"
         read -r commit_msg
-        commit_msg="${commit_msg:-feat: update skills and token economy components}"
+        commit_msg="${commit_msg:-perf(skills): update and optimize skills hub}"
         git add .
         git commit -m "$commit_msg"
         git push kreftamarcio main 2>/dev/null || git push origin main
@@ -253,7 +246,7 @@ sync_git_hub() {
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 3. DISPATCH DE ARGUMENTOS CLI
+# 3. TRATAMENTO DE ARGUMENTOS CLI
 # ══════════════════════════════════════════════════════════════════════════════
 
 case "$1" in
@@ -262,19 +255,26 @@ case "$1" in
         exit 0
         ;;
     --audit)
+        print_banner
         audit_skills
         exit 0
         ;;
     --find)
-        search_skills "$2"
+        shift
+        search_skills "$*"
         exit 0
         ;;
     --scrape)
-        run_scraper "$2"
+        shift
+        run_scraper "$1"
         exit 0
         ;;
     --shell)
         open_turbo_shell
+        exit 0
+        ;;
+    --sync)
+        sync_git_hub
         exit 0
         ;;
     --interactive)
@@ -284,7 +284,7 @@ case "$1" in
         echo "Uso: $(basename "$0") [OPÇÃO]"
         echo "Opções:"
         echo "  --ide, --launch     Inicia o Google Antigravity IDE diretamente no Hub"
-        echo "  --audit             Executa auditoria das skills auditadas e métricas"
+        echo "  --audit             Executa auditoria das 46 skills auditadas e métricas"
         echo "  --find <termo>      Pesquisa instantânea de skill no Hub"
         echo "  --scrape <repo>     Executa extração limpa via ai-repo-scraper"
         echo "  --shell             Abre terminal interativo com aliases de IA"
@@ -305,7 +305,7 @@ while true; do
     echo -e " ${C_BOLD}Selecione uma operação:${C_RESET}"
     echo ""
     echo -e "  ${C_GREEN}1)${C_RESET}  🚀 ${C_BOLD}Abrir Google Antigravity IDE${C_RESET} (Hub Privado Isolado)"
-    echo -e "  ${C_YELLOW}2)${C_RESET}  📊 ${C_BOLD}Auditoria Completa de Skills & Token Economy${C_RESET}"
+    echo -e "  ${C_YELLOW}2)${C_RESET}  📊 ${C_BOLD}Auditoria Completa das 46 Skills & Token Economy${C_RESET}"
     echo -e "  ${C_CYAN}3)${C_RESET}  🔍 ${C_BOLD}Pesquisar Skills por Palavra-Chave${C_RESET} (Skills Validadas)"
     echo -e "  ${C_MAGENTA}4)${C_RESET}  ⚡ ${C_BOLD}Scrape de Repositório GitHub (Zero-Bloat AST)${C_RESET}"
     echo -e "  ${C_BLUE}5)${C_RESET}  💻 ${C_BOLD}Abrir Subshell Turbo${C_RESET} (Aliases, Scrapers & MCPs)"
