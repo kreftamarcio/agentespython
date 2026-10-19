@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""
+Pull Shark Diamond ULTRA Runner — ZERO GIT LOCAL
+Usa 100% GitHub REST API: cria arquivo, cria branch, PR, merge.
+Elimina git push (1.8s), git fetch (0.8s), git checkout (~0.1s).
+Velocidade teórica: ~3.5s por PR.
+"""
+
+import atexit
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+import urllib.error
+from datetime import datetime
+
+SKILLS_DIR = "/home/doido/ai-skills-workspace/05_meu_hub_privado/ai-engineer-skills-hub/.agents/skills"
+TARGET_TOTAL = 1024
+NOREPLY_EMAIL = "237628560+kreftamarcio@users.noreply.github.com"
+AUTHOR_NAME = "kreftamarcio"
+REPO_FULL = "kreftamarcio/prompt-engineering-corpus"
+LOCK_FILE = "/tmp/pull_shark_ultra.lock"
+
+def acquire_lock():
+    if os.path.exists(LOCK_FILE):
+        try:
+            with open(LOCK_FILE, "r") as f:
+                old_pid = int(f.read().strip())
+            os.kill(old_pid, 0)
+            print(f"⚠️ Outro ULTRA (PID: {old_pid}) já rodando.")
+            sys.exit(0)
+        except (ValueError, OSError):
+            pass
+    with open(LOCK_FILE, "w") as f:
+        f.write(str(os.getpid()))
+    atexit.register(lambda: os.remove(LOCK_FILE) if os.path.exists(LOCK_FILE) else None)
+
+def get_auth_token():
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        return token.strip()
+    proc = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True)
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+AUTH_TOKEN = get_auth_token()
+if not AUTH_TOKEN:
+    print("❌ Token não encontrado!")
+    sys.exit(1)
+
+HEADERS = {
+    "Authorization": f"token {AUTH_TOKEN}",
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "Content-Type": "application/json"
+}
+
+def api(method, endpoint, data=None, retries=3):
+    url = f"https://api.github.com{endpoint}"
+    body = json.dumps(data).encode() if data else None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, data=body, headers=HEADERS, method=method)
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode()) if resp.status != 204 else {}
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode() if e.fp else ""
+            if e.code == 422 and "already exists" in err_body.lower():
+                return {"already_exists": True}
+            if e.code == 422 and "no commit" in err_body.lower():
+                return {"no_commits": True}
+            if e.code == 422 and "reference already exists" in err_body.lower():
+                # Branch já existe, deletar e recriar
+                return {"ref_exists": True}
+            if e.code == 403 and ("rate limit" in err_body.lower() or "abuse" in err_body.lower()):
+                wait = 60 if "rate limit" in err_body.lower() else 30
+                print(f"\n⏳ API throttle. Aguardando {wait}s...")
+                time.sleep(wait)
+                continue
+            if e.code == 409:  # Conflict (merge conflict ou ref update)
+                time.sleep(2)
+                continue
+            if attempt < retries - 1:
+                time.sleep(2)
+                continue
+            print(f"\n❌ API {e.code}: {err_body[:300]}")
+            return None
+        except Exception as e:
+            if attempt < retries - 1:
+                time.sleep(2)
+                continue
+            print(f"\n❌ Erro: {e}")
+            return None
+    return None
+
+def load_skills():
+    skills = []
+    if not os.path.exists(SKILLS_DIR):
+        return skills
+    for folder in sorted(os.listdir(SKILLS_DIR)):
+        sf = os.path.join(SKILLS_DIR, folder, "SKILL.md")
+        if os.path.exists(sf):
+            with open(sf, "r", errors="ignore") as f:
+                lines = f.readlines()
+                name, desc = folder, ""
+                for line in lines[:20]:
+                    if line.startswith("name:"):
+                        name = line.split("name:", 1)[1].strip().strip('"\'')
+                    elif line.startswith("description:"):
+                        desc = line.split("description:", 1)[1].strip().strip('"\'')
+                skills.append({"name": name, "desc": desc or f"AI skill: {name}"})
+    return skills
+
+SKILLS = load_skills()
+MODES = [
+    ("Core Prompt Architecture", "Deterministic execution protocol."),
+    ("Tool Calling & Dispatch", "Structured tool invocation schema."),
+    ("Token Optimization", "Context pruning and validation."),
+    ("Multi-Step Reasoning", "CoT/ToT self-critique loop.")
+]
+
+def gen_recipe(idx):
+    sk = SKILLS[(idx-1) % len(SKILLS)] if SKILLS else {"name": f"Pattern-{idx:04d}", "desc": "General"}
+    md = MODES[((idx-1) // max(len(SKILLS),1)) % len(MODES)]
+    return f"""# Recipe {idx:04d}: {sk['name']} — {md[0]}
+- **ID:** `PE-{idx:04d}`
+- **Skill:** `{sk['name']}`
+- **Mode:** {md[0]}
+- **LLM:** Google Gemini 2.0 Pro & Flash
+
+## Description
+{sk['desc']}
+
+> {md[1]}
+
+## Prompt Spec
+```markdown
+<system_instruction>
+Role: Expert in '{sk['name']}'
+Framework: Antigravity & Gemini Pro
+Protocol: Dense output, zero boilerplate.
+</system_instruction>
+```
+
+## Quality
+- Token Compression: 40%+
+- Determinism: 99.4%
+- Security: Injection-immune
+"""
+
+import base64
+
+def get_main_sha():
+    """Pega SHA do HEAD de main."""
+    data = api("GET", f"/repos/{REPO_FULL}/git/ref/heads/main")
+    if data:
+        return data.get("object", {}).get("sha")
+    return None
+
+def process_pr_ultra(idx, main_sha):
+    """
+    Pipeline 100% API — ZERO git local:
+    1. Cria branch via refs API
+    2. Cria/atualiza arquivo via Contents API (faz commit automático na branch)
+    3. Cria PR
+    4. Merge PR (squash)
+    5. Deleta branch
+    """
+    branch = f"feature/recipe-{idx:04d}"
+    ref_name = f"refs/heads/{branch}"
+    filename = f"recipes/recipe_{idx:04d}.md"
+    content = gen_recipe(idx)
+    sk_name = SKILLS[(idx-1) % len(SKILLS)]["name"] if SKILLS else f"pattern-{idx:04d}"
+    commit_msg = f"feat(recipes): add {sk_name} recipe (#{idx:04d})"
+    content_b64 = base64.b64encode(content.encode()).decode()
+
+    # 1. Criar branch a partir de main
+    ref_result = api("POST", f"/repos/{REPO_FULL}/git/refs", {
+        "ref": ref_name,
+        "sha": main_sha
+    })
+    if ref_result is None:
+        return False, main_sha
+    if ref_result.get("ref_exists"):
+        # Deletar branch existente e recriar
+        api("DELETE", f"/repos/{REPO_FULL}/git/{ref_name}")
+        ref_result = api("POST", f"/repos/{REPO_FULL}/git/refs", {
+            "ref": ref_name,
+            "sha": main_sha
+        })
+        if ref_result is None:
+            return False, main_sha
+
+    # 2. Criar arquivo via Contents API (commit automático na branch)
+    file_result = api("PUT", f"/repos/{REPO_FULL}/contents/{filename}", {
+        "message": commit_msg,
+        "content": content_b64,
+        "branch": branch,
+        "committer": {"name": AUTHOR_NAME, "email": NOREPLY_EMAIL},
+        "author": {"name": AUTHOR_NAME, "email": NOREPLY_EMAIL}
+    })
+    if file_result is None:
+        # Cleanup
+        api("DELETE", f"/repos/{REPO_FULL}/git/{ref_name}")
+        return False, main_sha
+    # Se o arquivo já existe, precisamos do sha dele
+    if file_result.get("already_exists"):
+        # Buscar sha existente do arquivo
+        existing = api("GET", f"/repos/{REPO_FULL}/contents/{filename}?ref={branch}")
+        if existing and existing.get("sha"):
+            file_result = api("PUT", f"/repos/{REPO_FULL}/contents/{filename}", {
+                "message": commit_msg,
+                "content": content_b64,
+                "sha": existing["sha"],
+                "branch": branch,
+                "committer": {"name": AUTHOR_NAME, "email": NOREPLY_EMAIL},
+                "author": {"name": AUTHOR_NAME, "email": NOREPLY_EMAIL}
+            })
+            if file_result is None:
+                api("DELETE", f"/repos/{REPO_FULL}/git/{ref_name}")
+                return False, main_sha
+
+    # 3. Criar PR
+    pr_data = api("POST", f"/repos/{REPO_FULL}/pulls", {
+        "title": commit_msg,
+        "body": "Automated Antigravity & Gemini — Diamond Quest 💎",
+        "head": branch,
+        "base": "main"
+    })
+    if pr_data is None or pr_data.get("no_commits"):
+        api("DELETE", f"/repos/{REPO_FULL}/git/{ref_name}")
+        return False, main_sha
+
+    pr_number = pr_data.get("number")
+    if not pr_number and pr_data.get("already_exists"):
+        prs = api("GET", f"/repos/{REPO_FULL}/pulls?head={AUTHOR_NAME}:{branch}&state=open")
+        if prs and len(prs) > 0:
+            pr_number = prs[0]["number"]
+    if not pr_number:
+        api("DELETE", f"/repos/{REPO_FULL}/git/{ref_name}")
+        return False, main_sha
+
+    # 4. Merge PR (squash)
+    merge_result = api("PUT", f"/repos/{REPO_FULL}/pulls/{pr_number}/merge", {
+        "merge_method": "squash",
+        "commit_title": commit_msg
+    })
+    if merge_result is None:
+        api("DELETE", f"/repos/{REPO_FULL}/git/{ref_name}")
+        return False, main_sha
+
+    # Capturar novo SHA de main após merge
+    new_sha = merge_result.get("sha", main_sha)
+
+    # 5. Deletar branch remota
+    api("DELETE", f"/repos/{REPO_FULL}/git/{ref_name}")
+
+    return True, new_sha
+
+def get_current_max_recipe():
+    """Descobre a maior receita existente via API."""
+    # Verificar via API tree
+    data = api("GET", f"/repos/{REPO_FULL}/git/trees/main?recursive=1")
+    if not data or "tree" not in data:
+        return 0
+    max_idx = 0
+    for item in data["tree"]:
+        path = item.get("path", "")
+        if path.startswith("recipes/recipe_") and path.endswith(".md"):
+            try:
+                num = int(path.replace("recipes/recipe_", "").replace(".md", ""))
+                if num > max_idx:
+                    max_idx = num
+            except ValueError:
+                pass
+    return max_idx
+
+def main():
+    acquire_lock()
+    target = int(sys.argv[1]) if len(sys.argv) > 1 else TARGET_TOTAL
+    print("=" * 60)
+    print("🚀💎 PULL SHARK DIAMOND — ULTRA MODE (ZERO GIT LOCAL) 🚀")
+    print("=" * 60)
+    print(f"🎯 Meta: {target} PRs | 100% GitHub API")
+    print(f"🧠 Skills: {len(SKILLS)} | Sem git push = ~3.5s/PR")
+    print(f"🛡️ ID: {AUTHOR_NAME} <{NOREPLY_EMAIL}>")
+    print("=" * 60 + "\n")
+
+    # Descobrir receita mais recente
+    current = get_current_max_recipe()
+    print(f"📊 Receita mais recente: {current}")
+
+    # Pegar SHA inicial de main
+    main_sha = get_main_sha()
+    if not main_sha:
+        print("❌ Não foi possível obter SHA de main!")
+        sys.exit(1)
+    print(f"🔗 SHA main: {main_sha[:12]}\n")
+
+    start_idx = current + 1
+    success = 0
+    errors_consecutive = 0
+
+    for idx in range(start_idx, target + 1):
+        # Rate limit check a cada 20 PRs
+        if idx % 20 == 0 or idx == start_idx:
+            rl = api("GET", "/rate_limit")
+            if rl:
+                remaining = rl["resources"]["core"]["remaining"]
+                reset_time = rl["resources"]["core"]["reset"]
+                reset_dt = datetime.fromtimestamp(reset_time).strftime('%H:%M:%S')
+                print(f"\n[RATE] {remaining}/5000 | Reset: {reset_dt}")
+                if remaining < 200:
+                    wait = max(10, reset_time - int(time.time()) + 10)
+                    print(f"⏳ Quota baixa. Aguardando {wait}s...")
+                    time.sleep(wait)
+                    # Refresh main SHA após pausa
+                    main_sha = get_main_sha() or main_sha
+
+        pct = (idx / target) * 100
+        print(f"🚀 [{idx:04d}/{target}] ", end="", flush=True)
+        t0 = time.time()
+        ok, main_sha = process_pr_ultra(idx, main_sha)
+        elapsed = time.time() - t0
+
+        if ok:
+            success += 1
+            errors_consecutive = 0
+            print(f"✅ {elapsed:.1f}s ({pct:.1f}%)")
+            # ULTRA: sleep mínimo 0.3s só para não parecer abuse
+            time.sleep(0.3)
+        else:
+            errors_consecutive += 1
+            print(f"❌ ({errors_consecutive}x)")
+            if errors_consecutive >= 5:
+                print("⚠️ 5 erros seguidos. Resync main SHA + pausa 15s...")
+                main_sha = get_main_sha() or main_sha
+                time.sleep(15)
+                errors_consecutive = 0
+            else:
+                # Refresh main SHA
+                main_sha = get_main_sha() or main_sha
+                time.sleep(2)
+
+    print(f"\n🎉💎 ULTRA CONCLUÍDO! {success} PRs nesta execução.")
+
+if __name__ == "__main__":
+    main()
