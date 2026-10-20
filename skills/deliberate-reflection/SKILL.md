@@ -32,3 +32,4 @@ Before calling mutation tools, the agent must evaluate:
 - **Premise Verification**: "Is my understanding of the problem rooted in actual file contents, or an unverified assumption?"
 - **Falsification Test**: "What single observation would prove my proposed solution incorrect?"
 - **Blast Radius**: "If this command fails midway, what state does the repository remain in?"
+
