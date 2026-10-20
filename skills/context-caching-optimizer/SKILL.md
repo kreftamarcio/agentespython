@@ -41,3 +41,4 @@ flowchart TD
 - [ ] System prompt placed before all dynamic variables.
 - [ ] No variable timestamps in the preamble.
 - [ ] Tool schema list is sorted alphabetically to ensure stable serialization.
+
