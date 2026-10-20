@@ -1,11 +1,11 @@
-# 🚀 AI Software Engineer Skills & Prompts Hub
+# 🚀 AI Prompt Engineer Skills & Prompts Hub
 
-> O repositório definitivo com as melhores **Agent Skills**, **System Prompts** e **Padrões de Engenharia de Software com IA** do mundo, extraído dos maiores projetos open-source globais (*Superpowers by obra*, *Fabric by Daniel Miessler* e comunidade).
+> O repositório definitivo com as melhores **Agent Skills**, **System Prompts** e **Padrões de Engenharia de Prompt e Sistemas com IA** do mundo, extraído dos maiores projetos open-source globais (*Superpowers by obra*, *Fabric by Daniel Miessler* e comunidade).
 
 ---
 
 ## 📌 Por que este repositório existe?
-A maioria dos desenvolvedores ainda usa prompts genéricos ("crie uma função em Python"). Engenheiros de software de alta performance utilizam **Agent Skills estruturadas** com restrições rígidas, metodologias consolidadas (TDD, Especificações Formais, Git Worktrees) e prompts de revisão sistemática.
+A maioria dos usuários ainda usa prompts genéricos ("crie uma função em Python"). Engenheiros de prompt de alta performance utilizam **Agent Skills estruturadas** com restrições rígidas, metodologias consolidadas (TDD, Especificações Formais, Git Worktrees) e prompts de revisão sistemática.
 
 Este repositório é uma coletânea modular pronta para ser usada em qualquer agente de IA ou IDE moderna:
 * **Cursor / Windsurf**
@@ -31,7 +31,7 @@ ai-engineer-skills-hub/
 │   ├── verification-before-completion/# Verificação estrita antes de finalizar tarefas
 │   └── brainstorming/                 # Exploração arquitetural com prós e contras
 │
-├── prompts/                 # Padrões de Prompts para Engenharia de Software
+├── prompts/                 # Padrões de Prompts para Engenharia de Prompt e IA
 │   ├── review_code/                   # Code review aprofundado com análise de vulnerabilidades
 │   ├── create_design_document/        # Geração de documentos formais de arquitetura de software
 │   ├── create_git_diff_commit/        # Geração de mensagens de commit semânticas via git diff
