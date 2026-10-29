@@ -8,7 +8,7 @@ from google import genai
 from google.genai import types
 from loguru import logger
 from pydantic import BaseModel, Field
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from .tools import DuckDBAnalyticsTool, StealthScrapeTool
@@ -42,8 +42,7 @@ class TankConfig(BaseSettings):
         default_factory=lambda: os.getenv("ENABLE_CONTEXT_CACHING", "true").lower() == "true"
     )
 
-    class Config:
-        extra = "ignore"
+    model_config = SettingsConfigDict(extra="ignore")
 
 
 T = TypeVar("T", bound=BaseModel)

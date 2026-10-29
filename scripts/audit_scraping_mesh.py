@@ -16,19 +16,19 @@ import asyncio
 import json
 import os
 import time
-from datetime import datetime, timezone
-from typing import Any, Dict, List
+from datetime import UTC, datetime
+from typing import Any
 
 import httpx
-from dotenv import load_dotenv
-from rich.console import Console
-from rich.table import Table
-from rich.panel import Panel
+import trafilatura
 
 # Local scraping modules
 from curl_cffi import requests as cffi_requests
+from dotenv import load_dotenv
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
 from selectolax.lexbor import LexborHTMLParser
-import trafilatura
 
 load_dotenv("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.env")
 console = Console()
@@ -39,7 +39,7 @@ TAVILY_KEY = os.getenv("TAVILY_API_KEY")
 EXA_KEY = os.getenv("EXA_API_KEY")
 SERPER_KEY = os.getenv("SERPER_API_KEY")
 
-AUDIT_RESULTS: List[Dict[str, Any]] = []
+AUDIT_RESULTS: list[dict[str, Any]] = []
 
 async def audit_github():
     t0 = time.perf_counter()
@@ -284,7 +284,7 @@ def audit_local_stealth():
         
         # Trafilatura Clean Markdown Extraction
         t_traf = time.perf_counter()
-        clean_text = trafilatura.extract(res.text, favor_precision=True) or ""
+        _ = trafilatura.extract(res.text, favor_precision=True)
         traf_lat = round((time.perf_counter() - t_traf) * 1000, 3)
         
         total_lat = round((time.perf_counter() - t0) * 1000, 2)
@@ -348,7 +348,7 @@ async def main():
     output_path = "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/scraping_mesh_audit.json"
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump({
-            "audit_timestamp": datetime.now(timezone.utc).isoformat(),
+            "audit_timestamp": datetime.now(UTC).isoformat(),
             "total_engines_audited": len(AUDIT_RESULTS),
             "all_online": all("ONLINE" in r["status"] for r in AUDIT_RESULTS),
             "results": AUDIT_RESULTS
