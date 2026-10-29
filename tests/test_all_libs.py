@@ -23,6 +23,11 @@ def test_duckdb_analytics_tool():
     assert "42" in res
     assert "latency_ok" in res
 
+    # Test parameterized query
+    res_param = DuckDBAnalyticsTool.query("SELECT ? as headline, ? as count", ["We're testing", 99])
+    assert "We're testing" in res_param
+    assert "99" in res_param
+
 def test_ai_repo_scraper_token_estimator():
     text = "Hello world from the Python War Tank AI Hub."
     tokens = RepoTokenCompressor.estimate_tokens(text)
