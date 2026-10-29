@@ -25,11 +25,12 @@ class FastHTMLDoc:
     def attributes(self, selector: str, attribute_name: str) -> list[str]:
         """Extract attribute values from matching elements."""
         nodes = self._parser.css(selector)
-        return [
-            node.attributes.get(attribute_name, "")
-            for node in nodes
-            if attribute_name in node.attributes
-        ]
+        res: list[str] = []
+        for node in nodes:
+            attr = node.attributes.get(attribute_name)
+            if attr is not None:
+                res.append(attr)
+        return res
 
     def links(self) -> list[str]:
         """Extract all valid hyperlinks."""

@@ -8,7 +8,7 @@ integrando o ecossistema Python War Tank (curl_cffi, selectolax, trafilatura, po
 from __future__ import annotations
 
 import os
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from dotenv import load_dotenv
 from loguru import logger
@@ -65,7 +65,10 @@ def sql_analyze(query: str) -> str:
     try:
         import duckdb
         logger.info(f"⚡ [DuckDB SQL] Executando query: {query}")
-        result = duckdb.query(query).df()
+        rel = duckdb.query(query)
+        if rel is None:
+            return "Empty SQL result"
+        result = rel.df()
         return result.to_markdown(index=False)
     except Exception as e:
         logger.error(f"Falha no DuckDB: {e}")
@@ -75,8 +78,8 @@ def sql_analyze(query: str) -> str:
 def selectolax_extract(html: str, selector: str) -> list[str]:
     """Parsing C Modest ultra-veloz para extração de nós via seletores CSS."""
     try:
-        from selectolax.parser import HTMLParser
-        tree = HTMLParser(html)
+        from selectolax.lexbor import LexborHTMLParser
+        tree = LexborHTMLParser(html)
         nodes = tree.css(selector)
         return [n.text(strip=True) for n in nodes]
     except Exception as e:
@@ -149,13 +152,15 @@ class GeminiTankEngine:
             contents=prompt,
             config=config,
         )
+        if not response.text:
+            raise ValueError("Empty response received from Gemini model")
         return schema.model_validate_json(response.text)
 
     def run_with_tools(self, prompt: str) -> str:
         """Executa o Gemini com o arsenal de ferramentas Python habilitadas nativamente."""
         from google.genai import types
 
-        tools = [stealth_scrape, sql_analyze]
+        tools: list[Any] = [stealth_scrape, sql_analyze]
         config = types.GenerateContentConfig(
             tools=tools,
             temperature=0.1,

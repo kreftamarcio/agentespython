@@ -185,8 +185,14 @@ class DeepAlphaHunter:
                 raw_alpha = (0.35 * pr_staff * 30.0) + (0.30 * h_ast * 35.0) + (0.20 * min(25.0, traction * 5.0)) - (0.15 * slop_prob * 100.0)
                 alpha_score = round(max(10.0, min(99.5, raw_alpha * 2.5)), 2)
 
+                name_str = str(item["name"])
+                repo_full_str = str(item["repo"])
+                vector_str = str(item["vector"])
+                category_str = str(item["category"])
+                breakthrough_str = str(item["breakthrough"])
+
                 # Fetch sample code snippet from repo README or sample file
-                integration_snippet = self._generate_tested_snippet(item["name"])
+                integration_snippet = self._generate_tested_snippet(name_str)
 
                 telemetry = ASTTelemetry(
                     uses_native_extensions=native_ext,
@@ -196,14 +202,14 @@ class DeepAlphaHunter:
                 )
 
                 hunted = HuntedLibraryAlpha(
-                    name=item["name"],
-                    repo_url=f"https://github.com/{repo_full}", # type: ignore
-                    discovery_vector=item["vector"], # type: ignore
-                    category=item["category"], # type: ignore
+                    name=name_str,
+                    repo_url=f"https://github.com/{repo_full_str}", # type: ignore
+                    discovery_vector=vector_str, # type: ignore
+                    category=category_str, # type: ignore
                     alpha_score=alpha_score,
                     slop_probability=slop_prob,
                     ast_telemetry=telemetry,
-                    architectural_breakthrough=item["breakthrough"],
+                    architectural_breakthrough=breakthrough_str,
                     integration_snippet=integration_snippet
                 )
                 results.append(hunted)

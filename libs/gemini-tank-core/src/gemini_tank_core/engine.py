@@ -203,6 +203,8 @@ class GeminiTankEngine:
                 contents=prompt,
                 config=cfg,
             )
+            if not resp.text:
+                raise ValueError("Empty response received from Gemini model")
             return schema.model_validate_json(resp.text)
         except (ClientError, APIError, Exception) as exc:
             logger.warning(f"[GeminiTankEngine] Gemini ask_structured failed ({exc}). Failing over to Groq LPU...")
@@ -254,6 +256,8 @@ class GeminiTankEngine:
                 contents=prompt,
                 config=cfg,
             )
+            if not resp.text:
+                raise ValueError("Empty response received from Gemini model")
             return schema.model_validate_json(resp.text)
         except (ClientError, APIError, Exception) as exc:
             logger.warning(
