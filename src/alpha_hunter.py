@@ -12,9 +12,7 @@ import asyncio
 import json
 import math
 import os
-import time
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Literal, Optional
+from typing import Literal
 
 import httpx
 from dotenv import load_dotenv
@@ -32,7 +30,7 @@ class ASTTelemetry(BaseModel):
     uses_native_extensions: bool = Field(description="Presença de Rust/PyO3, C++, Cython, CUDA ou Triton")
     concurrency_model: Literal["asyncio", "free-threaded-pep703", "multiprocessing", "actor-model", "sync-only"]
     type_safety_grade: Literal["strict-typed", "partial-typing", "untyped"]
-    core_dependencies: List[str]
+    core_dependencies: list[str]
 
 class HuntedLibraryAlpha(BaseModel):
     name: str
@@ -104,8 +102,8 @@ class DeepAlphaHunter:
         if self.gh_token:
             self.headers["Authorization"] = f"Bearer {self.gh_token}"
 
-    async def run(self) -> List[HuntedLibraryAlpha]:
-        results: List[HuntedLibraryAlpha] = []
+    async def run(self) -> list[HuntedLibraryAlpha]:
+        results: list[HuntedLibraryAlpha] = []
         async with httpx.AsyncClient(timeout=15.0) as client:
             for item in TARGET_REPOS:
                 repo_full = item["repo"]
@@ -118,8 +116,8 @@ class DeepAlphaHunter:
                     continue
                 meta = meta_res.json()
                 stars = meta.get("stargazers_count", 0)
-                forks = meta.get("forks_count", 0)
-                open_issues = meta.get("open_issues_count", 0)
+                meta.get("forks_count", 0)
+                meta.get("open_issues_count", 0)
 
                 # 2. Fetch commits in last 7 days
                 commits_res = await client.get(f"https://api.github.com/repos/{repo_full}/commits?per_page=15", headers=self.headers)
