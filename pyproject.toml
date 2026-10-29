@@ -43,7 +43,24 @@ dependencies = [
     "loguru>=0.7.3",
     "uvloop>=0.23.0",
     "orjson>=3.13.0",
+    # 8. Bibliotecas do Monorepo UV Workspace Soberano
+    "extreme-stealth-crawl",
+    "gemini-tank-core",
+    "ai-repo-scraper",
+    "auth-sentinel",
+    "tri-engine-router",
+    "sovereign-voice",
+    "sorcerer-core",
 ]
+
+[tool.uv.sources]
+extreme-stealth-crawl = { workspace = true }
+gemini-tank-core = { workspace = true }
+ai-repo-scraper = { workspace = true }
+auth-sentinel = { workspace = true }
+tri-engine-router = { workspace = true }
+sovereign-voice = { workspace = true }
+sorcerer-core = { workspace = true }
 
 [dependency-groups]
 dev = [
