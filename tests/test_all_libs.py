@@ -3,13 +3,13 @@ TEST SUITE: 6 BIBLIOTECAS DO UV WORKSPACE (LATAM REFERENCE)
 ============================================================
 """
 
-import pytest
-from extreme_stealth_crawl import StealthCrawler, FastHTMLDoc
-from gemini_tank_core import DuckDBAnalyticsTool
 from ai_repo_scraper import RepoTokenCompressor
+from auth_sentinel import mask_key
+from extreme_stealth_crawl import FastHTMLDoc
+from gemini_tank_core import DuckDBAnalyticsTool
 from sovereign_voice import SovereignVoiceEngine
 from tri_engine_router import RouterTelemetryRecorder
-from auth_sentinel import mask_key
+
 
 def test_extreme_stealth_crawl_parser():
     html = "<html><body><div class='titleline'><a>Notícia 1</a><a>Notícia 2</a></div></body></html>"

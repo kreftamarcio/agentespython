@@ -8,12 +8,13 @@ integrando o ecossistema Python War Tank (curl_cffi, selectolax, trafilatura, po
 from __future__ import annotations
 
 import os
-from typing import Any, Type, TypeVar
+from typing import TypeVar
+
 from dotenv import load_dotenv
 from loguru import logger
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+from tenacity import retry, stop_after_attempt, wait_exponential
 
 # Carregar variáveis de ambiente locais
 load_dotenv()
@@ -38,8 +39,8 @@ settings = TankSettings()
 def stealth_scrape(url: str) -> str:
     """Extrai conteúdo limpo (Markdown/Texto) de URLs com evasão de bloqueios anti-bot (Cloudflare/Akamai)."""
     try:
-        from curl_cffi import requests
         import trafilatura
+        from curl_cffi import requests
 
         logger.info(f"🛡️ [Stealth Scrape] Coletando URL com fingerprint TLS Chrome: {url}")
         res = requests.get(url, impersonate="chrome120", timeout=15)
@@ -130,7 +131,7 @@ class GeminiTankEngine:
     def ask_structured(
         self,
         prompt: str,
-        schema: Type[T],
+        schema: type[T],
         system_instruction: str | None = None
     ) -> T:
         """Retorna saídas estruturadas garantidas via Pydantic Schema."""

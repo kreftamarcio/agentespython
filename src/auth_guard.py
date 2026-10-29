@@ -11,15 +11,14 @@ import asyncio
 import json
 import os
 import time
-from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 
 import httpx
 from dotenv import load_dotenv
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 load_dotenv()
 console = Console()
@@ -46,9 +45,9 @@ def mask_secret(secret: str | None) -> str:
 
 class ExtremeAuthAuditor:
     def __init__(self):
-        self.results: List[ServiceAuditResult] = []
+        self.results: list[ServiceAuditResult] = []
 
-    async def audit_all(self) -> List[ServiceAuditResult]:
+    async def audit_all(self) -> list[ServiceAuditResult]:
         async with httpx.AsyncClient(
             timeout=12.0,
             headers={"User-Agent": "Antigravity-Extreme-AuthGuard/2.0"}
@@ -322,7 +321,7 @@ class ExtremeAuthAuditor:
         except Exception:
             return ServiceAuditResult("Ollama (Local)", "Local LLM Daemon", "OLLAMA_BASE_URL", base_url, "WARNING", 0, 0, "OFFLINE", "Serviço local inativo (Normal se offline)", "Iniciar: ollama serve")
 
-def render_report(results: List[ServiceAuditResult]):
+def render_report(results: list[ServiceAuditResult]):
     table = Table(title="🛡️ AUDITORIA EXTREMA DE AUTENTICAÇÃO E CREDENCIAIS (ESTADO DA ARTE)", show_lines=True)
     table.add_column("Serviço / Provedor", style="bold cyan", width=18)
     table.add_column("Categoria", style="magenta", width=16)
@@ -362,10 +361,10 @@ def render_report(results: List[ServiceAuditResult]):
 
     console.print(table)
 
-def save_audit_artifact(results: List[ServiceAuditResult]):
+def save_audit_artifact(results: list[ServiceAuditResult]):
     artifact_path = "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/auth_audit_report.json"
     data = {
-        "audit_timestamp": datetime.now(timezone.utc).isoformat(),
+        "audit_timestamp": datetime.now(UTC).isoformat(),
         "total_services_audited": len(results),
         "authenticated_count": sum(1 for r in results if r.status == "AUTHENTICATED"),
         "critical_issues_count": sum(1 for r in results if r.status in ("SUSPENDED", "FAILED")),
