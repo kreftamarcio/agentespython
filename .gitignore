@@ -15,5 +15,8 @@ __pycache__/
 skills
 router_telemetry.duckdb
 scraping_mesh_audit.json
+*.egg-info/
+build/
+dist/
 
 
