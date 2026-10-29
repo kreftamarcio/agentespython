@@ -1,10 +1,10 @@
 ================================================================================
 CERTIFICADO DE AUTENTICAÇÃO HARD-DEV — 16 SUBSISTEMAS DE IA & MCPS
 ================================================================================
-NUMERAÇÃO EXCLUSIVA : HD-AUTH-20261029-DD74546A
+NUMERAÇÃO EXCLUSIVA : HD-AUTH-20261029-A882DD66
 STATUS AUDITORIA    : 16/16 SUBSISTEMAS VALIDADOS (ZERO ERROS)
-TIMESTAMP (UTC)     : 2026-10-29 16:24:39 UTC
-INTEGRIDADE SHA256  : 458a3b61ce0e7f1351e80c45793036a238c448cb3e6e9380b429fcd6dfcb8b8f
+TIMESTAMP (UTC)     : 2026-10-29 17:13:39 UTC
+INTEGRIDADE SHA256  : d8bfb57104d576077d31ddaff185c73a99c41a4b96c39cdab7fe5dff88de2dae
 HOST DA MÁQUINA     : doido (Linux Mint x86_64)
 AUTENTICADOR        : BASH HARD DEV (UV Workspace Sovereign Monorepo 2026)
 ================================================================================
