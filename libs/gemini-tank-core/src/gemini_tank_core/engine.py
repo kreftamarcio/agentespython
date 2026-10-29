@@ -236,7 +236,7 @@ class GeminiTankEngine:
                             return schema.model_validate_json(res.json()["choices"][0]["message"]["content"])
                     except Exception:
                         continue
-            raise RuntimeError("All Groq keys failed during structured sync fallback.")
+            raise RuntimeError("All Groq keys failed during structured sync fallback.") from exc
 
     async def ask_structured_async(
         self, prompt: str, schema: type[T], system_instruction: str | None = None
