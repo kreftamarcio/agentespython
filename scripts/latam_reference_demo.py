@@ -52,12 +52,16 @@ def run_demo():
 
     # Etapa 2: DuckDB SQL em memória
     console.print("\n[bold cyan]2. Análise SQL em memória via DuckDB...[/bold cyan]")
-    sql_summary = DuckDBAnalyticsTool.query(f"""
-        SELECT '{titles[0] if titles else 'N/A'}' as top_headline,
-               {len(titles)} as total_headlines_parsed,
-               {page.fetch_latency_ms} as fetch_ms,
-               {page.parse_latency_ms} as parse_ms
-    """)
+    top_headline = titles[0] if titles else "N/A"
+    sql_summary = DuckDBAnalyticsTool.query(
+        """
+        SELECT ? as top_headline,
+               ? as total_headlines_parsed,
+               ? as fetch_ms,
+               ? as parse_ms
+        """,
+        [top_headline, len(titles), round(page.fetch_latency_ms, 2), round(page.parse_latency_ms, 2)]
+    )
     console.print(sql_summary)
 
     # Etapa 3: Gemini Tank Core com Pydantic Schema Estrito

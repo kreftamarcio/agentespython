@@ -9,10 +9,13 @@ class DuckDBAnalyticsTool:
     """Ultra-fast in-memory SQL analytics over Polars DataFrames, CSVs, Parquet and JSON files."""
 
     @staticmethod
-    def query(sql: str) -> str:
+    def query(sql: str, params: list | dict | tuple | None = None) -> str:
         try:
-            logger.debug(f"[DuckDBTool] Executing SQL: {sql}")
-            pldf = duckdb.query(sql).pl()
+            logger.debug(f"[DuckDBTool] Executing SQL: {sql} with params: {params}")
+            if params is not None:
+                pldf = duckdb.sql(sql, params=params).pl()
+            else:
+                pldf = duckdb.sql(sql).pl()
             return str(pldf)
         except Exception as e:
             logger.error(f"[DuckDBTool] Query failed: {e}")

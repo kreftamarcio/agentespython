@@ -30,3 +30,4 @@ if command -v code >/dev/null 2>&1; then
 fi
 
 echo "🏆 AMBIENTE DE DESENVOLVIMENTO 100% AUTENTICADO E PRONTO PARA COMBATE."
+
