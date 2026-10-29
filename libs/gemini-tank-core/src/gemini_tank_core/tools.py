@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+import duckdb
+import polars as pl
+from loguru import logger
+
+
+class DuckDBAnalyticsTool:
+    """Ultra-fast in-memory SQL analytics over Polars DataFrames, CSVs, Parquet and JSON files."""
+
+    @staticmethod
+    def query(sql: str) -> str:
+        try:
+            logger.debug(f"[DuckDBTool] Executing SQL: {sql}")
+            pldf = duckdb.query(sql).pl()
+            return str(pldf)
+        except Exception as e:
+            logger.error(f"[DuckDBTool] Query failed: {e}")
+            return f"DuckDB SQL Error: {str(e)}"
+
+    @staticmethod
+    def query_polars(sql: str, **tables: pl.DataFrame) -> pl.DataFrame:
+        """Query directly against Polars DataFrames in memory with zero serialization overhead."""
+        for name, df in tables.items():
+            locals()[name] = df
+        return duckdb.query(sql).pl()
+
+class StealthScrapeTool:
+    """Tool for scraping clean markdown without Cloudflare bot triggers."""
+
+    @staticmethod
+    def scrape(url: str) -> str:
+        from extreme_stealth_crawl import StealthCrawler
+        crawler = StealthCrawler()
+        page = crawler.fetch(url)
+        return page.markdown
