@@ -88,7 +88,9 @@ class TriEngineRouter:
             messages.append({"role": "system", "content": system_instruction})
         messages.append({"role": "user", "content": prompt})
 
-        model_name = os.getenv("DEFAULT_GROQ_MODEL") or "llama-3.3-70b-versatile"
+        model_name = os.getenv("DEFAULT_GROQ_MODEL") or "qwen/qwen3.8-27b"
+        if "llama" in model_name:
+            model_name = "qwen/qwen3.8-27b"
         payload = {"model": model_name, "messages": messages, "temperature": 0.2}
 
         limits = httpx.Limits(max_keepalive_connections=20, max_connections=50)
@@ -136,7 +138,9 @@ class TriEngineRouter:
                     msgs = [{"role": "user", "content": prompt}]
                     if system_instruction:
                         msgs.insert(0, {"role": "system", "content": system_instruction})
-                    model_name = os.getenv("DEFAULT_GROQ_MODEL") or "llama-3.3-70b-versatile"
+                    model_name = os.getenv("DEFAULT_GROQ_MODEL") or "qwen/qwen3.8-27b"
+                    if "llama" in model_name:
+                        model_name = "qwen/qwen3.8-27b"
                     resp = client.post(
                         "https://api.groq.com/openai/v1/chat/completions",
                         headers=headers,

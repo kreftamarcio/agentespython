@@ -10,24 +10,20 @@ Demonstra a integração total do novo Monorepo UV:
 
 from __future__ import annotations
 
-import os
 from dotenv import load_dotenv
 
 # Carregar variáveis de ambiente antes de qualquer import de settings
 load_dotenv("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.env")
 
-import asyncio
-from typing import List
-from pydantic import BaseModel, Field
+from ai_repo_scraper import RepoTokenCompressor
 
+# Importando diretamente as novas bibliotecas do nosso UV Workspace
+from extreme_stealth_crawl import FastHTMLDoc, StealthCrawler
+from gemini_tank_core import DuckDBAnalyticsTool, GeminiTankEngine
+from pydantic import BaseModel, Field
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
-
-# Importando diretamente as novas bibliotecas do nosso UV Workspace
-from extreme_stealth_crawl import StealthCrawler, FastHTMLDoc
-from gemini_tank_core import GeminiTankEngine, DuckDBAnalyticsTool
-from ai_repo_scraper import RepoTokenCompressor
 
 console = Console()
 
@@ -39,7 +35,7 @@ class AIInsight(BaseModel):
 
 class MarketIntelligence(BaseModel):
     executive_summary: str
-    top_insights: List[AIInsight]
+    top_insights: list[AIInsight]
 
 def run_demo():
     console.print(Panel("[bold magenta]🚀 EXECUTANDO PIPELINE LATAM REFERENCE — AI ENGINEER SKILLS HUB[/bold magenta]", expand=False))
