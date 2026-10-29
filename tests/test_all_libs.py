@@ -46,3 +46,4 @@ def test_router_telemetry_recorder(tmp_path):
 def test_sovereign_voice_init():
     engine = SovereignVoiceEngine(groq_api_key="mock_key")
     assert engine.api_key == "mock_key"
+
