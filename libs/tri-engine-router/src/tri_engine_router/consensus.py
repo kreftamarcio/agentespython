@@ -14,6 +14,7 @@ class ConsensusResult(BaseModel):
     synthesized_verdict: str
     latencies: dict[str, float]
 
+
 class LLMConsensusValidator:
     """Queries multiple independent LLMs concurrently to achieve zero-hallucination consensus."""
 
@@ -30,13 +31,12 @@ class LLMConsensusValidator:
         "{statement}"
         """
 
-        loop = asyncio.get_event_loop()
-        gemini_future = loop.run_in_executor(None, self.router.route, prompt, None, "gemini")
-        groq_future = loop.run_in_executor(None, self.router.route, prompt, None, "groq")
+        # Concorrência assíncrona pura HTTP/2: avalia os dois modelos em paralelo
+        res_gemini, res_groq = await asyncio.gather(
+            self.router.route_async(prompt, force_provider="gemini"),
+            self.router.route_async(prompt, force_provider="groq"),
+        )
 
-        res_gemini, res_groq = await asyncio.gather(gemini_future, groq_future)
-
-        # Synthesize consensus
         synth_prompt = f"""
         Compare as duas avaliações técnicas abaixo e gere um veredito consolidado sem alucinações:
         
@@ -45,10 +45,11 @@ class LLMConsensusValidator:
         
         Responda com o consenso definitivo e se houve concordância unânime.
         """
-        synth_res = self.router.route(synth_prompt)
+        synth_res = await self.router.route_async(synth_prompt, force_provider="gemini")
 
-        is_unanimous = ("VERDADEIRO" in res_gemini.text and "VERDADEIRO" in res_groq.text) or \
-                       ("FALSO" in res_gemini.text and "FALSO" in res_groq.text)
+        is_unanimous = ("VERDADEIRO" in res_gemini.text and "VERDADEIRO" in res_groq.text) or (
+            "FALSO" in res_gemini.text and "FALSO" in res_groq.text
+        )
 
         return ConsensusResult(
             is_unanimous=is_unanimous,
@@ -58,6 +59,6 @@ class LLMConsensusValidator:
             latencies={
                 "gemini_ms": res_gemini.latency_ms,
                 "groq_ms": res_groq.latency_ms,
-                "synthesis_ms": synth_res.latency_ms
-            }
+                "synthesis_ms": synth_res.latency_ms,
+            },
         )

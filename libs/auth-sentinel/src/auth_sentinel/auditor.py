@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 load_dotenv()
 
+
 class ServiceHealthResult(BaseModel):
     service_name: str
     category: str
@@ -21,12 +22,14 @@ class ServiceHealthResult(BaseModel):
     latency_ms: float
     details: str
 
+
 def mask_key(secret: str | None) -> str:
     if not secret:
         return "NÃO CONFIGURADO"
     if len(secret) <= 10:
         return f"{secret[:2]}***{secret[-2:]}"
     return f"{secret[:4]}...{secret[-4:]}"
+
 
 class SentinelAuditor:
     """Concurrent, resilient multi-provider healthcheck auditor."""
@@ -43,11 +46,11 @@ class SentinelAuditor:
         test_url: str,
         headers_func,
         payload: dict[str, Any] | None = None,
-        method: str = "GET"
+        method: str = "GET",
     ) -> ServiceHealthResult:
         key = os.getenv(key_env)
         masked = mask_key(key)
-        
+
         if not key:
             return ServiceHealthResult(
                 service_name=name,
@@ -57,7 +60,7 @@ class SentinelAuditor:
                 status="EMPTY",
                 status_code=0,
                 latency_ms=0.0,
-                details="Chave ausente no ambiente"
+                details="Chave ausente no ambiente",
             )
 
         t0 = time.perf_counter()
@@ -68,7 +71,7 @@ class SentinelAuditor:
                     resp = await client.post(test_url, headers=headers, json=payload or {})
                 else:
                     resp = await client.get(test_url, headers=headers)
-                
+
                 lat = round((time.perf_counter() - t0) * 1000, 2)
                 is_ok = resp.status_code in (200, 201)
                 return ServiceHealthResult(
@@ -79,7 +82,7 @@ class SentinelAuditor:
                     status="AUTHENTICATED" if is_ok else f"HTTP_{resp.status_code}",
                     status_code=resp.status_code,
                     latency_ms=lat,
-                    details="Validação com sucesso" if is_ok else resp.text[:120]
+                    details="Validação com sucesso" if is_ok else resp.text[:120],
                 )
             except Exception as e:
                 lat = round((time.perf_counter() - t0) * 1000, 2)
@@ -91,60 +94,78 @@ class SentinelAuditor:
                     status="ERROR",
                     status_code=500,
                     latency_ms=lat,
-                    details=str(e)
+                    details=str(e),
                 )
 
     async def run_full_audit(self) -> list[ServiceHealthResult]:
         tasks = [
             self.audit_service(
-                "GitHub API", "DevOps", "GH_TOKEN",
+                "GitHub API",
+                "DevOps",
+                "GH_TOKEN",
                 "https://api.github.com/user",
-                lambda k: {"Authorization": f"Bearer {k}", "Accept": "application/vnd.github.v3+json"}
+                lambda k: {
+                    "Authorization": f"Bearer {k}",
+                    "Accept": "application/vnd.github.v3+json",
+                },
             ),
             self.audit_service(
-                "Google Gemini", "LLM", "GEMINI_API_KEY",
+                "Google Gemini",
+                "LLM",
+                "GEMINI_API_KEY",
                 f"https://generativelanguage.googleapis.com/v1beta/models?key={os.getenv('GEMINI_API_KEY')}",
-                lambda _: {}
+                lambda _: {},
             ),
             self.audit_service(
-                "Groq LPU", "LLM", "GROQ_API_KEY",
+                "Groq LPU",
+                "LLM",
+                "GROQ_API_KEY",
                 "https://api.groq.com/openai/v1/models",
-                lambda k: {"Authorization": f"Bearer {k}"}
+                lambda k: {"Authorization": f"Bearer {k}"},
             ),
             self.audit_service(
-                "Firecrawl", "Scraping", "FIRECRAWL_API_KEY",
+                "Firecrawl",
+                "Scraping",
+                "FIRECRAWL_API_KEY",
                 "https://api.firecrawl.dev/v1/scrape",
                 lambda k: {"Authorization": f"Bearer {k}", "Content-Type": "application/json"},
                 payload={"url": "https://example.com", "formats": ["markdown"]},
-                method="POST"
+                method="POST",
             ),
             self.audit_service(
-                "Tavily AI", "Search", "TAVILY_API_KEY",
+                "Tavily AI",
+                "Search",
+                "TAVILY_API_KEY",
                 "https://api.tavily.com/search",
                 lambda _: {},
                 payload={"api_key": os.getenv("TAVILY_API_KEY"), "query": "test", "max_results": 1},
-                method="POST"
+                method="POST",
             ),
             self.audit_service(
-                "Exa AI", "Search", "EXA_API_KEY",
+                "Exa AI",
+                "Search",
+                "EXA_API_KEY",
                 "https://api.exa.ai/search",
                 lambda k: {"x-api-key": k, "Content-Type": "application/json"},
                 payload={"query": "test", "numResults": 1},
-                method="POST"
+                method="POST",
             ),
             self.audit_service(
-                "Serper Google", "Search", "SERPER_API_KEY",
+                "Serper Google",
+                "Search",
+                "SERPER_API_KEY",
                 "https://google.serper.dev/search",
                 lambda k: {"X-API-KEY": k, "Content-Type": "application/json"},
                 payload={"q": "test", "num": 1},
-                method="POST"
+                method="POST",
             ),
             self.audit_service(
-                "Hugging Face", "Model Hub", "HF_TOKEN",
+                "Hugging Face",
+                "Model Hub",
+                "HF_TOKEN",
                 "https://huggingface.co/api/whoami-v2",
-                lambda k: {"Authorization": f"Bearer {k}"}
+                lambda k: {"Authorization": f"Bearer {k}"},
             ),
         ]
         results = await asyncio.gather(*tasks)
         return list(results)
-

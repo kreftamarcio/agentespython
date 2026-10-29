@@ -11,7 +11,10 @@ class RouterTelemetryRecorder:
     """Records LLM routing metrics, latencies, and token economics into an embedded DuckDB database."""
 
     def __init__(self, db_path: str | None = None):
-        self.db_path = db_path or "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/router_telemetry.duckdb"
+        self.db_path = (
+            db_path
+            or "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/router_telemetry.duckdb"
+        )
         self._init_db()
 
     def _init_db(self):
@@ -40,7 +43,7 @@ class RouterTelemetryRecorder:
         prompt_tokens: int,
         completion_tokens: int,
         latency_ms: float,
-        status: str = "SUCCESS"
+        status: str = "SUCCESS",
     ):
         try:
             with duckdb.connect(self.db_path) as con:
@@ -54,8 +57,8 @@ class RouterTelemetryRecorder:
                         prompt_tokens,
                         completion_tokens,
                         latency_ms,
-                        status
-                    ]
+                        status,
+                    ],
                 )
         except Exception as e:
             logger.warning(f"[TelemetryRecorder] Failed to record call: {e}")

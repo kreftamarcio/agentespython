@@ -25,12 +25,14 @@ class DuckDBAnalyticsTool:
             locals()[name] = df
         return duckdb.query(sql).pl()
 
+
 class StealthScrapeTool:
     """Tool for scraping clean markdown without Cloudflare bot triggers."""
 
     @staticmethod
     def scrape(url: str) -> str:
         from extreme_stealth_crawl import StealthCrawler
+
         crawler = StealthCrawler()
         page = crawler.fetch(url)
         return page.markdown

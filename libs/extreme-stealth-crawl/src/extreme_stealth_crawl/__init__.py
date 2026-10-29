@@ -8,9 +8,14 @@ High-performance C/Rust-backed web scraping and crawling engine with:
 4. Intelligent Mesh Fallback (Local -> Firecrawl -> Tavily -> Exa).
 """
 
-from .crawler import ScrapedPage, StealthCrawler
+from .crawler import AsyncStealthCrawler, ScrapedPage, StealthCrawler
 from .mesh import ScrapingMeshRouter
 from .parser import FastHTMLDoc
 
-__all__ = ["StealthCrawler", "ScrapedPage", "FastHTMLDoc", "ScrapingMeshRouter"]
-
+__all__ = [
+    "StealthCrawler",
+    "AsyncStealthCrawler",
+    "ScrapedPage",
+    "FastHTMLDoc",
+    "ScrapingMeshRouter",
+]
