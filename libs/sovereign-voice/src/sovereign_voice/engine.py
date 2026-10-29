@@ -10,12 +10,14 @@ from pydantic import BaseModel
 
 load_dotenv()
 
+
 class VoiceTranscriptionResult(BaseModel):
     text: str
     record_duration_s: float
     transcription_latency_ms: float
     total_latency_ms: float
     audio_source: str
+
 
 class SovereignVoiceEngine:
     """Ultra-low latency audio capture and Whisper transcription via Groq LPU."""
@@ -28,14 +30,14 @@ class SovereignVoiceEngine:
     def transcribe_audio_file(self, audio_path: str | Path) -> str:
         url = "https://api.groq.com/openai/v1/audio/transcriptions"
         headers = {"Authorization": f"Bearer {self.api_key}"}
-        
+
         with open(audio_path, "rb") as f:
             files = {"file": (Path(audio_path).name, f, "audio/wav")}
             data = {
                 "model": "whisper-large-v3-turbo",
                 "response_format": "json",
                 "temperature": 0.0,
-                "language": "pt"
+                "language": "pt",
             }
             with httpx.Client(timeout=15.0) as client:
                 res = client.post(url, headers=headers, files=files, data=data)
@@ -48,11 +50,15 @@ class SovereignVoiceEngine:
         if not text:
             return
         try:
-            subprocess.run(["xdotool", "type", "--clearmodifiers", "--delay", "5", text], check=True)
+            subprocess.run(
+                ["xdotool", "type", "--clearmodifiers", "--delay", "5", text], check=True
+            )
         except Exception:
             # Fallback for Wayland or clipboard
             try:
-                subprocess.run(["xclip", "-selection", "clipboard"], input=text.encode("utf-8"), check=True)
+                subprocess.run(
+                    ["xclip", "-selection", "clipboard"], input=text.encode("utf-8"), check=True
+                )
                 subprocess.run(["xdotool", "key", "ctrl+v"], check=True)
             except Exception:
                 pass

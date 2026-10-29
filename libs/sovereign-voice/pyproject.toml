@@ -17,3 +17,4 @@ sovereign-voice = "sovereign_voice.cli:app"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
