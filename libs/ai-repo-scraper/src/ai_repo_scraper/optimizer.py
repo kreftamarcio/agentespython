@@ -19,7 +19,9 @@ IGNORE_PATHS_REGEX = re.compile(
 
 # Strips pure boilerplate comments, license notices and consecutive empty lines
 CLEANUP_REGEX = re.compile(r"\n{3,}")
-LICENSE_REGEX = re.compile(r"(?i)Copyright \(c\).*?All rights reserved\.?", re.DOTALL)
+LICENSE_REGEX = re.compile(
+    r"(?i)(?:#|//|\*)\s*(?:MIT License|Apache License|BSD License|Copyright \(c\)).*?(?:\n|$)",
+)
 
 
 class CompressedRepoResult(BaseModel):
@@ -45,7 +47,7 @@ class RepoTokenCompressor:
             return 0.0
         entropy = 0.0
         length = len(text)
-        freq = {}
+        freq: dict[str, int] = {}
         for c in text:
             freq[c] = freq.get(c, 0) + 1
         for count in freq.values():

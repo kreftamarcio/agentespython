@@ -52,3 +52,60 @@ def test_sovereign_voice_init():
     engine = SovereignVoiceEngine(groq_api_key="mock_key")
     assert engine.api_key == "mock_key"
 
+
+def test_fast_html_doc_attributes_and_links():
+    html = '<div id="main"><a href="https://example.com" class="link">Clique aqui</a></div>'
+    doc = FastHTMLDoc(html)
+    assert doc.css_first("#main") == "Clique aqui"
+    assert doc.attributes("a", "class") == ["link"]
+    assert doc.links() == ["https://example.com"]
+
+
+def test_shannon_entropy_and_sanitization():
+    code = """
+    # MIT License
+    # Copyright (c) 2026 Test
+    def compute_sum(a, b):
+        return a + b
+    """
+    cleaned = RepoTokenCompressor.sanitize_block(code)
+    assert "MIT License" not in cleaned
+    assert "compute_sum" in cleaned
+    entropy = RepoTokenCompressor.compute_shannon_entropy(cleaned)
+    assert entropy > 2.0
+
+
+def test_duckdb_query_polars_zero_copy():
+    import polars as pl
+    df_input = pl.DataFrame({"id": [1, 2, 3], "val": [10.0, 20.0, 30.0]})
+    df_res = DuckDBAnalyticsTool.query_polars(
+        "SELECT AVG(val) as avg_val FROM df_input",
+        df_input=df_input
+    )
+    assert df_res.shape == (1, 1)
+    assert df_res["avg_val"][0] == 20.0
+
+
+def test_tri_engine_router_init():
+    from tri_engine_router import TriEngineRouter
+    router = TriEngineRouter()
+    assert router.primary_provider == "gemini"
+    assert router.telemetry is not None
+
+
+def test_auth_audit_report_generation():
+    from auth_sentinel import ServiceHealthResult
+    result = ServiceHealthResult(
+        service_name="MockService",
+        category="LLM",
+        key_name="MOCK_KEY",
+        masked_key="mo***ey",
+        status="ONLINE",
+        status_code=200,
+        latency_ms=12.5,
+        details="Operational"
+    )
+    assert result.service_name == "MockService"
+    assert result.status_code == 200
+    assert result.status == "ONLINE"
+

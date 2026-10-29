@@ -12,11 +12,10 @@ class DuckDBAnalyticsTool:
     def query(sql: str, params: list | dict | tuple | None = None) -> str:
         try:
             logger.debug(f"[DuckDBTool] Executing SQL: {sql} with params: {params}")
-            if params is not None:
-                pldf = duckdb.sql(sql, params=params).pl()
-            else:
-                pldf = duckdb.sql(sql).pl()
-            return str(pldf)
+            rel = duckdb.sql(sql, params=params) if params is not None else duckdb.sql(sql)
+            if rel is None:
+                return "Empty query relation"
+            return str(rel.pl())
         except Exception as e:
             logger.error(f"[DuckDBTool] Query failed: {e}")
             return f"DuckDB SQL Error: {str(e)}"
@@ -26,7 +25,10 @@ class DuckDBAnalyticsTool:
         """Query directly against Polars DataFrames in memory with zero serialization overhead."""
         for name, df in tables.items():
             locals()[name] = df
-        return duckdb.query(sql).pl()
+        rel = duckdb.query(sql)
+        if rel is None:
+            return pl.DataFrame()
+        return rel.pl()
 
 
 class StealthScrapeTool:
