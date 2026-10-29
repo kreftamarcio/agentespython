@@ -15,14 +15,13 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import os
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, List, Tuple
+from typing import Any
 
 import httpx
 from dotenv import load_dotenv
@@ -53,7 +52,7 @@ async def check_api(
     name: str,
     test_coro: Any,
     auth_val: str | None,
-) -> Tuple[bool, str, float]:
+) -> tuple[bool, str, float]:
     masked = mask_key(auth_val)
     if not auth_val:
         print(
@@ -69,7 +68,7 @@ async def check_api(
             f" {CYAN}[{number}]{RESET} {BOLD}{name:<32}{RESET} -> {GREEN}[PASS / 200 OK]{RESET} Key: {CYAN}{masked}{RESET} ({dt_ms:6.1f} ms) {res}"
         )
         return True, str(res), dt_ms
-    except asyncio.TimeoutError:
+    except TimeoutError:
         dt_ms = (time.perf_counter() - t0) * 1000
         print(
             f" {CYAN}[{number}]{RESET} {BOLD}{name:<32}{RESET} -> {YELLOW}[TIMEOUT 12s]{RESET} Key: {masked} ({dt_ms:6.1f} ms)"
@@ -84,7 +83,7 @@ async def check_api(
         return False, err_msg, dt_ms
 
 
-async def audit_16_subsystems() -> Tuple[str, int, int]:
+async def audit_16_subsystems() -> tuple[str, int, int]:
     print(
         f"\n{BOLD}{MAGENTA}================================================================================{RESET}"
     )
@@ -174,7 +173,7 @@ async def audit_16_subsystems() -> Tuple[str, int, int]:
     # 6. Firecrawl
     async def test_firecrawl():
         async with httpx.AsyncClient(timeout=6.0) as client:
-            resp = await client.get(
+            await client.get(
                 "https://api.firecrawl.dev/v1/scrape",
                 headers={"Authorization": f"Bearer {firecrawl_key}"},
             )
@@ -317,7 +316,7 @@ async def audit_16_subsystems() -> Tuple[str, int, int]:
 
     passed_count = sum(1 for ok, _, _ in results if ok)
     total_count = len(results)
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     timestamp_str = now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
 
     entropy_token = uuid.uuid4().hex[:8].upper()
@@ -370,8 +369,8 @@ async def dispatch_prompt(prompt_text: str) -> None:
     router = TriEngineRouter()
     res = await router.route_async(prompt_text)
     print(f"\n{BOLD}{GREEN}=== Resposta Soberana ({res.provider} / {res.model} - {res.latency_ms:.1f}ms) ==={RESET}\n")
-    print(res.content)
-    print(f"\n{BOLD}{CYAN}Tokens: {res.prompt_tokens} in / {res.completion_tokens} out | Cached: {res.cached}{RESET}\n")
+    print(res.text)
+    print(f"\n{BOLD}{CYAN}Tokens: {res.prompt_tokens} in / {res.completion_tokens} out (Latência: {res.latency_ms:.1f}ms){RESET}\n")
 
 
 def main() -> None:
