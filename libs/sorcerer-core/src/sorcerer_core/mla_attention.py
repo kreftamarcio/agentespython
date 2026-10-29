@@ -126,3 +126,4 @@ class MultiHeadLatentAttention:
             "vram_saved_percentage": f"{stats.memory_savings_pct}%",
             "vram_efficiency_multiplier": stats.vram_reduction_factor,
         }
+

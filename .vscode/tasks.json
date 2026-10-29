@@ -1,0 +1,49 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "⚡ Tri-Engine Hard-Dev Audit",
+      "type": "shell",
+      "command": "uv run python -m src.hard_dev_cli",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "🧪 Run Pytest Suite",
+      "type": "shell",
+      "command": "uv run pytest tests/",
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "🏛️ Sovereign Master Pipeline (PhD V5.0)",
+      "type": "shell",
+      "command": "uv run python scripts/sovereign_master_pipeline.py",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
+      "label": "🧙‍♂️ Sorcerer Core Global Demo",
+      "type": "shell",
+      "command": "uv run python scripts/sorcerer_engine_demo.py",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    }
+  ]
+}
