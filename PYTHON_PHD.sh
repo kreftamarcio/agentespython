@@ -167,6 +167,15 @@ PYEOF
 }
 
 # ------------------------------------------------------------------------------
+# REDE HÍBRIDA TURBO (CABO + 2x WI-FI) & AUDITORIA FLORIANÓPOLIS
+# ------------------------------------------------------------------------------
+run_rede() {
+    echo -e "\n${BOLD}${GREEN}==> FORÇANDO REDE HÍBRIDA TURBO & AUDITORIA DE ESPECTRO...${NC}"
+    bash "$HUB_DIR/FORCAR_REDE_HIBRIDA_TURBO.sh"
+    "$VENV_PYTHON" "$HUB_DIR/scripts/auditoria_rede_hibrida_extrema.py"
+}
+
+# ------------------------------------------------------------------------------
 # AUDITORIA ANTI-ALUCINAÇÃO & ACELERAÇÃO MÁXIMA SOTA
 # ------------------------------------------------------------------------------
 run_audit() {
@@ -205,6 +214,11 @@ case "${1:-}" in
         run_audit
         exit 0
         ;;
+    --rede|-r)
+        header
+        run_rede
+        exit 0
+        ;;
     --telemetria|-t)
         header
         run_telemetria
@@ -237,9 +251,10 @@ case "${1:-}" in
             echo -e "  ${MAGENTA}[5]${NC} 🧪 Entrar no Shell Interativo Python PhD Turbo"
             echo -e "  ${YELLOW}[6]${NC} 🛡️  Cravação Criptográfica dos 33 Subsistemas (CRAVAR_HUB_GLOBAL)"
             echo -e "  ${CYAN}[7]${NC} 🧙♂️ Auditoria Anti-Alucinação & Aceleração Máxima (Evidence Gate SOTA)"
+            echo -e "  ${GREEN}[8]${NC} 🌐 ${BOLD}Forçar Rede Híbrida Turbo (Cabo + 2x Wi-Fi) — A Mais Rápida de Florianópolis${NC}"
             echo -e "  ${RED}[0]${NC} Sair"
             echo ""
-            read -rp "Escolha uma opção [0-7, default: 1]: " opc
+            read -rp "Escolha uma opção [0-8, default: 1]: " opc
             opc="${opc:-1}"
             case "$opc" in
                 1) launch_two_ides; read -rp "Pressione ENTER para continuar..." ;;
@@ -249,6 +264,7 @@ case "${1:-}" in
                 5) run_shell ;;
                 6) bash "$HUB_DIR/CRAVAR_HUB_GLOBAL_DEFINITIVO.sh"; read -rp "Pressione ENTER para continuar..." ;;
                 7) run_audit; read -rp "Pressione ENTER para continuar..." ;;
+                8) run_rede; read -rp "Pressione ENTER para continuar..." ;;
                 0|q|Q) echo -e "\n${CYAN}Encerrando Python PhD.${NC}"; exit 0 ;;
                 *) echo -e "${RED}Opção inválida.${NC}"; sleep 1 ;;
             esac
@@ -263,6 +279,7 @@ case "${1:-}" in
         echo "  ./PYTHON_PHD.sh --fastapi   Dispara o Benchmark FastAPI SOTA"
         echo "  ./PYTHON_PHD.sh --telemetria Exibe estatísticas de telemetria do DuckDB"
         echo "  ./PYTHON_PHD.sh --audit      Dispara a Auditoria Anti-Alucinação & Aceleração Máxima"
+        echo "  ./PYTHON_PHD.sh --rede       Força a Rede Híbrida Turbo (Cabo + 2x Wi-Fi) e roda Auditoria"
         echo "  ./PYTHON_PHD.sh --shell     Abre um shell bash com todas as bibliotecas injetadas"
         echo "  ./PYTHON_PHD.sh --all       Roda verificação completa e abre as 2 IDEs"
         echo ""
