@@ -27,7 +27,7 @@ import httpx
 from dotenv import load_dotenv
 
 HUB_ROOT = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
-load_dotenv(HUB_ROOT / ".env", override=False)
+load_dotenv(HUB_ROOT / ".env", override=True)
 load_dotenv(Path("/home/doido/.env"), override=False)
 
 # ANSI Colors

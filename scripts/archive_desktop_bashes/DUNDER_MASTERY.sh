@@ -1,0 +1,1 @@
+/home/doido/python_dunder_mastery/run_mastery.sh

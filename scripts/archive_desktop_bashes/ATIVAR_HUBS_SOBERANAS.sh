@@ -1,0 +1,1 @@
+/home/doido/bin/ativar_hubs_soberanas.sh

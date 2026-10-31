@@ -1,0 +1,292 @@
+{
+  "timestamp": "2026-10-30T00:10:47.397430+00:00",
+  "total_repositories": 12,
+  "repositories": [
+    {
+      "name": "nasa-jpl/rosa",
+      "domain": "Marte & Espaço (Robótica/IA)",
+      "mission": "NASA JPL Mars Rover & Space Robotics AI Agent (ROS/ROS2)",
+      "stars": 1676,
+      "forks": 187,
+      "description": "ROSA 🤖 is an AI Agent designed to interact with ROS1- and ROS2-based robotics systems using natural language queries. ROSA helps robot developers inspect, diagnose, understand, and operate robots.",
+      "language": "Python",
+      "topics": [
+        "agents",
+        "ai",
+        "developer-tools",
+        "jpl",
+        "llm",
+        "nasa"
+      ],
+      "has_native_c_rust": false,
+      "ast_summary": "Multi-Language: Python, CMake, Shell, Dockerfile. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Agentes ROS1/ROS2 com prompts de raciocínio espacial, controle de braços robóticos e verificação de segurança em solo."
+    },
+    {
+      "name": "AndrewAnnex/SpiceyPy",
+      "domain": "Marte & Espaço (Navegação)",
+      "mission": "NASA JPL SPICE Toolkit (Trajetórias de Naves e Rovers em Marte)",
+      "stars": 491,
+      "forks": 97,
+      "description": "SpiceyPy: a Pythonic Wrapper for the SPICE Toolkit.",
+      "language": "Python",
+      "topics": [
+        "ephemeris",
+        "nasa",
+        "navigation",
+        "python",
+        "space",
+        "spice"
+      ],
+      "has_native_c_rust": true,
+      "ast_summary": "Multi-Language: Python, Cython, CMake, TeX. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Cálculo vetorial e matricial de efemérides interplanetárias (J2000, IAU_MARS) acoplado a pipelines de controle."
+    },
+    {
+      "name": "nasa/fprime",
+      "domain": "Marte & Espaço (Flight Software)",
+      "mission": "NASA JPL Mars Helicopter (Ingenuity) & CubeSat Flight Software",
+      "stars": 11847,
+      "forks": 1789,
+      "description": "F´ - A flight software and embedded systems framework",
+      "language": "C++",
+      "topics": [
+        "components",
+        "cpp",
+        "embedded",
+        "embedded-systems",
+        "flight",
+        "flight-software"
+      ],
+      "has_native_c_rust": true,
+      "ast_summary": "Multi-Language: C++, FPP, CMake, Python. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Arquitetura de componentes acoplados com telemetria serializada em tempo real (usada pelo helicóptero Ingenuity em Marte)."
+    },
+    {
+      "name": "spacetelescope/jwst",
+      "domain": "Espaço Profundo (Astrofísica)",
+      "mission": "James Webb Space Telescope Calibration & Data Pipeline",
+      "stars": 667,
+      "forks": 194,
+      "description": "processing pipeline for James Webb Space Telescope imagery and spectroscopy",
+      "language": "Python",
+      "topics": [
+        "astronomy",
+        "jwst",
+        "python"
+      ],
+      "has_native_c_rust": true,
+      "ast_summary": "Multi-Language: Python, C. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Pipeline de alto desempenho com tipagem estrita, tipagem estática e baixa alocação de memória."
+    },
+    {
+      "name": "poliastro/poliastro",
+      "domain": "Espaço Profundo (Astrodinâmica)",
+      "mission": "Interplanetary Trajectory & Orbital Mechanics in Python",
+      "stars": 1017,
+      "forks": 309,
+      "description": "poliastro - :rocket: Astrodynamics in Python",
+      "language": "Python",
+      "topics": [
+        "astrodynamics",
+        "celestial-mechanics",
+        "closember",
+        "hacktoberfest",
+        "orbital-mechanics",
+        "orbital-simulation"
+      ],
+      "has_native_c_rust": false,
+      "ast_summary": "Multi-Language: Python, Jupyter Notebook, Makefile. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Pipeline de alto desempenho com tipagem estrita, tipagem estática e baixa alocação de memória."
+    },
+    {
+      "name": "astropy/astropy",
+      "domain": "Espaço Profundo (Computação)",
+      "mission": "Core Python Astronomical Infrastructure for Observatories & Satellites",
+      "stars": 5406,
+      "forks": 2232,
+      "description": "Astronomy and astrophysics core library",
+      "language": "Python",
+      "topics": [
+        "astronomy",
+        "astrophysics",
+        "astropy",
+        "python",
+        "science"
+      ],
+      "has_native_c_rust": true,
+      "ast_summary": "Multi-Language: Python, C, Lex, Cython. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Pipeline de alto desempenho com tipagem estrita, tipagem estática e baixa alocação de memória."
+    },
+    {
+      "name": "stanfordnlp/dspy",
+      "domain": "Terra (Prompt Engineering)",
+      "mission": "Programming—not prompting—Foundation Models with Python",
+      "stars": 38849,
+      "forks": 3460,
+      "description": "DSPy: The framework for programming—not prompting—language models",
+      "language": "Python",
+      "topics": [],
+      "has_native_c_rust": false,
+      "ast_summary": "Multi-Language: Python, JavaScript, Shell. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Compilação de assinaturas declarativas (Teleprompters / MIPROv2) substituindo prompts em linguagem natural por otimização de pesos e prefixos."
+    },
+    {
+      "name": "dottxt-ai/outlines",
+      "domain": "Terra (Geração Estruturada)",
+      "mission": "Guided Text Generation with Guaranteed JSON Schemas & Regex FSMs",
+      "stars": 15990,
+      "forks": 907,
+      "description": "Structured Outputs",
+      "language": "Python",
+      "topics": [
+        "cfg",
+        "generative-ai",
+        "json",
+        "llms",
+        "prompt-engineering",
+        "regex"
+      ],
+      "has_native_c_rust": false,
+      "ast_summary": "Multi-Language: Python, Nix. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Construção de autômatos finitos determinísticos (FSM) no vocabulário de logits para garantir 100% de adesão a esquemas Pydantic/JSON."
+    },
+    {
+      "name": "jxnl/instructor",
+      "domain": "Terra (Pydantic LLMs)",
+      "mission": "Structured Output & Type-Safe Prompts for Production Python",
+      "stars": 14077,
+      "forks": 1344,
+      "description": "structured outputs for llms ",
+      "language": "Python",
+      "topics": [
+        "openai",
+        "openai-function-calli",
+        "openai-functions",
+        "pydantic-v2",
+        "python",
+        "validation"
+      ],
+      "has_native_c_rust": false,
+      "ast_summary": "Multi-Language: Python, Shell. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Pipeline de alto desempenho com tipagem estrita, tipagem estática e baixa alocação de memória."
+    },
+    {
+      "name": "sgl-project/sglang",
+      "domain": "Terra (Kernel / Radix Cache)",
+      "mission": "RadixAttention, Fast LLM/VLM Serving & Multi-Turn Structured Prompting",
+      "stars": 38365,
+      "forks": 10009,
+      "description": "SGLang is a high-performance serving framework for large language models and multimodal models.",
+      "language": "Python",
+      "topics": [
+        "attention",
+        "blackwell",
+        "cuda",
+        "deepseek",
+        "diffusion",
+        "glm"
+      ],
+      "has_native_c_rust": true,
+      "ast_summary": "Multi-Language: Python, Rust, Cuda, C++. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "RadixAttention com reuso de KV-cache entre requisições de agentes, acelerando raciocínio em cadeia em até 5x."
+    },
+    {
+      "name": "vllm-project/vllm",
+      "domain": "Terra (Inference Engine)",
+      "mission": "PagedAttention & High-Throughput Distributed LLM Serving in Python",
+      "stars": 95866,
+      "forks": 24151,
+      "description": "A high-throughput and memory-efficient inference and serving engine for LLMs",
+      "language": "Python",
+      "topics": [
+        "amd",
+        "blackwell",
+        "cuda",
+        "deepseek",
+        "deepseek-v3",
+        "gpt"
+      ],
+      "has_native_c_rust": true,
+      "ast_summary": "Multi-Language: Python, Rust, Cuda, C++. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Pipeline de alto desempenho com tipagem estrita, tipagem estática e baixa alocação de memória."
+    },
+    {
+      "name": "guidance-ai/guidance",
+      "domain": "Terra (Constrained Decoding)",
+      "mission": "Grammar-based Guidance & Token-Level Prompt Steering",
+      "stars": 21811,
+      "forks": 1213,
+      "description": "A guidance language for controlling large language models.",
+      "language": "Jupyter Notebook",
+      "topics": [],
+      "has_native_c_rust": false,
+      "ast_summary": "Multi-Language: Jupyter Notebook, Python, HTML, Svelte. Concorrência Assíncrona e Runtimes de Alta Precisão.",
+      "prompt_architecture_secrets": "Pipeline de alto desempenho com tipagem estrita, tipagem estática e baixa alocação de memória."
+    }
+  ],
+  "exa_neural_insights": [
+    {
+      "id": "https://github.com/JezHadall/JPL_rosa",
+      "title": "JezHadall/JPL_rosa",
+      "url": "https://github.com/JezHadall/JPL_rosa",
+      "score": 1
+    },
+    {
+      "id": "https://beyondthejoystick.space/generative-ai-rover-navigation-technical-analysis-of-claude-integration-on-mars/",
+      "title": "Generative AI Rover Navigation: Claude on Mars Analysis",
+      "url": "https://beyondthejoystick.space/generative-ai-rover-navigation-technical-analysis-of-claude-integration-on-mars/",
+      "publishedDate": "2026-01-31T00:00:00.000Z",
+      "author": "Beyond The Joystick",
+      "score": 0.6666666666666667
+    },
+    {
+      "id": "https://exa.ai/library/person/1nlqqp8lfvb",
+      "title": "David Hecox",
+      "url": "https://exa.ai/library/person/1nlqqp8lfvb",
+      "publishedDate": "2026-08-07T00:00:00.000Z",
+      "score": 0.33333333333333337
+    },
+    {
+      "id": "https://exa.ai/library/person/cb8pj277kxz",
+      "title": "Justin Huang",
+      "url": "https://exa.ai/library/person/cb8pj277kxz",
+      "publishedDate": "2026-08-24T00:00:00.000Z",
+      "score": 0
+    }
+  ],
+  "tavily_space_insights": [
+    {
+      "url": "https://medium.com/@minehli.a/python-and-nasa-programming-the-future-of-space-exploration-e495b71afaac",
+      "title": "Python and NASA: Programming the Future of Space Exploration",
+      "content": "• Prioritize scientific targets for observation\n\n• Predict system failures and optimize maintenance schedules\n\n• Analyze massive scientific datasets more quickly than human teams could\n\nUsing Python frameworks such as TensorFlow and PyTorch, NASA has developed AI systems capable of autonomous anomaly detection on satellites, autonomous hazard avoidance on Mars rovers, and real-time decision-making for space telescopes.\n\nFor deep-space missions where communication delays can be hours, AI-driven autonomy is not optional, it is essential.\n\nPython in the Artemis Program and Lunar Exploration\n\nNASA’s Artemis program, which aims to return humans to the Moon and establish a sustainable lunar presence, is deeply integrated with Python-driven systems. Python is used in: [...] • James Webb Space Telescope: Data reduction pipelines in Python calibrated and reconstructed images of the early universe.\n\n• Artemis Mission Planning: Python simulations model complex trajectories and lunar logistics.\n\n• Earth Science: Python powers climate monitoring dashboards used globally.\n\n• JPL Flight Software Testing: Python validates spacecraft behavior before launch.\n\nThe Future of Python at NASA\n\nThe relationship between NASA and Python is only growing stronger. Future missions to Mars, asteroids, and the outer planets will rely even more on:\n\n• Autonomous spacecraft powered by AI\n\n• Cloud-based mission control supported by Python services\n\n• Distributed scientific analysis using open Python ecosystems\n\n• Quantum-enhanced computing accessed through Python interfaces [...] NASA’s use of Python has also transformed education and workforce training. Python’s accessibility allows young engineers, physicists, and astronomers to contribute to space projects much earlier in their careers. NASA educational initiatives often provide Python notebooks and exercises to teach orbital mechanics, planetary science, and remote sensing.\n\nUniversity partnerships built around Python tools ensure that the next generation of space explorers speaks the same computational language.\n\nReal-World Applications and Examples\n\nNASA’s Python usage is not hypothetical, it’s everywhere:\n\n• Mars Perseverance Rover: Python scripts process and analyze terrain data to guide rover autonomy.",
+      "score": 0.8646883,
+      "raw_content": null,
+      "id": "f1f4ea-00"
+    },
+    {
+      "url": "https://www.codecademy.com/resources/blog/nasa-james-webb-space-telescope-python-data",
+      "title": "How NASA James Webb Space Telescope Uses Python & Coding",
+      "content": "Here’s how it works: Data from NASA’s Deep Space Network feeds down into the Space Telescope Science Institute’s processing systems using Python. “And that’s where my code comes in,” Mike Swam, the data processing team lead who worked on JWST, said on an episode of the podcast Talk Python to Me in March 2022.\n\nNASA's James Webb Space Telescope\n\nThe JWST is designed with a 18-piece mirror that enables it to pick up far infrared light from distant galaxies. (Image credit: NASA/Desiree Stover)\n\nThe stakes are high for software engineers to make sure the data is complete, check it for errors, and shepherd all of the pieces along the processing systems pipeline so the files can be archived properly. “We have a lot of data completion checking that we do in Python,” Mike said on the podcast. [...] “So much of astronomy is basically taking data, putting it on a plot, and then drawing conclusions,” Nitya explains. “There’s so much data that the visual trends that we can see make all the difference.”\n\n## Using Python for the largest space telescope in history\n\nThe spectacular photos that JWST took of glimmering nebulas and “cosmic cliffs” also contain valuable data that scientists rely on to research the galaxies. As JWST orbits 1 million miles away, software engineers back on earth use Python to receive, organize, and file all the data that comes from the telescope. [...] Thanks to high-tech telescopes like JWST, astronomers today have way more data to work with, so they use code to manage it. “We spend our time at a computer writing and running code to analyze the images and data collected from telescopes and other instruments,” Erik Tollerud, Assistant Astronomer at the Space Telescope Science Institute, told GitHub’s The ReadME Project.\n\nPython is the most common programming language that folks in the astronomy field utilize, because it’s “the language of data analysis, data manipulation, and data inference,” Nitya says.\n\nOther programming tools that are common in astronomy include NumPy, the Python module for performing numerical operations on large quantities of data, and MatPlotLib, which is a library for creating visuals in Python.",
+      "score": 0.7797419,
+      "raw_content": null,
+      "id": "8ebcee-01"
+    },
+    {
+      "url": "https://discuss.python.org/t/python-is-running-on-mars/8312",
+      "title": "Python is running on Mars - Python Help - Discussions on Python.org",
+      "content": "# Python is running on Mars\n\nI just got confirmation that NASA has been using Python on board the Mars rover. NASA used Python to process images and videos taken during landing. The recordings were taken by USB camera and ffmpeg. The rover ran Python scripts to post-process the recordings before the information was sent to Earth.\n\nYou can find more information in the Linux Unplugged interview with Tim Canham from NASA JPL, LINUX Unplugged 396: How Linux Got to Mars\n\nOriginal source: \n\nVenus would be more hot …\n\nAmazing python\n\nYou’ll now find a badge on your Github profile with a little Mars copter icon…\n\nPowered by Discourse, best viewed with JavaScript enabled",
+      "score": 0.74318707,
+      "raw_content": null,
+      "id": "ae91d6-02"
+    },
+    {
+      "url": "https://www.facebook.com/fb-answers/do-nasa-use-python",
+      "title": "Do NASA Use Python",
+      "content": "Yes — NASA uses Python extensively for data processing, mission planning, and open-source projects. From the James Webb Space Telescope data pipeline to ...Read more",
+      "score": 0.7295395,
+      "raw_content": null,
+      "id": "acaab9-03"
+    }
+  ]
+}

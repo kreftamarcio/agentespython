@@ -1,0 +1,1 @@
+/home/doido/bin/scraper_global_python.sh

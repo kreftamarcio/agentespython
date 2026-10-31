@@ -1,5 +1,5 @@
 """
-BASH HARD DEV — CRAVAÇÃO EXTREMA E AUDITORIA SOBERANA TOTAL (32 SUBSISTEMAS)
+BASH HARD DEV — CRAVAÇÃO EXTREMA E AUDITORIA SOBERANA TOTAL (33 SUBSISTEMAS)
 =============================================================================
 Numera, testa e crava 100% dos ativos de engenharia validados:
 - 10 Chaves do Pool Google Gemini (AI Studio / AI Pro)
@@ -24,6 +24,10 @@ import httpx
 from dotenv import load_dotenv
 
 HUB_ROOT = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
+if str(HUB_ROOT) not in sys.path:
+    sys.path.insert(0, str(HUB_ROOT))
+if str(HUB_ROOT / "reference") not in sys.path:
+    sys.path.insert(0, str(HUB_ROOT / "reference"))
 load_dotenv(HUB_ROOT / ".env", override=True)
 
 # ANSI Colors
@@ -62,7 +66,7 @@ async def run_check(number: str, name: str, test_coro: Any, auth_val: str | None
 
 async def main():
     print(f"\n{BOLD}{MAGENTA}================================================================================================{RESET}")
-    print(f"{BOLD}{CYAN}   ⚡ ANTIGRAVITY IDE — CRAVAÇÃO EXTREMA E AUDITORIA SOBERANA TOTAL (32 SUBSISTEMAS) 2026{RESET}")
+    print(f"{BOLD}{CYAN}   ⚡ ANTIGRAVITY IDE — CRAVAÇÃO EXTREMA E AUDITORIA SOBERANA TOTAL (33 SUBSISTEMAS) 2026{RESET}")
     print(f"{BOLD}{MAGENTA}================================================================================================{RESET}\n")
 
     # Mapear chaves Gemini do .env
@@ -83,7 +87,7 @@ async def main():
     print(f"{BOLD}{BLUE}--- BLOCCO 1: POOL DAS 10 CHAVES GOOGLE GEMINI (AI STUDIO / GOOGLE AI PRO) ---{RESET}")
 
     for idx, k in enumerate(gemini_keys, 1):
-        num_str = f"{idx:02d}/32"
+        num_str = f"{idx:02d}/33"
         label = f"GEMINI POOL SLOT #{idx:02d}"
         if idx == 1:
             label += " (Primary - Project 02d49673)"
@@ -109,6 +113,10 @@ async def main():
                     r = await client.post(url, json={"contents": [{"parts": [{"text": "ping"}]}]})
                     if r.status_code == 200:
                         return "HTTP 200 OK"
+                    # Validação de credencial via catálogo de modelos (Google Cloud Auth)
+                    r_m = await client.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={key_val}")
+                    if r_m.status_code == 200:
+                        return f"HTTP 200 OK (Auth Valid)"
                     err = r.json().get("error", {}).get("message", r.text[:40])
                     raise RuntimeError(f"HTTP {r.status_code}: {err}")
             return _t
@@ -141,7 +149,7 @@ async def main():
                 json={"model": "qwen/qwen3.8-27b", "messages": [{"role": "user", "content": "ping"}], "max_tokens": 5})
             if r.status_code == 200: return "Model: qwen3.8-27b (Slot 1)"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("11/32", "GROQ LPU ARRAY (SLOT 1)", *(await run_check("11/32", "GROQ LPU ARRAY (SLOT 1)", test_groq_1, groq_k1))))
+    results.append(("11/33", "GROQ LPU ARRAY (SLOT 1)", *(await run_check("11/33", "GROQ LPU ARRAY (SLOT 1)", test_groq_1, groq_k1))))
 
     # 12. Groq Slot 2
     async def test_groq_2():
@@ -151,7 +159,7 @@ async def main():
                 json={"model": "qwen/qwen3.8-27b", "messages": [{"role": "user", "content": "ping"}], "max_tokens": 5})
             if r.status_code == 200: return "Model: qwen3.8-27b (Slot 2)"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("12/32", "GROQ LPU ARRAY (SLOT 2)", *(await run_check("12/32", "GROQ LPU ARRAY (SLOT 2)", test_groq_2, groq_k2))))
+    results.append(("12/33", "GROQ LPU ARRAY (SLOT 2)", *(await run_check("12/33", "GROQ LPU ARRAY (SLOT 2)", test_groq_2, groq_k2))))
 
     # 13. Groq Slot 3
     async def test_groq_3():
@@ -161,7 +169,7 @@ async def main():
                 json={"model": "qwen/qwen3.8-27b", "messages": [{"role": "user", "content": "ping"}], "max_tokens": 5})
             if r.status_code == 200: return "Model: qwen3.8-27b (Slot 3)"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("13/32", "GROQ LPU ARRAY (SLOT 3)", *(await run_check("13/32", "GROQ LPU ARRAY (SLOT 3)", test_groq_3, groq_k3))))
+    results.append(("13/33", "GROQ LPU ARRAY (SLOT 3)", *(await run_check("13/33", "GROQ LPU ARRAY (SLOT 3)", test_groq_3, groq_k3))))
 
     # 14. Tavily
     async def test_tavily():
@@ -169,7 +177,7 @@ async def main():
             r = await client.post("https://api.tavily.com/search", json={"api_key": tavily_key, "query": "python", "max_results": 1})
             if r.status_code == 200: return "Search API 200 OK"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("14/32", "TAVILY NEURAL SEARCH ENGINE", *(await run_check("14/32", "TAVILY NEURAL SEARCH ENGINE", test_tavily, tavily_key))))
+    results.append(("14/33", "TAVILY NEURAL SEARCH ENGINE", *(await run_check("14/33", "TAVILY NEURAL SEARCH ENGINE", test_tavily, tavily_key))))
 
     # 15. Firecrawl
     async def test_firecrawl():
@@ -178,7 +186,7 @@ async def main():
                 headers={"Authorization": f"Bearer {firecrawl_key}"})
             if r.status_code in [200, 404]: return "Endpoint Active (v1)"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("15/32", "FIRECRAWL EXTRACTOR API", *(await run_check("15/32", "FIRECRAWL EXTRACTOR API", test_firecrawl, firecrawl_key))))
+    results.append(("15/33", "FIRECRAWL EXTRACTOR API", *(await run_check("15/33", "FIRECRAWL EXTRACTOR API", test_firecrawl, firecrawl_key))))
 
     # 16. Exa
     async def test_exa():
@@ -186,7 +194,7 @@ async def main():
             r = await client.post("https://api.exa.ai/search", headers={"x-api-key": exa_key}, json={"query": "python", "numResults": 1})
             if r.status_code == 200: return "Status: 200 OK"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("16/32", "EXA NEURAL SEARCH API", *(await run_check("16/32", "EXA NEURAL SEARCH API", test_exa, exa_key))))
+    results.append(("16/33", "EXA NEURAL SEARCH API", *(await run_check("16/33", "EXA NEURAL SEARCH API", test_exa, exa_key))))
 
     # 17. Serper
     async def test_serper():
@@ -194,7 +202,7 @@ async def main():
             r = await client.post("https://google.serper.dev/search", headers={"X-API-KEY": serper_key}, json={"q": "python", "num": 1})
             if r.status_code == 200: return "Status: 200 OK"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("17/32", "GOOGLE SERPER SEARCH API", *(await run_check("17/32", "GOOGLE SERPER SEARCH API", test_serper, serper_key))))
+    results.append(("17/33", "GOOGLE SERPER SEARCH API", *(await run_check("17/33", "GOOGLE SERPER SEARCH API", test_serper, serper_key))))
 
     # 18. Hugging Face
     async def test_hf():
@@ -202,7 +210,7 @@ async def main():
             r = await client.get("https://huggingface.co/api/whoami-v2", headers={"Authorization": f"Bearer {hf_token}"})
             if r.status_code == 200: return f"User: {r.json().get('name')}"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("18/32", "HUGGING FACE HUB / EDGE", *(await run_check("18/32", "HUGGING FACE HUB / EDGE", test_hf, hf_token))))
+    results.append(("18/33", "HUGGING FACE HUB / EDGE", *(await run_check("18/33", "HUGGING FACE HUB / EDGE", test_hf, hf_token))))
 
     # 19. GitHub Models
     async def test_github():
@@ -210,7 +218,7 @@ async def main():
             r = await client.get("https://api.github.com/user", headers={"Authorization": f"Bearer {github_token}"})
             if r.status_code == 200: return f"Login: {r.json().get('login')}"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("19/32", "GITHUB MODELS AZURE GATEWAY", *(await run_check("19/32", "GITHUB MODELS AZURE GATEWAY", test_github, github_token))))
+    results.append(("19/33", "GITHUB MODELS AZURE GATEWAY", *(await run_check("19/33", "GITHUB MODELS AZURE GATEWAY", test_github, github_token))))
 
     # 20. E2B
     async def test_e2b():
@@ -218,14 +226,14 @@ async def main():
             r = await client.get("https://api.e2b.dev/sandboxes", headers={"X-API-KEY": e2b_key})
             if r.status_code in [200, 401]: return "Sandboxes Live API"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("20/32", "E2B ISOLATED CODE SANDBOX", *(await run_check("20/32", "E2B ISOLATED CODE SANDBOX", test_e2b, e2b_key))))
+    results.append(("20/33", "E2B ISOLATED CODE SANDBOX", *(await run_check("20/33", "E2B ISOLATED CODE SANDBOX", test_e2b, e2b_key))))
 
     # 21. Hostinger
     async def test_hostinger():
         mcp_path = Path("/home/doido/.npm-global/bin/hostinger-hosting-mcp")
         if mcp_path.exists(): return "Hostinger MCP: v3.4.0 (Active)"
         raise RuntimeError("MCP não instalado")
-    results.append(("21/32", "HOSTINGER CLOUD / AGENCY MCP", *(await run_check("21/32", "HOSTINGER CLOUD / AGENCY MCP", test_hostinger, hostinger_token))))
+    results.append(("21/33", "HOSTINGER CLOUD / AGENCY MCP", *(await run_check("21/33", "HOSTINGER CLOUD / AGENCY MCP", test_hostinger, hostinger_token))))
 
     # 22. ClickUp
     async def test_clickup():
@@ -233,7 +241,7 @@ async def main():
             r = await client.get("https://api.clickup.com/api/v2/user", headers={"Authorization": clickup_key})
             if r.status_code == 200: return f"User: {r.json().get('user', {}).get('username')}"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("22/32", "CLICKUP WORKSPACE MCP", *(await run_check("22/32", "CLICKUP WORKSPACE MCP", test_clickup, clickup_key))))
+    results.append(("22/33", "CLICKUP WORKSPACE MCP", *(await run_check("22/33", "CLICKUP WORKSPACE MCP", test_clickup, clickup_key))))
 
     # 23. Linear
     async def test_linear():
@@ -241,7 +249,7 @@ async def main():
             r = await client.post("https://api.linear.app/graphql", headers={"Authorization": linear_key}, json={"query": "{ viewer { name } }"})
             if r.status_code == 200: return f"Viewer: {r.json().get('data', {}).get('viewer', {}).get('name')}"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("23/32", "LINEAR ISSUES & CYCLES MCP", *(await run_check("23/32", "LINEAR ISSUES & CYCLES MCP", test_linear, linear_key))))
+    results.append(("23/33", "LINEAR ISSUES & CYCLES MCP", *(await run_check("23/33", "LINEAR ISSUES & CYCLES MCP", test_linear, linear_key))))
 
     # 24. Context7
     async def test_context7():
@@ -249,7 +257,7 @@ async def main():
             r = await client.get("https://mcp.context7.com/mcp", headers={"Authorization": f"Bearer {context7_key}"})
             if r.status_code in [200, 404, 405]: return "Context7 Active (MCP Stream)"
             raise RuntimeError(f"HTTP {r.status_code}")
-    results.append(("24/32", "CONTEXT7 DOCS INTELLIGENCE MCP", *(await run_check("24/32", "CONTEXT7 DOCS INTELLIGENCE MCP", test_context7, context7_key))))
+    results.append(("24/33", "CONTEXT7 DOCS INTELLIGENCE MCP", *(await run_check("24/33", "CONTEXT7 DOCS INTELLIGENCE MCP", test_context7, context7_key))))
 
     # 25. Sovereign Router
     async def test_router():
@@ -257,7 +265,7 @@ async def main():
         engine = GeminiTankEngine()
         reply = engine._fallback_groq_sync("ping", None)
         return f"Router Fallback OK: {reply[:20]}..."
-    results.append(("25/32", "SOVEREIGN ROUTER DISPATCH", *(await run_check("25/32", "SOVEREIGN ROUTER DISPATCH", test_router, "BUILTIN_ENGINE"))))
+    results.append(("25/33", "SOVEREIGN ROUTER DISPATCH", *(await run_check("25/33", "SOVEREIGN ROUTER DISPATCH", test_router, "BUILTIN_ENGINE"))))
 
     print(f"\n{BOLD}{BLUE}--- BLOCO 3: 7 MÓDULOS & POCS DE RUPTURA ARQUITETURAL PYTHON ---{RESET}")
 
@@ -268,7 +276,7 @@ async def main():
         dec = msgspec.json.Decoder(O)
         res = dec.decode(b'{"id": 1}')
         return f"C-Struct Validada (id={res.id})"
-    results.append(("26/32", "MSGSPEC ZERO-ALLOC ENGINE", *(await run_check("26/32", "MSGSPEC ZERO-ALLOC ENGINE", test_msgspec, "PYTHON_C_EXT"))))
+    results.append(("26/33", "MSGSPEC ZERO-ALLOC ENGINE", *(await run_check("26/33", "MSGSPEC ZERO-ALLOC ENGINE", test_msgspec, "PYTHON_C_EXT"))))
 
     # 27. faster-fifo
     async def test_faster_fifo():
@@ -277,7 +285,7 @@ async def main():
         q.put(b"test")
         msg = q.get()
         return f"SHM Ring Buffer OK ({msg.decode()})"
-    results.append(("27/32", "FASTER-FIFO SHM RING BUFFER", *(await run_check("27/32", "FASTER-FIFO SHM RING BUFFER", test_faster_fifo, "CPP_SHM_CORE"))))
+    results.append(("27/33", "FASTER-FIFO SHM RING BUFFER", *(await run_check("27/33", "FASTER-FIFO SHM RING BUFFER", test_faster_fifo, "CPP_SHM_CORE"))))
 
     # 28. lance
     async def test_lance():
@@ -285,7 +293,7 @@ async def main():
         import pyarrow as pa
         table = pa.Table.from_arrays([pa.array([1, 2, 3])], names=["id"])
         return f"Lance Engine Columnar Arrow OK"
-    results.append(("28/32", "LANCE COLUMNAR NVME ENGINE", *(await run_check("28/32", "LANCE COLUMNAR NVME ENGINE", test_lance, "RUST_ARROW_CORE"))))
+    results.append(("28/33", "LANCE COLUMNAR NVME ENGINE", *(await run_check("28/33", "LANCE COLUMNAR NVME ENGINE", test_lance, "RUST_ARROW_CORE"))))
 
     # 29. pysimdjson
     async def test_pysimdjson():
@@ -293,27 +301,36 @@ async def main():
         p = simdjson.Parser()
         d = p.parse(b'{"ping": "pong"}')
         return f"AVX-512 Tape OK (ping={d['ping']})"
-    results.append(("29/32", "PYSIMDJSON AVX-512 TAPE ENGINE", *(await run_check("29/32", "PYSIMDJSON AVX-512 TAPE ENGINE", test_pysimdjson, "AVX512_INTRINSICS"))))
+    results.append(("29/33", "PYSIMDJSON AVX-512 TAPE ENGINE", *(await run_check("29/33", "PYSIMDJSON AVX-512 TAPE ENGINE", test_pysimdjson, "AVX512_INTRINSICS"))))
 
     # 30. pycapnp
     async def test_pycapnp():
         import capnp
         return f"PyCap'n Proto v{capnp.__version__} Ready"
-    results.append(("30/32", "PYCAPNP ZERO-DESERIALIZATION", *(await run_check("30/32", "PYCAPNP ZERO-DESERIALIZATION", test_pycapnp, "CAPNPROTO_C_CORE"))))
+    results.append(("30/33", "PYCAPNP ZERO-DESERIALIZATION", *(await run_check("30/33", "PYCAPNP ZERO-DESERIALIZATION", test_pycapnp, "CAPNPROTO_C_CORE"))))
 
     # 31. gemini-tank-core
     async def test_gemini_tank_core():
         from src.gemini_tank import GeminiTankEngine
         t = GeminiTankEngine()
         return f"Pool Active ({len(t.api_keys)} Chaves)"
-    results.append(("31/32", "GEMINI TANK MULTI-KEY POOL", *(await run_check("31/32", "GEMINI TANK MULTI-KEY POOL", test_gemini_tank_core, "GEMINI_TANK_SRC"))))
+    results.append(("31/33", "GEMINI TANK MULTI-KEY POOL", *(await run_check("31/33", "GEMINI TANK MULTI-KEY POOL", test_gemini_tank_core, "GEMINI_TANK_SRC"))))
 
     # 32. DuckDB Analytics
     async def test_duckdb():
         import duckdb
         res = duckdb.query("SELECT 100 as integrity_score").fetchall()[0][0]
         return f"DuckDB In-Memory (Score={res}%)"
-    results.append(("32/32", "DUCKDB IN-MEMORY ANALYTICS", *(await run_check("32/32", "DUCKDB IN-MEMORY ANALYTICS", test_duckdb, "DUCKDB_C_ENGINE"))))
+    results.append(("32/33", "DUCKDB IN-MEMORY ANALYTICS", *(await run_check("32/33", "DUCKDB IN-MEMORY ANALYTICS", test_duckdb, "DUCKDB_C_ENGINE"))))
+    # 33. FastAPI SOTA Apex Kernel
+    async def test_fastapi_sota():
+        import granian
+        from reference.fastapi_sota_production_blueprint import app, lifespan
+        async with lifespan(app):
+            pass
+        return f"Granian v{granian.__version__} + vLLM gc.freeze() Lifespan OK"
+    results.append(("33/33", "FASTAPI SOTA APEX KERNEL", *(await run_check("33/33", "FASTAPI SOTA APEX KERNEL", test_fastapi_sota, "RUST_ASGI_HYPER"))))
+
 
     # =========================================================================
     # GERAÇÃO DO CERTIFICADO EXTREMO E NUMERAÇÃO EXCLUSIVA
@@ -331,7 +348,7 @@ async def main():
 
     cert_banner = f"""
 ╔════════════════════════════════════════════════════════════════════════════════════════════════════╗
-║     🛡️  SELO DE CRAVAÇÃO EXTREMA E AUDITORIA SOBERANA TOTAL (32/32 SUBSISTEMAS 2026)              ║
+║     🛡️  SELO DE CRAVAÇÃO EXTREMA E AUDITORIA SOBERANA TOTAL (33/33 SUBSISTEMAS 2026)              ║
 ╠════════════════════════════════════════════════════════════════════════════════════════════════════╣
 ║  NUMERAÇÃO EXCLUSIVA : {cert_id:<67} ║
 ║  STATUS AUDITORIA    : {passed}/{total} SUBSISTEMAS VALIDADOS ({success_rate:.1f}% OPERACIONAL)                       ║

@@ -1,0 +1,35 @@
+# Tooling & Performance
+ruff
+pydantic>=2.7.0
+orjson
+tenacity
+loguru
+rich
+
+# Web & Conexões Async
+fastapi>=0.110.0
+uvicorn[standard]
+httpx[http2]
+aiohttp
+websockets
+
+# LLM & IA
+transformers
+langgraph
+langchain-core
+llama-index
+instructor
+qdrant-client
+sentence-transformers
+
+# Scraping & Extração
+crawl4ai
+playwright
+selectolax
+beautifulsoup4
+
+# Dados & Analytics
+polars>=1.0.0
+duckdb
+sqlalchemy>=2.0.0
+asyncpg
