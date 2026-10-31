@@ -206,11 +206,28 @@ run_shell() {
 }
 
 # ------------------------------------------------------------------------------
+# CLICKUP LIGHTSPEED & BRAIN MAX TURBO
+# ------------------------------------------------------------------------------
+run_clickup_turbo() {
+    setup_env
+    echo -e "\n${BOLD}${CYAN}╔══════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${BOLD}${CYAN}║  ⚡ CLICKUP LIGHTSPEED ENGINE & EXTENSÃO BRAIN MAX (MODO TURBO 2026)                        ║${NC}"
+    echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
+    "$VENV_PYTHON" "$HUB_DIR/scripts/clickup_lightspeed_engine.py"
+    "$VENV_PYTHON" "$HUB_DIR/scripts/otimizar_clickup_brain_max_turbo.py"
+}
+
+# ------------------------------------------------------------------------------
 # CONTROLE DE FLUXO / CLI ARGUMENTS
 # ------------------------------------------------------------------------------
 setup_env
 
 case "${1:-}" in
+    --clickup|-c)
+        header
+        run_clickup_turbo
+        exit 0
+        ;;
     --speed|-v)
         header
         run_ides_speed
@@ -270,9 +287,10 @@ case "${1:-}" in
             echo -e "  ${CYAN}[7]${NC} 🧙♂️ Auditoria Anti-Alucinação & Aceleração Máxima (Evidence Gate SOTA)"
             echo -e "  ${GREEN}[8]${NC} 🌐 ${BOLD}Forçar Rede Híbrida Turbo (Cabo + 2x Wi-Fi) — A Mais Rápida de Florianópolis${NC}"
             echo -e "  ${MAGENTA}[9]${NC} ⚡ ${BOLD}Acelerar as 2 IDEs na Velocidade da Luz (4GB Heap + 8 Threads GPU + Nice -10)${NC}"
+            echo -e "  ${CYAN}[10]${NC} ⚡ ${BOLD}ClickUp Lightspeed Engine & Extensão Brain MAX Turbo (q1digitalfreela)${NC}"
             echo -e "  ${RED}[0]${NC} Sair"
             echo ""
-            read -rp "Escolha uma opção [0-9, default: 1]: " opc
+            read -rp "Escolha uma opção [0-10, default: 1]: " opc
             opc="${opc:-1}"
             case "$opc" in
                 1) launch_two_ides; read -rp "Pressione ENTER para continuar..." ;;
@@ -284,6 +302,7 @@ case "${1:-}" in
                 7) run_audit; read -rp "Pressione ENTER para continuar..." ;;
                 8) run_rede; read -rp "Pressione ENTER para continuar..." ;;
                 9) run_ides_speed; read -rp "Pressione ENTER para continuar..." ;;
+                10) run_clickup_turbo; read -rp "Pressione ENTER para continuar..." ;;
                 0|q|Q) echo -e "\n${CYAN}Encerrando Python PhD.${NC}"; exit 0 ;;
                 *) echo -e "${RED}Opção inválida.${NC}"; sleep 1 ;;
             esac
@@ -300,6 +319,7 @@ case "${1:-}" in
         echo "  ./PYTHON_PHD.sh --audit      Dispara a Auditoria Anti-Alucinação & Aceleração Máxima"
         echo "  ./PYTHON_PHD.sh --rede       Força a Rede Híbrida Turbo (Cabo + 2x Wi-Fi) e roda Auditoria"
         echo "  ./PYTHON_PHD.sh --speed      Acelera as 2 IDEs na Velocidade da Luz (Nice -10 e V8 4GB)"
+        echo "  ./PYTHON_PHD.sh --clickup    Dispara o ClickUp Lightspeed Engine e Extensão Brain MAX Turbo"
         echo "  ./PYTHON_PHD.sh --shell     Abre um shell bash com todas as bibliotecas injetadas"
         echo "  ./PYTHON_PHD.sh --all       Roda verificação completa e abre as 2 IDEs"
         echo ""
