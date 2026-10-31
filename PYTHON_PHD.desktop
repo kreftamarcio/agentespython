@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Python PhD (NASA Mode)
+Comment=Dispara as 2 IDEs (VS Code + Antigravity) no Workspace Soberano com 157 Repos e 19 PoCs SOTA
+Exec=/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/PYTHON_PHD.sh
+Icon=utilities-terminal
+Terminal=true
+Categories=Development;IDE;Python;
+StartupNotify=true
