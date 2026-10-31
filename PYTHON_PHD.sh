@@ -218,6 +218,25 @@ run_clickup_turbo() {
 }
 
 # ------------------------------------------------------------------------------
+# CLICKUP BRAIN AI COPILOT INTERATIVO
+# ------------------------------------------------------------------------------
+run_brain_copilot() {
+    setup_env
+    echo -e "\n${BOLD}${MAGENTA}╔══════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${BOLD}${MAGENTA}║  🧠 CLICKUP BRAIN AI COPILOT — DUO-AGENT PAIR PROGRAMMING (ANTIGRAVITY + BRAIN)             ║${NC}"
+    echo -e "${BOLD}${MAGENTA}╚══════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
+    echo -e "${CYAN}Digite sua pergunta/comando para a IA do ClickUp Brain (digite 'sair' para voltar):${NC}\n"
+    while true; do
+        read -rp "Prompt para ClickUp Brain > " user_prompt
+        if [[ -z "$user_prompt" || "$user_prompt" =~ ^(sair|exit|quit|0)$ ]]; then
+            break
+        fi
+        "$VENV_PYTHON" "$HUB_DIR/scripts/clickup_brain_copilot_bridge.py" "$user_prompt" -v
+        echo ""
+    done
+}
+
+# ------------------------------------------------------------------------------
 # CONTROLE DE FLUXO / CLI ARGUMENTS
 # ------------------------------------------------------------------------------
 setup_env
@@ -226,6 +245,11 @@ case "${1:-}" in
     --clickup|-c)
         header
         run_clickup_turbo
+        exit 0
+        ;;
+    --brain|-b)
+        header
+        run_brain_copilot
         exit 0
         ;;
     --speed|-v)
@@ -288,9 +312,10 @@ case "${1:-}" in
             echo -e "  ${GREEN}[8]${NC} 🌐 ${BOLD}Forçar Rede Híbrida Turbo (Cabo + 2x Wi-Fi) — A Mais Rápida de Florianópolis${NC}"
             echo -e "  ${MAGENTA}[9]${NC} ⚡ ${BOLD}Acelerar as 2 IDEs na Velocidade da Luz (4GB Heap + 8 Threads GPU + Nice -10)${NC}"
             echo -e "  ${CYAN}[10]${NC} ⚡ ${BOLD}ClickUp Lightspeed Engine & Extensão Brain MAX Turbo (q1digitalfreela)${NC}"
+            echo -e "  ${MAGENTA}[11]${NC} 🧠 ${BOLD}ClickUp Brain AI Copilot (Duo-Agent Pair Programming em Tempo Real)${NC}"
             echo -e "  ${RED}[0]${NC} Sair"
             echo ""
-            read -rp "Escolha uma opção [0-10, default: 1]: " opc
+            read -rp "Escolha uma opção [0-11, default: 1]: " opc
             opc="${opc:-1}"
             case "$opc" in
                 1) launch_two_ides; read -rp "Pressione ENTER para continuar..." ;;
@@ -303,6 +328,7 @@ case "${1:-}" in
                 8) run_rede; read -rp "Pressione ENTER para continuar..." ;;
                 9) run_ides_speed; read -rp "Pressione ENTER para continuar..." ;;
                 10) run_clickup_turbo; read -rp "Pressione ENTER para continuar..." ;;
+                11) run_brain_copilot; read -rp "Pressione ENTER para continuar..." ;;
                 0|q|Q) echo -e "\n${CYAN}Encerrando Python PhD.${NC}"; exit 0 ;;
                 *) echo -e "${RED}Opção inválida.${NC}"; sleep 1 ;;
             esac
