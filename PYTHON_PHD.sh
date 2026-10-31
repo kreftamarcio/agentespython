@@ -167,6 +167,14 @@ PYEOF
 }
 
 # ------------------------------------------------------------------------------
+# AUDITORIA ANTI-ALUCINAÇÃO & ACELERAÇÃO MÁXIMA SOTA
+# ------------------------------------------------------------------------------
+run_audit() {
+    echo -e "\n${BOLD}${GREEN}==> EXECUTANDO AUDITORIA ANTI-ALUCINAÇÃO & ACELERAÇÃO MÁXIMA (EVIDENCE GATE)...${NC}"
+    "$VENV_PYTHON" "$HUB_DIR/scripts/auditoria_anti_alucinacao_aceleracao_maxima.py"
+}
+
+# ------------------------------------------------------------------------------
 # SHELL INTERATIVO PYTHON PhD
 # ------------------------------------------------------------------------------
 run_shell() {
@@ -190,6 +198,11 @@ case "${1:-}" in
     --fastapi|-f)
         header
         run_fastapi
+        exit 0
+        ;;
+    --audit|-a)
+        header
+        run_audit
         exit 0
         ;;
     --telemetria|-t)
@@ -223,9 +236,10 @@ case "${1:-}" in
             echo -e "  ${GREEN}[4]${NC} 📊 Visualizar Telemetria do Banco DuckDB (157 Repos + 117 Insights)"
             echo -e "  ${MAGENTA}[5]${NC} 🧪 Entrar no Shell Interativo Python PhD Turbo"
             echo -e "  ${YELLOW}[6]${NC} 🛡️  Cravação Criptográfica dos 33 Subsistemas (CRAVAR_HUB_GLOBAL)"
+            echo -e "  ${CYAN}[7]${NC} 🧙♂️ Auditoria Anti-Alucinação & Aceleração Máxima (Evidence Gate SOTA)"
             echo -e "  ${RED}[0]${NC} Sair"
             echo ""
-            read -rp "Escolha uma opção [0-6, default: 1]: " opc
+            read -rp "Escolha uma opção [0-7, default: 1]: " opc
             opc="${opc:-1}"
             case "$opc" in
                 1) launch_two_ides; read -rp "Pressione ENTER para continuar..." ;;
@@ -234,6 +248,7 @@ case "${1:-}" in
                 4) run_telemetria; read -rp "Pressione ENTER para continuar..." ;;
                 5) run_shell ;;
                 6) bash "$HUB_DIR/CRAVAR_HUB_GLOBAL_DEFINITIVO.sh"; read -rp "Pressione ENTER para continuar..." ;;
+                7) run_audit; read -rp "Pressione ENTER para continuar..." ;;
                 0|q|Q) echo -e "\n${CYAN}Encerrando Python PhD.${NC}"; exit 0 ;;
                 *) echo -e "${RED}Opção inválida.${NC}"; sleep 1 ;;
             esac
@@ -247,9 +262,11 @@ case "${1:-}" in
         echo "  ./PYTHON_PHD.sh --pocs      Roda as 19 PoCs Forenses Planetárias"
         echo "  ./PYTHON_PHD.sh --fastapi   Dispara o Benchmark FastAPI SOTA"
         echo "  ./PYTHON_PHD.sh --telemetria Exibe estatísticas de telemetria do DuckDB"
+        echo "  ./PYTHON_PHD.sh --audit      Dispara a Auditoria Anti-Alucinação & Aceleração Máxima"
         echo "  ./PYTHON_PHD.sh --shell     Abre um shell bash com todas as bibliotecas injetadas"
         echo "  ./PYTHON_PHD.sh --all       Roda verificação completa e abre as 2 IDEs"
         echo ""
         exit 0
         ;;
 esac
+

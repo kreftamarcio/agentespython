@@ -8,3 +8,4 @@ Icon=utilities-terminal
 Terminal=true
 Categories=Development;IDE;Python;
 StartupNotify=true
+
