@@ -386,3 +386,4 @@ Todas as alegações técnicas feitas na sessão foram inspecionadas fisicamente
 
 if __name__ == "__main__":
     main()
+
