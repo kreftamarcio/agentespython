@@ -124,6 +124,18 @@ launch_two_ides() {
     echo -e "${BOLD}${GREEN}🏆 $launched/2 IDES DISPARADAS COM SUCESSO! VELOCIDADE ORBITAL NASA ATINGIDA.${NC}"
     echo -e "${BOLD}${GREEN}   Ambiente 100% sincronizado com as 19 PoCs, 157 repositórios e IA pronta para combate!${NC}"
     echo -e "${BOLD}${GREEN}══════════════════════════════════════════════════════════════════════════════════════════════${NC}\n"
+
+    # Aplica aceleração de prioridade Nice -10 e V8 flags nos processos recém-disparados
+    sleep 1
+    "$VENV_PYTHON" "$HUB_DIR/scripts/otimizar_ides_velocidade_luz.py" >/dev/null 2>&1 || true
+}
+
+# ------------------------------------------------------------------------------
+# ACELERAÇÃO DAS IDES EM VELOCIDADE DA LUZ
+# ------------------------------------------------------------------------------
+run_ides_speed() {
+    echo -e "\n${BOLD}${GREEN}==> ACELERANDO AS 2 IDES EM VELOCIDADE DA LUZ (NICE -10 & 4GB V8 HEAP)...${NC}"
+    "$VENV_PYTHON" "$HUB_DIR/scripts/otimizar_ides_velocidade_luz.py"
 }
 
 # ------------------------------------------------------------------------------
@@ -199,6 +211,11 @@ run_shell() {
 setup_env
 
 case "${1:-}" in
+    --speed|-v)
+        header
+        run_ides_speed
+        exit 0
+        ;;
     --pocs|-p)
         header
         run_pocs
@@ -252,9 +269,10 @@ case "${1:-}" in
             echo -e "  ${YELLOW}[6]${NC} 🛡️  Cravação Criptográfica dos 33 Subsistemas (CRAVAR_HUB_GLOBAL)"
             echo -e "  ${CYAN}[7]${NC} 🧙♂️ Auditoria Anti-Alucinação & Aceleração Máxima (Evidence Gate SOTA)"
             echo -e "  ${GREEN}[8]${NC} 🌐 ${BOLD}Forçar Rede Híbrida Turbo (Cabo + 2x Wi-Fi) — A Mais Rápida de Florianópolis${NC}"
+            echo -e "  ${MAGENTA}[9]${NC} ⚡ ${BOLD}Acelerar as 2 IDEs na Velocidade da Luz (4GB Heap + 8 Threads GPU + Nice -10)${NC}"
             echo -e "  ${RED}[0]${NC} Sair"
             echo ""
-            read -rp "Escolha uma opção [0-8, default: 1]: " opc
+            read -rp "Escolha uma opção [0-9, default: 1]: " opc
             opc="${opc:-1}"
             case "$opc" in
                 1) launch_two_ides; read -rp "Pressione ENTER para continuar..." ;;
@@ -265,6 +283,7 @@ case "${1:-}" in
                 6) bash "$HUB_DIR/CRAVAR_HUB_GLOBAL_DEFINITIVO.sh"; read -rp "Pressione ENTER para continuar..." ;;
                 7) run_audit; read -rp "Pressione ENTER para continuar..." ;;
                 8) run_rede; read -rp "Pressione ENTER para continuar..." ;;
+                9) run_ides_speed; read -rp "Pressione ENTER para continuar..." ;;
                 0|q|Q) echo -e "\n${CYAN}Encerrando Python PhD.${NC}"; exit 0 ;;
                 *) echo -e "${RED}Opção inválida.${NC}"; sleep 1 ;;
             esac
@@ -280,6 +299,7 @@ case "${1:-}" in
         echo "  ./PYTHON_PHD.sh --telemetria Exibe estatísticas de telemetria do DuckDB"
         echo "  ./PYTHON_PHD.sh --audit      Dispara a Auditoria Anti-Alucinação & Aceleração Máxima"
         echo "  ./PYTHON_PHD.sh --rede       Força a Rede Híbrida Turbo (Cabo + 2x Wi-Fi) e roda Auditoria"
+        echo "  ./PYTHON_PHD.sh --speed      Acelera as 2 IDEs na Velocidade da Luz (Nice -10 e V8 4GB)"
         echo "  ./PYTHON_PHD.sh --shell     Abre um shell bash com todas as bibliotecas injetadas"
         echo "  ./PYTHON_PHD.sh --all       Roda verificação completa e abre as 2 IDEs"
         echo ""

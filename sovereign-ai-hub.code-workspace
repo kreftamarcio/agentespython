@@ -18,7 +18,7 @@
     }
   ],
   "settings": {
-    "python.defaultInterpreterPath": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.venv/bin/python",
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
     "terminal.integrated.env.linux": {
       "PYTHONPATH": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/extreme-stealth-crawl/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/gemini-tank-core/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/tri-engine-router/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/ai-repo-scraper/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/auth-sentinel/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sovereign-voice/src",
       "TURBO_MODE": "1",
@@ -44,6 +44,60 @@
       "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/auth-sentinel/src",
       "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sovereign-voice/src"
     ],
-    "python.terminal.activateEnvironment": true
+    "python.terminal.activateEnvironment": true,
+    "editor.cursorBlinking": "solid",
+    "editor.cursorSmoothCaretAnimation": "off",
+    "editor.smoothScrolling": false,
+    "workbench.list.smoothScrolling": false,
+    "editor.minimap.enabled": false,
+    "editor.renderWhitespace": "selection",
+    "editor.renderControlCharacters": false,
+    "editor.bracketPairColorization.enabled": true,
+    "editor.wordWrap": "off",
+    "editor.fontLigatures": false,
+    "files.watcherExclude": {
+      "**/.git/objects/**": true,
+      "**/.git/subtree-cache/**": true,
+      "**/node_modules/**": true,
+      "**/.venv/**": true,
+      "**/.mypy_cache/**": true,
+      "**/.pytest_cache/**": true,
+      "**/.ruff_cache/**": true,
+      "**/*.parquet": true,
+      "**/*.duckdb*": true,
+      "**/*.safetensors": true,
+      "**/router_telemetry.duckdb*": true,
+      "**/.next/**": true,
+      "**/dist/**": true,
+      "**/build/**": true
+    },
+    "search.exclude": {
+      "**/.venv": true,
+      "**/__pycache__": true,
+      "**/*.parquet": true,
+      "**/*.duckdb*": true,
+      "**/.git": true,
+      "**/node_modules": true,
+      "**/*.safetensors": true,
+      "**/.mypy_cache": true
+    },
+    "python.analysis.diagnosticMode": "openFilesOnly",
+    "python.analysis.typeCheckingMode": "basic",
+    "python.analysis.indexing": false,
+    "editor.formatOnSave": true,
+    "[python]": {
+      "editor.defaultFormatter": "charliermarsh.ruff",
+      "editor.formatOnSave": true,
+      "editor.tabSize": 4
+    },
+    "telemetry.telemetryLevel": "off",
+    "workbench.enableExperiments": false,
+    "workbench.settings.enableNaturalLanguageSearch": false,
+    "extensions.autoUpdate": false,
+    "extensions.autoCheckUpdates": false,
+    "npm.fetchOnlinePackageInfo": false,
+    "update.mode": "manual",
+    "git.autorefresh": true,
+    "files.autoSave": "onFocusChange"
   }
 }
