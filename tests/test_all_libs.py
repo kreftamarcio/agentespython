@@ -109,3 +109,13 @@ def test_auth_audit_report_generation():
     assert result.status_code == 200
     assert result.status == "ONLINE"
 
+
+
+def test_planetary_world_tier_db():
+    import duckdb
+    from pathlib import Path
+    db_path = Path('/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/router_telemetry.duckdb')
+    con = duckdb.connect(str(db_path))
+    count = con.execute('SELECT count(*) FROM planetary_python_world_tier').fetchone()[0]
+    con.close()
+    assert count >= 30

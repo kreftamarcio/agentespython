@@ -1,5 +1,5 @@
 {
-  "audit_timestamp": "2026-10-29T15:36:59.876709+00:00",
+  "audit_timestamp": "2026-10-30T03:30:06.970185+00:00",
   "total_services_audited": 17,
   "authenticated_count": 15,
   "critical_issues_count": 1,
@@ -8,10 +8,10 @@
       "service_name": "Google Gemini",
       "category": "LLM & Vision",
       "key_name": "GEMINI_API_KEY",
-      "masked_key": "AQ.Ab8...t1KA",
+      "masked_key": "AQ.Ab8...l90Q",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 520.6589350000286,
+      "latency_ms": 468.09284200003276,
       "identity": "Google AI Studio",
       "quota_or_details": "37 modelos Gemini disponíveis",
       "action_required": "Nenhuma (Pronto)"
@@ -20,12 +20,12 @@
       "service_name": "GitHub (Pessoal)",
       "category": "Code & Repos",
       "key_name": "GITHUB_TOKEN",
-      "masked_key": "github...8fWY",
+      "masked_key": "github...HRM3",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 312.19784499990055,
+      "latency_ms": 377.83479199993053,
       "identity": "@kreftamarcio",
-      "quota_or_details": "Rate Limit: 4992 | Scopes: fine-grained",
+      "quota_or_details": "Rate Limit: 4892 | Scopes: fine-grained",
       "action_required": "Nenhuma (Pronto)"
     },
     {
@@ -35,7 +35,7 @@
       "masked_key": "ghp_mw...5dI1",
       "status": "SUSPENDED",
       "status_code": 403,
-      "latency_ms": 252.23320900113322,
+      "latency_ms": 227.04036900017854,
       "identity": "CONTA SUSPENSA",
       "quota_or_details": "GitHub bloqueou esta conta TACO",
       "action_required": "Remover do .env ou recuperar conta no GitHub"
@@ -47,7 +47,7 @@
       "masked_key": "gsk_GG...1jAk",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 295.7401550011127,
+      "latency_ms": 537.176104999844,
       "identity": "Groq Cloud LPU",
       "quota_or_details": "11 modelos disponíveis (Llama 3.3, etc.)",
       "action_required": "Nenhuma (Pronto)"
@@ -59,7 +59,7 @@
       "masked_key": "gsk_5m...Ui9o",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 280.6912959986221,
+      "latency_ms": 539.342010999917,
       "identity": "Groq Cloud LPU",
       "quota_or_details": "11 modelos disponíveis (Llama 3.3, etc.)",
       "action_required": "Nenhuma (Pronto)"
@@ -71,7 +71,7 @@
       "masked_key": "gsk_ua...gSns",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 273.5405349994835,
+      "latency_ms": 552.2812240001258,
       "identity": "Groq Cloud LPU",
       "quota_or_details": "11 modelos disponíveis (Llama 3.3, etc.)",
       "action_required": "Nenhuma (Pronto)"
@@ -83,7 +83,7 @@
       "masked_key": "hf_wIB...dVIi",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 226.6243049998593,
+      "latency_ms": 224.5341919999646,
       "identity": "@fkm1989",
       "quota_or_details": "0 organizações vinculadas",
       "action_required": "Nenhuma (Pronto)"
@@ -95,9 +95,9 @@
       "masked_key": "fc-a03...e398",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 468.4396979992016,
+      "latency_ms": 819.9455729998135,
       "identity": "Firecrawl Cloud",
-      "quota_or_details": "1059/1000 créditos restantes",
+      "quota_or_details": "1051/1000 créditos restantes",
       "action_required": "Nenhuma (Pronto)"
     },
     {
@@ -107,9 +107,9 @@
       "masked_key": "fc-74d...854f",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 453.7828829998034,
+      "latency_ms": 825.1257790000182,
       "identity": "Firecrawl Cloud",
-      "quota_or_details": "1059/1000 créditos restantes",
+      "quota_or_details": "1051/1000 créditos restantes",
       "action_required": "Nenhuma (Pronto)"
     },
     {
@@ -119,7 +119,7 @@
       "masked_key": "tvly-d...yaQh",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 468.5566200005269,
+      "latency_ms": 606.6836340000918,
       "identity": "Tavily Engine",
       "quota_or_details": "Live Search Operacional",
       "action_required": "Nenhuma (Pronto)"
@@ -131,7 +131,7 @@
       "masked_key": "653ace...5f6a",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 388.01013400006923,
+      "latency_ms": 2956.2272569999095,
       "identity": "Exa Neural Search",
       "quota_or_details": "Live Neural Search Operacional",
       "action_required": "Nenhuma (Pronto)"
@@ -143,7 +143,7 @@
       "masked_key": "a4b05f...1a27",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 1109.9447830001736,
+      "latency_ms": 2553.48947199991,
       "identity": "Google Serper",
       "quota_or_details": "Google SERP Query Operacional",
       "action_required": "Nenhuma (Pronto)"
@@ -155,7 +155,7 @@
       "masked_key": "pk_222...WEGX",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 327.2460909993242,
+      "latency_ms": 294.97317899995323,
       "identity": "Q1 Digital (q1digitalfreela@gmail.com)",
       "quota_or_details": "Workspace Conectado",
       "action_required": "Nenhuma (Pronto)"
@@ -167,7 +167,7 @@
       "masked_key": "lin_ap...uDDz",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 272.2225269990304,
+      "latency_ms": 458.57243700015715,
       "identity": "Caye Carbajal (cayecarbajalq8unt@columsch.us)",
       "quota_or_details": "Workspace Linear Ativo",
       "action_required": "Nenhuma (Pronto)"
@@ -179,7 +179,7 @@
       "masked_key": "e2b_34...e4bf",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 309.66943000021274,
+      "latency_ms": 1032.3206870000377,
       "identity": "E2B Cloud",
       "quota_or_details": "API de Sandbox Operacional",
       "action_required": "Nenhuma (Pronto)"
@@ -191,7 +191,7 @@
       "masked_key": "ctx7sk...c296",
       "status": "AUTHENTICATED",
       "status_code": 200,
-      "latency_ms": 1317.6656499999808,
+      "latency_ms": 1515.079693999951,
       "identity": "Context7 Cloud",
       "quota_or_details": "Acesso aos docs de lib validado",
       "action_required": "Nenhuma (Pronto)"

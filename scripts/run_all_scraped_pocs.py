@@ -23,6 +23,19 @@ POCS = [
     ("SIMDJSON (AVX-512 Tape Parser)", "simdjson_avx512_tape_poc.py"),
     ("PYCAPNP (Zero-Deserialization Traverser)", "pycapnp_zero_deserialization_poc.py"),
     ("MSGSPEC VMA PINNED HARNESS", "snippet_007.py"),
+    ("RADIXATTENTION (SGLang/vLLM Prefix KV-Cache)", "radix_attention_kv_cache_poc.py"),
+    ("DSPY MIPROV2 (Declarative Prompt Compiler)", "dspy_mipro_bayesian_poc.py"),
+    ("OUTLINES (FSM Regex Logit Masker)", "outlines_fsm_regex_masking_poc.py"),
+    ("POLARS & ARROW (Zero-Copy Streaming)", "polars_arrow_zero_copy_poc.py"),
+    ("STEALTH C-DOM (curl_cffi + selectolax)", "stealth_tls_crawler_poc.py"),
+    ("DUNDER MASTERY (Descriptors & Memoryview)", "python_dunder_descriptor_engine_poc.py"),
+    ("MODEL CONTEXT PROTOCOL (JSON-RPC 2.0)", "mcp_protocol_stream_poc.py"),
+    ("MEM0 (Multi-Tier Agent Memory Graph)", "mem0_vector_memory_graph_poc.py"),
+    ("FAISS (SIMD Dense Vector Index Flat)", "faiss_simd_vector_index_poc.py"),
+    ("NAUTILUS TRADER (HFT Order Book LOB)", "nautilus_hft_orderbook_poc.py"),
+    ("SAFETENSORS (Zero-Copy mmap Tensors)", "safetensors_mmap_zero_copy_poc.py"),
+    ("SPECULATIVE DECODING (Draft + Target)", "speculative_decoding_kv_engine_poc.py"),
+    ("FASTAPI SOTA (Msgspec Bypass & SSE)", "fastapi_extreme_engine_poc.py"),
 ]
 
 def main():
@@ -75,3 +88,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

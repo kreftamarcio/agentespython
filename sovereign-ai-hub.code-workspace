@@ -1,0 +1,49 @@
+{
+  "folders": [
+    {
+      "name": "🔥 AI Engineer Skills Hub (Sovereign Core)",
+      "path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub"
+    },
+    {
+      "name": "⚡ Antigravity Runtime & Brain",
+      "path": "/home/doido/.gemini/antigravity"
+    },
+    {
+      "name": "🛡️ 05 Meu Hub Privado",
+      "path": "/home/doido/05_meu_hub_privado"
+    },
+    {
+      "name": "🧠 Antigravity Config & Skills (289 Skills)",
+      "path": "/home/doido/.gemini/config"
+    }
+  ],
+  "settings": {
+    "python.defaultInterpreterPath": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.venv/bin/python",
+    "terminal.integrated.env.linux": {
+      "PYTHONPATH": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/extreme-stealth-crawl/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/gemini-tank-core/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/tri-engine-router/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/ai-repo-scraper/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/auth-sentinel/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sovereign-voice/src",
+      "TURBO_MODE": "1",
+      "ANTIGRAVITY_IDE": "1",
+      "SOVEREIGN_HUB": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub",
+      "SKILLS_REGISTRY_PATH": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills"
+    },
+    "python.analysis.extraPaths": [
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/extreme-stealth-crawl/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/gemini-tank-core/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/tri-engine-router/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/ai-repo-scraper/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/auth-sentinel/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sovereign-voice/src"
+    ],
+    "python.autoComplete.extraPaths": [
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/extreme-stealth-crawl/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/gemini-tank-core/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/tri-engine-router/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/ai-repo-scraper/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/auth-sentinel/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sovereign-voice/src"
+    ],
+    "python.terminal.activateEnvironment": true
+  }
+}

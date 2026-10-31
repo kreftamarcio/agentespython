@@ -5,6 +5,9 @@ import os
 from collections.abc import AsyncGenerator
 from typing import TypeVar
 
+from dotenv import load_dotenv
+load_dotenv(override=True)
+
 import httpx
 from google import genai
 from google.genai import types
@@ -55,14 +58,48 @@ class GeminiTankEngine:
 
     def __init__(self, api_key: str | None = None, model: str | None = None):
         self.config = TankConfig()
-        self.api_key = api_key or self.config.gemini_api_key
         self.model = model or self.config.default_model
 
-        if not self.api_key:
+        all_keys: list[str | None] = [api_key, self.config.gemini_api_key]
+        raw_keys_env = os.getenv("GEMINI_API_KEYS", "")
+        if raw_keys_env:
+            for k_item in raw_keys_env.split(","):
+                all_keys.append(k_item.strip())
+        for i in range(1, 15):
+            all_keys.append(os.getenv(f"GEMINI_API_KEY_{i}"))
+        all_keys.extend([
+            os.getenv("GEMINI_API_KEY_PRO"),
+            os.getenv("GOOGLE_API_KEY")
+        ])
+
+        self.api_keys: list[str] = []
+        for k in all_keys:
+            if k and k.strip() and k.strip() not in self.api_keys:
+                self.api_keys.append(k.strip())
+
+        if not self.api_keys:
             logger.warning("[GeminiTankEngine] No GEMINI_API_KEY detected in environment.")
 
-        self.client = genai.Client(api_key=self.api_key)
-        logger.info(f"[GeminiTankEngine] Initialized with model: {self.model}")
+        self.current_key_idx = 0
+        current_k = self.api_keys[0] if self.api_keys else ""
+        self.api_key = current_k
+        if current_k:
+            os.environ["GOOGLE_API_KEY"] = current_k
+            os.environ["GEMINI_API_KEY"] = current_k
+
+        self.client = genai.Client(api_key=current_k)
+        logger.info(f"[GeminiTankEngine] Initialized with pool of {len(self.api_keys)} keys | Model: {self.model}")
+
+    def _rotate_client(self):
+        """Rotates to next healthy Gemini key in the pool."""
+        if len(self.api_keys) > 1:
+            self.current_key_idx = (self.current_key_idx + 1) % len(self.api_keys)
+            next_key = self.api_keys[self.current_key_idx]
+            self.api_key = next_key
+            os.environ["GOOGLE_API_KEY"] = next_key
+            os.environ["GEMINI_API_KEY"] = next_key
+            self.client = genai.Client(api_key=next_key)
+            logger.info(f"🔄 [GeminiTankEngine Failover] Rotated to key #{self.current_key_idx + 1} ({next_key[:12]}...)")
 
     def _get_groq_keys(self) -> list[str]:
         keys = [os.getenv("GROQ_API_KEY"), os.getenv("GROQ_API_KEY_2"), os.getenv("GROQ_API_KEY_3")]
@@ -159,16 +196,23 @@ class GeminiTankEngine:
             or "Você é um PhD em Engenharia de Software e IA. Responda em Português Brasileiro (PT-BR) com máxima densidade técnica.",
             temperature=0.2,
         )
-        try:
-            resp = self.client.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=cfg,
-            )
-            return resp.text or ""
-        except (ClientError, APIError, Exception) as exc:
-            logger.warning(f"[GeminiTankEngine] Gemini ask failed ({exc}). Failing over to Groq LPU...")
-            return self._fallback_groq_sync(prompt, system_instruction)
+        max_attempts = max(1, len(self.api_keys))
+        last_exc = None
+        for attempt in range(max_attempts):
+            try:
+                resp = self.client.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=cfg,
+                )
+                return resp.text or ""
+            except (ClientError, APIError, Exception) as exc:
+                last_exc = exc
+                logger.warning(f"[GeminiTankEngine] Key #{self.current_key_idx + 1} failed: {exc}. Trying next key...")
+                self._rotate_client()
+
+        logger.warning(f"[GeminiTankEngine] All Gemini keys exhausted ({last_exc}). Failing over to Groq LPU...")
+        return self._fallback_groq_sync(prompt, system_instruction)
 
     async def ask_async(self, prompt: str, system_instruction: str | None = None) -> str:
         """Asynchronous non-blocking generation using Google GenAI 1.0 client.aio with failover."""
@@ -177,16 +221,23 @@ class GeminiTankEngine:
             or "Você é um PhD em Engenharia de Software e IA. Responda em Português Brasileiro (PT-BR) com máxima densidade técnica.",
             temperature=0.2,
         )
-        try:
-            resp = await self.client.aio.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=cfg,
-            )
-            return resp.text or ""
-        except (ClientError, APIError, Exception) as exc:
-            logger.warning(f"[GeminiTankEngine] Gemini ask_async failed ({exc}). Failing over to Groq LPU...")
-            return await self._fallback_groq_async(prompt, system_instruction)
+        max_attempts = max(1, len(self.api_keys))
+        last_exc = None
+        for attempt in range(max_attempts):
+            try:
+                resp = await self.client.aio.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=cfg,
+                )
+                return resp.text or ""
+            except (ClientError, APIError, Exception) as exc:
+                last_exc = exc
+                logger.warning(f"[GeminiTankEngine] Key #{self.current_key_idx + 1} failed async: {exc}. Trying next key...")
+                self._rotate_client()
+
+        logger.warning(f"[GeminiTankEngine] All Gemini keys exhausted ({last_exc}). Failing over to Groq LPU...")
+        return await self._fallback_groq_async(prompt, system_instruction)
 
     def ask_structured(
         self, prompt: str, schema: type[T], system_instruction: str | None = None
@@ -197,48 +248,55 @@ class GeminiTankEngine:
             response_schema=schema,
             temperature=0.1,
         )
-        try:
-            resp = self.client.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=cfg,
-            )
-            if not resp.text:
-                raise ValueError("Empty response received from Gemini model")
-            return schema.model_validate_json(resp.text)
-        except (ClientError, APIError, Exception) as exc:
-            logger.warning(f"[GeminiTankEngine] Gemini ask_structured failed ({exc}). Failing over to Groq LPU...")
-            keys = self._get_groq_keys()
-            if not keys:
-                raise
-            schema_json = json.dumps(schema.model_json_schema())
-            sys_msg = (
-                (system_instruction or "You are an expert AI.")
-                + "\nOutput STRICTLY valid JSON conforming to this schema:\n"
-                + schema_json
-            )
-            with httpx.Client(timeout=15.0) as client:
-                for key in keys:
-                    try:
-                        headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
-                        res = client.post(
-                            "https://api.groq.com/openai/v1/chat/completions",
-                            headers=headers,
-                            json={
-                                "model": "qwen/qwen3.8-27b",
-                                "messages": [
-                                    {"role": "system", "content": sys_msg},
-                                    {"role": "user", "content": prompt},
-                                ],
-                                "response_format": {"type": "json_object"},
-                                "temperature": 0.1,
-                            },
-                        )
-                        if res.status_code == 200:
-                            return schema.model_validate_json(res.json()["choices"][0]["message"]["content"])
-                    except Exception:
-                        continue
-            raise RuntimeError("All Groq keys failed during structured sync fallback.") from exc
+        max_attempts = max(1, len(self.api_keys))
+        last_exc = None
+        for attempt in range(max_attempts):
+            try:
+                resp = self.client.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=cfg,
+                )
+                if not resp.text:
+                    raise ValueError("Empty response received from Gemini model")
+                return schema.model_validate_json(resp.text)
+            except (ClientError, APIError, Exception) as exc:
+                last_exc = exc
+                logger.warning(f"[GeminiTankEngine] Key #{self.current_key_idx + 1} structured failed: {exc}. Trying next key...")
+                self._rotate_client()
+
+        logger.warning(f"[GeminiTankEngine] All Gemini keys exhausted for structured ({last_exc}). Failing over to Groq LPU...")
+        keys = self._get_groq_keys()
+        if not keys:
+            raise RuntimeError("No Groq keys available for structured fallback") from last_exc
+        schema_json = json.dumps(schema.model_json_schema())
+        sys_msg = (
+            (system_instruction or "You are an expert AI.")
+            + "\nOutput STRICTLY valid JSON conforming to this schema:\n"
+            + schema_json
+        )
+        with httpx.Client(timeout=15.0) as client:
+            for key in keys:
+                try:
+                    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+                    res = client.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers=headers,
+                        json={
+                            "model": "qwen/qwen3.8-27b",
+                            "messages": [
+                                {"role": "system", "content": sys_msg},
+                                {"role": "user", "content": prompt},
+                            ],
+                            "response_format": {"type": "json_object"},
+                            "temperature": 0.1,
+                        },
+                    )
+                    if res.status_code == 200:
+                        return schema.model_validate_json(res.json()["choices"][0]["message"]["content"])
+                except Exception:
+                    continue
+        raise RuntimeError("All Groq keys failed during structured sync fallback.") from last_exc
 
     async def ask_structured_async(
         self, prompt: str, schema: type[T], system_instruction: str | None = None

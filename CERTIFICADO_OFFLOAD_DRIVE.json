@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-10-30 15:04:28",
+  "mode": "dry_run",
+  "account": "mkfgemini@gmail.com (5 TiB)",
+  "remote_base": "gdrive:BACKUP_TOTAL_WORKSTATION",
+  "initial_storage": {
+    "/": {
+      "filesystem": "/dev/sda2",
+      "size": "109G",
+      "used": "78G",
+      "avail": "26G",
+      "use_pct": "75%"
+    },
+    "/media/doido/DADOS": {
+      "filesystem": "/dev/sdb1",
+      "size": "458G",
+      "used": "12G",
+      "avail": "442G",
+      "use_pct": "3%"
+    }
+  },
+  "uploaded_stages": [
+    "Downloads",
+    "Desktop",
+    "Área de trabalho",
+    "/media/doido/DADOS",
+    "PROJECTS/python_dunder_mastery",
+    "PROJECTS/ventoy",
+    "PROJECTS/python_global_hub",
+    "05_meu_hub_privado"
+  ],
+  "purged_files": [
+    "/home/doido/Downloads/_Montagem_decoracao_VD_auditado_final.mp4",
+    "/home/doido/Downloads/_Montagem_decoracao_VD_legenda_branca_karaoke.mp4",
+    "/home/doido/Downloads/_Montagem_decoracao_VD_legendado.mp4",
+    "/home/doido/Downloads/_Montagem_decoracao_VD_letras_brancas.mp4"
+  ],
+  "rejected_files": [
+    "/home/doido/Downloads/_Montagem decoração VD (1).mp4",
+    "/home/doido/Desktop/_Montagem_decoracao_VD_auditado_final.mp4",
+    "/home/doido/Desktop/_Montagem_decoracao_VD_legenda_branca_karaoke.mp4",
+    "/home/doido/Desktop/_Montagem_decoracao_VD_letras_brancas.mp4",
+    "/home/doido/Desktop/_Montagem_decoracao_VD_original_limpo.mp4",
+    "/home/doido/Área de trabalho/_Montagem_decoracao_VD_legenda_branca_karaoke.mp4"
+  ],
+  "reclaimed_caches": [],
+  "final_storage": {
+    "/": {
+      "filesystem": "/dev/sda2",
+      "size": "109G",
+      "used": "78G",
+      "avail": "26G",
+      "use_pct": "75%"
+    },
+    "/media/doido/DADOS": {
+      "filesystem": "/dev/sdb1",
+      "size": "458G",
+      "used": "12G",
+      "avail": "442G",
+      "use_pct": "3%"
+    }
+  },
+  "elapsed_seconds": 82.79
+}
