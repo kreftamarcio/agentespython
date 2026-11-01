@@ -1,23 +1,43 @@
-
-.env
-.env.*
-*.key
-*.token
+# Ambientes virtuais e pacotes
+.venv
 .venv/
+node_modules/
 __pycache__/
 *.pyc
 *.pyo
+*.egg-info/
+build/
+dist/
+
+# Caches e Telemetria
 .ruff_cache/
 .pytest_cache/
 .mypy_cache/
 *.duckdb
 *.duckdb.wal
-skills
 router_telemetry.duckdb
 scraping_mesh_audit.json
-*.egg-info/
-build/
-dist/
+.sentry-native/
+.cache/
 
+# Segredos e Tokens
+.env
+.env.*
+*.key
+*.token
 
+# Dados pesados e artefatos binários
+*.pdf
+data/
+apis_mineradas/
+extracted_tools/
 exports/clickup_migration_mkfgemini/arquivos_binarios/
+
+# Sistema e IDEs
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/mcp.json
