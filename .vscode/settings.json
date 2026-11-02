@@ -1,10 +1,7 @@
 {
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
   "python.terminal.activateEnvironment": true,
-  "python.testing.pytestEnabled": true,
-  "python.testing.pytestArgs": [
-    "tests"
-  ],
+  "python.testing.pytestEnabled": false,
   "python.testing.unittestEnabled": false,
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
@@ -16,9 +13,10 @@
     "editor.formatOnSave": true,
     "editor.tabSize": 4
   },
-  "files.autoSave": "onFocusChange",
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
   "terminal.integrated.env.linux": {
-    "PYTHONPATH": "${workspaceFolder}/libs/sorcerer-core/src:${workspaceFolder}/libs/extreme-stealth-crawl/src:${workspaceFolder}/libs/gemini-tank-core/src:${workspaceFolder}/libs/tri-engine-router/src:${workspaceFolder}/libs/ai-repo-scraper/src:${workspaceFolder}/libs/auth-sentinel/src:${workspaceFolder}/libs/sovereign-voice/src",
+    "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/libs/sorcerer-core/src",
     "TURBO_MODE": "1",
     "ANTIGRAVITY_IDE": "1",
     "SOVEREIGN_HUB": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub",
@@ -27,24 +25,6 @@
   "continue.enableTabAutocomplete": true,
   "continue.telemetryEnabled": false,
   "telemetry.telemetryLevel": "off",
-  "python.analysis.extraPaths": [
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/extreme-stealth-crawl/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/gemini-tank-core/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/tri-engine-router/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/ai-repo-scraper/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/auth-sentinel/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sovereign-voice/src"
-  ],
-  "python.autoComplete.extraPaths": [
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/extreme-stealth-crawl/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/gemini-tank-core/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/tri-engine-router/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/ai-repo-scraper/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/auth-sentinel/src",
-    "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sovereign-voice/src"
-  ],
   "files.exclude": {
     "**/.git": true,
     "**/.svn": true,
@@ -56,10 +36,8 @@
     "**/.next": true,
     "**/.venv": true,
     "**/__pycache__": true,
-    "**/.retool_types/**": true,
     "**/*tsconfig.json": true,
-    ".cache": true,
-    "retool.config.json": true
+    ".cache": true
   },
   "editor.cursorBlinking": "solid",
   "editor.cursorSmoothCaretAnimation": "off",
@@ -85,7 +63,11 @@
     "**/router_telemetry.duckdb*": true,
     "**/.next/**": true,
     "**/dist/**": true,
-    "**/build/**": true
+    "**/build/**": true,
+    "**/.gemini/**": true,
+    "**/brain/**": true,
+    "**/.system_generated/**": true,
+    "**/__pycache__/**": true
   },
   "search.exclude": {
     "**/.venv": true,
@@ -95,16 +77,21 @@
     "**/.git": true,
     "**/node_modules": true,
     "**/*.safetensors": true,
-    "**/.mypy_cache": true
+    "**/.mypy_cache": true,
+    "**/.gemini": true,
+    "**/brain": true
   },
   "python.analysis.diagnosticMode": "openFilesOnly",
   "python.analysis.typeCheckingMode": "basic",
   "python.analysis.indexing": false,
-  "workbench.enableExperiments": false,
-  "workbench.settings.enableNaturalLanguageSearch": false,
-  "extensions.autoUpdate": false,
-  "extensions.autoCheckUpdates": false,
-  "npm.fetchOnlinePackageInfo": false,
-  "update.mode": "manual",
-  "git.autorefresh": true
+  "python.analysis.exclude": [
+    "**/node_modules",
+    "**/.venv",
+    "**/__pycache__",
+    "**/.gemini",
+    "**/brain",
+    "**/.system_generated",
+    "**/skills/scraped-*"
+  ],
+  "git.autorefresh": false
 }
