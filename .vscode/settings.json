@@ -1,5 +1,9 @@
 {
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.defaultInterpreterPath": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.venv/bin/python",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/src",
+    "${workspaceFolder}/libs/sorcerer-core/src"
+  ],
   "python.terminal.activateEnvironment": true,
   "python.testing.pytestEnabled": false,
   "python.testing.unittestEnabled": false,
@@ -35,6 +39,7 @@
     "**/CVS": true,
     "**/.next": true,
     "**/.venv": true,
+    "**/.pixi": true,
     "**/__pycache__": true,
     "**/*tsconfig.json": true,
     ".cache": true
@@ -54,6 +59,7 @@
     "**/.git/subtree-cache/**": true,
     "**/node_modules/**": true,
     "**/.venv/**": true,
+    "**/.pixi/**": true,
     "**/.mypy_cache/**": true,
     "**/.pytest_cache/**": true,
     "**/.ruff_cache/**": true,
@@ -71,6 +77,7 @@
   },
   "search.exclude": {
     "**/.venv": true,
+    "**/.pixi": true,
     "**/__pycache__": true,
     "**/*.parquet": true,
     "**/*.duckdb*": true,
@@ -87,11 +94,21 @@
   "python.analysis.exclude": [
     "**/node_modules",
     "**/.venv",
+    "**/.pixi",
     "**/__pycache__",
     "**/.gemini",
     "**/brain",
     "**/.system_generated",
     "**/skills/scraped-*"
   ],
-  "git.autorefresh": false
+  "git.autorefresh": false,
+  "gitlens.ai.enabled": true,
+  "gitlens.ai.model": "gemini:gemini-3.8-flash",
+  "gitlens.ai.gitkraken.model": "gemini:gemini-3.8-flash",
+  "gitlens.ai.experimental.generateCommitMessage.enabled": true,
+  "gitlens.ai.generateCommitMessage.customInstructions": "Strictly adhere to Conventional Commits: <type>(<scope>): <summary>. Max 72 chars. Summary in imperative mood.",
+  "gitlens.ai.explainChanges.customInstructions": "Analyze git diff with first-principles reasoning, highlighting architectural impact and behavioral mutations.",
+  "gitlens.ai.reviewChanges.customInstructions": "Review diff with zero-epistemic-drift, checking for concurrency race conditions, type safety, error boundaries, and token efficiency.",
+  "gitlens.ai.generateChangelog.customInstructions": "Synthesize comprehensive markdown changelog grouped by Conventional Commit categories.",
+  "gitlens.ai.openaicompatible.url": "http://127.0.0.1:8123/v1"
 }
