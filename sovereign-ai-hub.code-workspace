@@ -11,7 +11,11 @@
   ],
   "settings": {
     "eslint.enable": false,
-    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.defaultInterpreterPath": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.venv/bin/python",
+    "python.analysis.extraPaths": [
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src"
+    ],
     "terminal.integrated.env.linux": {
       "PYTHONPATH": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src",
       "TURBO_MODE": "1",
@@ -36,6 +40,7 @@
       "**/.git/subtree-cache/**": true,
       "**/node_modules/**": true,
       "**/.venv/**": true,
+      "**/.pixi/**": true,
       "**/.mypy_cache/**": true,
       "**/.pytest_cache/**": true,
       "**/.ruff_cache/**": true,
@@ -54,6 +59,7 @@
     },
     "search.exclude": {
       "**/.venv": true,
+      "**/.pixi": true,
       "**/__pycache__": true,
       "**/*.parquet": true,
       "**/*.duckdb*": true,
@@ -70,6 +76,7 @@
     "python.analysis.exclude": [
       "**/node_modules",
       "**/.venv",
+      "**/.pixi",
       "**/__pycache__",
       "**/.gemini",
       "**/brain",
@@ -83,12 +90,7 @@
       "editor.tabSize": 4
     },
     "telemetry.telemetryLevel": "off",
-    "workbench.enableExperiments": false,
     "workbench.settings.enableNaturalLanguageSearch": false,
-    "extensions.autoUpdate": false,
-    "extensions.autoCheckUpdates": false,
-    "npm.fetchOnlinePackageInfo": false,
-    "update.mode": "manual",
     "git.autorefresh": false,
     "files.exclude": {
       "**/.git": true,
@@ -100,6 +102,7 @@
       "**/CVS": true,
       "**/.next": true,
       "**/.venv": true,
+      "**/.pixi": true,
       "**/__pycache__": true,
       "**/*tsconfig.json": true,
       ".cache": true
