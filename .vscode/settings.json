@@ -49,7 +49,7 @@
   "editor.smoothScrolling": false,
   "workbench.list.smoothScrolling": false,
   "editor.minimap.enabled": false,
-  "editor.renderWhitespace": "selection",
+  "editor.renderWhitespace": "none",
   "editor.renderControlCharacters": false,
   "editor.bracketPairColorization.enabled": true,
   "editor.wordWrap": "off",
@@ -59,34 +59,23 @@
     "**/.git/subtree-cache/**": true,
     "**/node_modules/**": true,
     "**/.venv/**": true,
-    "**/.pixi/**": true,
-    "**/.mypy_cache/**": true,
-    "**/.pytest_cache/**": true,
-    "**/.ruff_cache/**": true,
-    "**/*.parquet": true,
-    "**/*.duckdb*": true,
-    "**/*.safetensors": true,
-    "**/router_telemetry.duckdb*": true,
-    "**/.next/**": true,
+    "**/__pycache__/**": true,
+    "**/.cache/**": true,
     "**/dist/**": true,
     "**/build/**": true,
-    "**/.gemini/**": true,
-    "**/brain/**": true,
-    "**/.system_generated/**": true,
-    "**/__pycache__/**": true
+    "**/data/**": true,
+    "**/exports/**": true,
+    "**/.gemini/antigravity-ide/**": true
   },
   "search.exclude": {
-    "**/.venv": true,
-    "**/.pixi": true,
-    "**/__pycache__": true,
-    "**/*.parquet": true,
-    "**/*.duckdb*": true,
-    "**/.git": true,
     "**/node_modules": true,
-    "**/*.safetensors": true,
-    "**/.mypy_cache": true,
-    "**/.gemini": true,
-    "**/brain": true
+    "**/bower_components": true,
+    "**/*.code-search": true,
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/exports/clickup_migration_mkfgemini/arquivos_binarios": true
   },
   "python.analysis.diagnosticMode": "openFilesOnly",
   "python.analysis.typeCheckingMode": "basic",
@@ -110,5 +99,13 @@
   "gitlens.ai.explainChanges.customInstructions": "Analyze git diff with first-principles reasoning, highlighting architectural impact and behavioral mutations.",
   "gitlens.ai.reviewChanges.customInstructions": "Review diff with zero-epistemic-drift, checking for concurrency race conditions, type safety, error boundaries, and token efficiency.",
   "gitlens.ai.generateChangelog.customInstructions": "Synthesize comprehensive markdown changelog grouped by Conventional Commit categories.",
-  "gitlens.ai.openaicompatible.url": "http://127.0.0.1:8123/v1"
+  "gitlens.ai.openaicompatible.url": "http://127.0.0.1:8123/v1",
+  "python.analysis.packageIndexDepths": [
+    {
+      "name": "",
+      "depth": 1,
+      "includeAllSymbols": false
+    }
+  ],
+  "window.autoDetectColorScheme": false
 }
