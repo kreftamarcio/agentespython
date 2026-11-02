@@ -16,7 +16,7 @@ import subprocess
 from datetime import datetime
 
 TEAM_ID = '90182843468'
-TOKEN = 'pk_222110487_5K7GGKTO4PYZ2XPTSNR9OZHN9WILWEGX'
+TOKEN = os.getenv("CLICKUP_API_KEY", "")
 HEADERS = {'Authorization': TOKEN, 'Content-Type': 'application/json'}
 
 EXPORT_DIR = '/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/exports/clickup_migration_mkfgemini/docs_v3'

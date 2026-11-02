@@ -12,7 +12,7 @@ import json
 import urllib.request
 import argparse
 
-DEFAULT_KEY = "e8e1c618e5msh37b038ea3c9295ap1c30fbjsnd2f03c6d33d8"
+DEFAULT_KEY = os.getenv("RAPIDAPI_KEY", "")
 RAPIDAPI_MCP_URL = "https://mcp.rapidapi.com"
 
 def forward_request(host: str, key: str, payload: dict) -> dict:
