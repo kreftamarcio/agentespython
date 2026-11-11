@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚡ ClickUp IDE — Sovereign AI Engineering Workstation</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --bg-panel: #0d1117;
+      --border-color: #21262d;
+      --accent: #7b68ee;
+      --accent-glow: rgba(123, 104, 238, 0.35);
+      --green: #00ff66;
+      --green-glow: rgba(0, 255, 102, 0.25);
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: var(--font-sans);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* TOP BAR */
+    header {
+      height: 48px;
+      background: rgba(13, 17, 23, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-bright);
+      letter-spacing: -0.3px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #7b68ee, #00ff66);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+    }
+
+    .pills {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 3px 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green-glow);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-bright);
+      border-color: #388bfd;
+    }
+
+    .btn-primary {
+      background: #7b68ee;
+      border-color: #8b7af0;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #6a56e5;
+    }
+
+    .btn-active {
+      background: rgba(0, 255, 102, 0.12);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* WORKSPACE SPLIT */
+    main {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .pane {
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #pane-left {
+      width: 45%;
+      border-right: 1px solid var(--border-color);
+    }
+
+    #pane-right {
+      flex: 1;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #000;
+    }
+
+    .splitter {
+      width: 6px;
+      background: var(--border-color);
+      cursor: col-resize;
+      transition: background 0.2s ease;
+      z-index: 10;
+    }
+
+    .splitter:hover, .splitter.dragging {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* QUICK DOCK FOOTER */
+    footer {
+      height: 38px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: #8b949e;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kbd {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 10px;
+      color: var(--text-bright);
+    }
+
+    /* Quick AI Drawer (Overlay) */
+    #ai-drawer {
+      position: absolute;
+      bottom: 45px;
+      right: 20px;
+      width: 440px;
+      max-height: 520px;
+      background: rgba(13, 17, 23, 0.98);
+      backdrop-filter: blur(16px);
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.7);
+      display: none;
+      flex-direction: column;
+      z-index: 200;
+    }
+
+    #ai-drawer.open {
+      display: flex;
+    }
+
+    .drawer-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: var(--text-bright);
+      font-size: 13px;
+    }
+
+    .drawer-body {
+      padding: 12px;
+      flex: 1;
+      overflow-y: auto;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-footer {
+      padding: 10px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 8px;
+    }
+
+    .drawer-input {
+      flex: 1;
+      background: #040609;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .drawer-input:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header>
+    <div class="brand">
+      <span>⚡</span>
+      <span class="brand-badge">ClickUp IDE</span>
+      <span style="font-weight: 400; color: #8b949e; font-size: 12px;">Sovereign AI Engineering Workstation</span>
+    </div>
+
+    <!-- STATUS PILLS -->
+    <div class="pills">
+      <div class="pill" title="ClickUp Brain Proxy :8123 (Claude 3 Opus / Sonnet / Coder)">
+        <span class="pill-dot"></span>
+        <span>Brain AI :8123</span>
+      </div>
+      <div class="pill" title="VS Code Web Engine :8088">
+        <span class="pill-dot"></span>
+        <span>Code Server :8088</span>
+      </div>
+      <div class="pill" title="Cloudflare Workers AI Free Tier 10k Neurons/dia">
+        <span class="pill-dot"></span>
+        <span>Cloudflare Edge $0.00</span>
+      </div>
+      <div class="pill" title="Dual SSD High-Speed Layout">
+        <span class="pill-dot"></span>
+        <span>Dual SSD Turbo</span>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <button class="btn btn-active" id="btn-split" onclick="setViewMode('split')" title="Divisão 50/50 ClickUp + VS Code">
+        <span>◫</span> Split
+      </button>
+      <button class="btn" id="btn-code" onclick="setViewMode('code')" title="Modo 100% IDE VS Code">
+        <span>💻</span> Code Server
+      </button>
+      <button class="btn" id="btn-clickup" onclick="setViewMode('clickup')" title="Modo 100% ClickUp">
+        <span>📋</span> ClickUp
+      </button>
+      <button class="btn btn-primary" onclick="toggleAIDrawer()" title="Abrir ClickUp Brain AI Copilot Instantâneo">
+        <span>✨</span> Brain AI
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN DUAL SPLIT WORKSPACE -->
+  <main id="workspace">
+    <!-- LEFT PANE: CLICKUP -->
+    <div class="pane" id="pane-left">
+      <iframe id="iframe-clickup" src="https://app.clickup.com/" allow="clipboard-read; clipboard-write; microphone; camera; display-capture"></iframe>
+    </div>
+
+    <!-- RESIZABLE SPLITTER -->
+    <div class="splitter" id="splitter"></div>
+
+    <!-- RIGHT PANE: VS CODE ENGINE -->
+    <div class="pane" id="pane-right">
+      <iframe id="iframe-code" src="http://127.0.0.1:8088/?folder=/home/doido/05_meu_hub_privado/ai-engineer-skills-hub" allow="clipboard-read; clipboard-write"></iframe>
+    </div>
+
+    <!-- AI COPILOT DRAWER -->
+    <div id="ai-drawer">
+      <div class="drawer-header">
+        <span>⚡ ClickUp Brain AI Copilot (:8123)</span>
+        <button class="btn" style="padding: 2px 6px; font-size: 11px;" onclick="toggleAIDrawer()">✕</button>
+      </div>
+      <div class="drawer-body" id="drawer-chat">
+        <div style="color: #8b949e; font-size: 12px;">
+          Conectado diretamente ao <strong>ClickUp Brain (:8123)</strong> e à malha <strong>Cloudflare Workers AI</strong>.<br>
+          Modelos ativos: <em>Claude 3 Opus, 3.5 Sonnet, Staff Coder, Qwen 3.8, DeepSeek-R1</em>.
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <input type="text" id="ai-input" class="drawer-input" placeholder="Pergunte ao Brain AI ou peça código..." onkeydown="if(event.key==='Enter') sendAIMessage()">
+        <button class="btn btn-primary" onclick="sendAIMessage()">Enviar</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER STATUS BAR -->
+  <footer>
+    <div class="footer-left">
+      <span>Workspace: <strong>/home/doido/05_meu_hub_privado/ai-engineer-skills-hub</strong></span>
+      <span>•</span>
+      <span>Storage: <strong>Dual SSD (TGT + HP S650) + WD HDD</strong></span>
+    </div>
+    <div class="footer-right">
+      <span>Atalhos: <span class="kbd">Alt+1</span> ClickUp <span class="kbd">Alt+2</span> Split <span class="kbd">Alt+3</span> Code <span class="kbd">Ctrl+B</span> Brain AI</span>
+    </div>
+  </footer>
+
+  <script>
+    const paneLeft = document.getElementById('pane-left');
+    const paneRight = document.getElementById('pane-right');
+    const splitter = document.getElementById('splitter');
+    const btnSplit = document.getElementById('btn-split');
+    const btnCode = document.getElementById('btn-code');
+    const btnClickup = document.getElementById('btn-clickup');
+    const aiDrawer = document.getElementById('ai-drawer');
+
+    let currentMode = 'split';
+
+    function setViewMode(mode) {
+      currentMode = mode;
+      [btnSplit, btnCode, btnClickup].forEach(b => b.classList.remove('btn-active'));
+
+      if (mode === 'split') {
+        paneLeft.style.display = 'block';
+        paneLeft.style.width = '48%';
+        paneRight.style.display = 'block';
+        paneRight.style.flex = '1';
+        splitter.style.display = 'block';
+        btnSplit.classList.add('btn-active');
+      } else if (mode === 'code') {
+        paneLeft.style.display = 'none';
+        splitter.style.display = 'none';
+        paneRight.style.display = 'block';
+        paneRight.style.flex = '1';
+        btnCode.classList.add('btn-active');
+      } else if (mode === 'clickup') {
+        paneLeft.style.display = 'block';
+        paneLeft.style.width = '100%';
+        splitter.style.display = 'none';
+        paneRight.style.display = 'none';
+        btnClickup.classList.add('btn-active');
+      }
+    }
+
+    // Splitter Dragging
+    let isDragging = false;
+    splitter.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      splitter.classList.add('dragging');
+      document.body.style.cursor = 'col-resize';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const containerWidth = document.getElementById('workspace').clientWidth;
+      const leftWidth = (e.clientX / containerWidth) * 100;
+      if (leftWidth > 15 && leftWidth < 85) {
+        paneLeft.style.width = leftWidth + '%';
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        splitter.classList.remove('dragging');
+        document.body.style.cursor = 'default';
+      }
+    });
+
+    function toggleAIDrawer() {
+      aiDrawer.classList.toggle('open');
+      if (aiDrawer.classList.contains('open')) {
+        document.getElementById('ai-input').focus();
+      }
+    }
+
+    async function sendAIMessage() {
+      const input = document.getElementById('ai-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const chat = document.getElementById('drawer-chat');
+      chat.innerHTML += `<div style="margin-top: 8px; color: #fff;"><strong>Você:</strong> ${text}</div>`;
+      chat.scrollTop = chat.scrollHeight;
+
+      const loadingId = 'loading-' + Date.now();
+      chat.innerHTML += `<div id="${loadingId}" style="margin-top: 6px; color: #7b68ee;"><em>ClickUp Brain pensando...</em></div>`;
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const res = await fetch('http://127.0.0.1:8123/v1/chat/completions', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            model: 'clickup-brain-sota',
+            messages: [{role: 'user', content: text}]
+          })
+        });
+        const data = await res.json();
+        const el = document.getElementById(loadingId);
+        if (el) {
+          const reply = (data.choices && data.choices[0] && data.choices[0].message) ? data.choices[0].message.content : JSON.stringify(data);
+          el.innerHTML = `<div style="margin-top: 8px; color: #c9d1d9; background: #040609; padding: 8px; border-radius: 6px; border-left: 3px solid #7b68ee;"><strong>Brain:</strong> <pre style="white-space: pre-wrap; font-family: inherit;">${reply}</pre></div>`;
+          chat.scrollTop = chat.scrollHeight;
+        }
+      } catch (err) {
+        const el = document.getElementById(loadingId);
+        if (el) el.innerHTML = `<span style="color: #f85149;">Erro: ${err.message}</span>`;
+      }
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key === '1') { e.preventDefault(); setViewMode('clickup'); }
+      if (e.altKey && e.key === '2') { e.preventDefault(); setViewMode('split'); }
+      if (e.altKey && e.key === '3') { e.preventDefault(); setViewMode('code'); }
+      if (e.ctrlKey && e.key === 'b') { e.preventDefault(); toggleAIDrawer(); }
+    });
+  </script>
+</body>
+</html>
