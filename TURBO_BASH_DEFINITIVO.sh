@@ -55,7 +55,7 @@ clear_screen() {
 }
 
 get_phd_live_line() {
-    local mem_mb prof zswap_en thp_en swap_val zram_algo early_st root_free dados_free
+    local mem_mb prof zswap_en thp_en swap_val zram_algo early_st root_free dados_free hub_mestre_free wb_stat
     mem_mb=$(awk '/MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo "0")
     if [ "${mem_mb:-0}" -ge 12000 ]; then
         prof="16GB(lz4/2048M)"
@@ -69,14 +69,16 @@ get_phd_live_line() {
     early_st=$(systemctl is-active earlyoom 2>/dev/null || echo "off")
     root_free=$(df -BG --output=avail / 2>/dev/null | tail -n1 | tr -dc '0-9')
     dados_free=$(df -BG --output=avail /media/doido/DADOS 2>/dev/null | tail -n1 | tr -dc '0-9')
-    echo "RAM:${mem_mb}MiB[$prof] | zram0:$zram_algo | zswap:$zswap_en | THP:$thp_en | swap:$swap_val | earlyoom:$early_st | TGT:${root_free:-?}G HP:${dados_free:-?}G"
+    hub_mestre_free=$(df -BG --output=avail /media/doido/HUB_MESTRE 2>/dev/null | tail -n1 | tr -dc '0-9')
+    wb_stat=$(cat /sys/block/zram0/bd_stat 2>/dev/null | awk '{print $1"p"}' || echo "0p")
+    echo "RAM:${mem_mb}MiB[$prof] | zram0:$zram_algo[wb:$wb_stat] | zswap:$zswap_en | THP:$thp_en | swap:$swap_val | earlyoom:$early_st | TGT:${root_free:-?}G HP:${dados_free:-?}G MESTRE:${hub_mestre_free:-off}G"
 }
 
 print_header() {
     clear_screen
     echo -e "${BOLD}${CYAN}╔════════════════════════════════════════════════════════════════════════════════════════════════╗${RESET}"
-    echo -e "${BOLD}${CYAN}║     ⚡ TURBO BASH DEFINITIVO SOBERANO — CENTRAL MESTRE UNIFICADA (PHD v2 2026)                ║${RESET}"
-    echo -e "${BOLD}${CYAN}║        UUID CachyOS | ZRAM+EarlyOOM | 5 IDEs VRAM 512M + WinOcclusion | Hub /agentespython    ║${RESET}"
+    echo -e "${BOLD}${CYAN}║     ⚡ TURBO BASH DEFINITIVO SOBERANO — CIENTISTA DE GARAGEM DE IA (PHD v2 2026)               ║${RESET}"
+    echo -e "${BOLD}${CYAN}║     6.825 Modelos | 449 Skills | 40 MCPs | 100% Eficácia & Eficiência | Hub /agentespython     ║${RESET}"
     echo -e "${BOLD}${CYAN}╚════════════════════════════════════════════════════════════════════════════════════════════════╝${RESET}"
     echo -e "${DIM} 📊 $(get_phd_live_line)${RESET}\n"
 }
@@ -95,20 +97,25 @@ run_consolidar_v2() {
 }
 
 # ==============================================================================
-# BLOCO 1: OTIMIZAÇÃO EXTREMA DUAL-SSD + HD HYPERDRIVE + VM PHD (ZERO SDX)
+# BLOCO 1: OTIMIZAÇÃO EXTREMA STORAGE QUINTETO (2x SSD + HD + 2x FLASH SANDISK) & VM PHD
 # ==============================================================================
 apply_dual_ssd_turbo() {
-    echo -e "${BOLD}${BLUE}💾 [01-08/28] APLICANDO STORAGE UUID CACHYOS & MEMÓRIA VIRTUAL PHD (ZRAM + EARLYOOM)...${RESET}"
+    echo -e "${BOLD}${BLUE}💾 [01-08/28] APLICANDO STORAGE UUID CACHYOS, DUAL SANDISK FLASH SSD & VM PHD...${RESET}"
 
-    # 01-03. Calibragem Imutável por UUID (HP 480GB SSD + TGT 120GB SSD + WD 500GB HD + zswap=0 + THP madvise)
+    # 01-03. Calibragem Imutável por UUID (HP 480GB + TGT 120GB + WD 500GB + 2x SanDisk Flash SSDs)
     if [ -x "$UUID_HW_SCRIPT" ]; then
         sudo "$UUID_HW_SCRIPT" >/dev/null 2>&1 || true
-        echo -e "  ${GREEN}✓ [01-03/08]${RESET} UUID Hardware Engine: SSDs (mq-deadline, nomerges=0, 256K) + WD 500GB (bfq+BDI) + THP [madvise] + zswap=N"
+        echo -e "  ${GREEN}✓ [01-03/08]${RESET} UUID Hardware Engine: SSDs (mq-deadline, 256K) + WD 500GB (bfq+BDI) + SanDisk SSDs (none, 2048K) + THP [madvise] + zswap=N"
     else
-        for dev in sda sdb sdc; do
+        for dev in sda sdb sdc sdd sde; do
             if [ -d "/sys/block/$dev" ]; then
                 rot=$(cat "/sys/block/$dev/queue/rotational" 2>/dev/null || echo "1")
-                if [ "$rot" = "0" ]; then
+                if [ "$dev" = "sdd" ] || [ "$dev" = "sde" ]; then
+                    echo "none" | sudo tee "/sys/block/$dev/queue/scheduler" >/dev/null 2>&1 || true
+                    echo "0" | sudo tee "/sys/block/$dev/queue/rotational" >/dev/null 2>&1 || true
+                    echo "0" | sudo tee "/sys/block/$dev/queue/nomerges" >/dev/null 2>&1 || true
+                    echo "2048" | sudo tee "/sys/block/$dev/queue/read_ahead_kb" >/dev/null 2>&1 || true
+                elif [ "$rot" = "0" ]; then
                     echo "mq-deadline" | sudo tee "/sys/block/$dev/queue/scheduler" >/dev/null 2>&1 || true
                     echo "0" | sudo tee "/sys/block/$dev/queue/nomerges" >/dev/null 2>&1 || true
                     echo "256" | sudo tee "/sys/block/$dev/queue/read_ahead_kb" >/dev/null 2>&1 || true
@@ -154,8 +161,8 @@ apply_dual_ssd_turbo() {
     echo 1 | sudo tee /proc/sys/vm/compact_memory >/dev/null 2>&1 || true
     echo -e "  ${GREEN}✓ [06/08]${RESET} Compactação Atômica de RAM concluída preservando Page-Cache quente"
 
-    # 07. Hierarquia Swap PhD (ZRAM adaptativo + swapfile_dados no HP S650)
-    local z_algo z_size sw_disk
+    # 07. Hierarquia Swap PhD & ZRAM Writeback Escape Device (SanDisk 16GB)
+    local z_algo z_size sw_disk wb_dev wb_stat
     z_algo=$(grep -o '\[[^]]*\]' /sys/block/zram0/comp_algorithm 2>/dev/null || echo "[inativo]")
     z_size=$(swapon --show=NAME,SIZE --noheadings 2>/dev/null | awk '/zram0/ {print $2}' | head -n1)
     sw_disk=$(swapon --show=NAME,SIZE --noheadings 2>/dev/null | awk '/swapfile_dados/ {print $2}' | head -n1)
@@ -163,16 +170,21 @@ apply_dual_ssd_turbo() {
         sudo swapon -p 10 /media/doido/DADOS/swapfile_dados >/dev/null 2>&1 || true
         sw_disk=$(swapon --show=NAME,SIZE --noheadings 2>/dev/null | awk '/swapfile_dados/ {print $2}' | head -n1)
     fi
+    wb_dev=$(cat /sys/block/zram0/backing_dev 2>/dev/null || echo "none")
+    wb_stat=$(cat /sys/block/zram0/bd_stat 2>/dev/null || echo "0 0 0")
     echo -e "  ${GREEN}✓ [07/08]${RESET} Hierarquia Swap: zram0=${z_size:-off} ${z_algo} (prio 100) | HP swapfile_dados=${sw_disk:-pendente} (prio 10)"
+    echo -e "        ${GREEN}✓ ZRAM Writeback Escape:${RESET} Backing Dev: $wb_dev | bd_stat (count read write): $wb_stat"
+    echo -e "        ${GREEN}✓ Timer Writeback:${RESET} $(systemctl is-active zram-idle-writeback.timer 2>/dev/null || echo 'inativo') (a cada 5min)"
 
     # 08. NAND TRIM Atômico Seletivo nos SSDs
     timeout 5s sudo fstrim / >/dev/null 2>&1 || true
     timeout 5s sudo fstrim /media/doido/DADOS >/dev/null 2>&1 || true
-    echo -e "  ${GREEN}✓ [08/08]${RESET} NAND TRIM executado em / (TGT 120GB) e /media/doido/DADOS (HP S650)"
+    [ -d "/media/doido/HUB_MESTRE" ] && timeout 5s sudo fstrim /media/doido/HUB_MESTRE >/dev/null 2>&1 || true
+    echo -e "  ${GREEN}✓ [08/08]${RESET} NAND TRIM executado em / (TGT 120GB), /media/doido/DADOS (HP S650) e HUB_MESTRE (SanDisk 8GB)"
 
     # Telemetria de Espaço Livre
-    echo -e "  ${GREEN}✓ Telemetria Real dos 3 Discos Ativos:${RESET}"
-    df -h / /media/doido/DADOS /media/doido/HD_TURBO 2>/dev/null | sed 's/^/      /'
+    echo -e "  ${GREEN}✓ Telemetria Real do Quinteto de Armazenamento Soberano:${RESET}"
+    df -h / /media/doido/DADOS /media/doido/HD_TURBO /media/doido/HUB_MESTRE 2>/dev/null | sed 's/^/      /'
 }
 
 # ==============================================================================
@@ -674,16 +686,30 @@ run_century_engine() {
 # ==============================================================================
 show_phd_telemetry() {
     print_header
-    local mem_line gp0 cs ac dk
+    local mem_line gp0 cs ac dk wb_dev wb_stat mm_stat orig_b comp_b ratio
     mem_line=$(LC_ALL=C free -m | awk '/^Mem:/ {printf "%s MiB total | %s MiB usada | %s MiB disponível", $2, $3, $7}')
     gp0=$(systemctl is-enabled nvidia-p0-turbo.service 2>/dev/null); gp0=${gp0:-N/A}
     cs=$(systemctl is-enabled crowdsec 2>/dev/null); cs=${cs:-N/A}
     ac=$(systemctl is-enabled auto-cpufreq 2>/dev/null); ac=${ac:-N/A}
     dk=$(systemctl is-enabled docker 2>/dev/null); dk=${dk:-N/A}
-    echo -e "${BOLD}${CYAN}🏛️ TELEMETRIA FORENSE AO VIVO — AUDITORIA PHD v2${RESET}\n"
+    wb_dev=$(cat /sys/block/zram0/backing_dev 2>/dev/null || echo "none")
+    wb_stat=$(cat /sys/block/zram0/bd_stat 2>/dev/null || echo "0 0 0")
+    mm_stat=$(cat /sys/block/zram0/mm_stat 2>/dev/null || echo "0 0 0 0 0 0 0 0")
+    orig_b=$(echo "$mm_stat" | awk '{print $1}')
+    comp_b=$(echo "$mm_stat" | awk '{print $2}')
+    if [ "${comp_b:-0}" -gt 0 ]; then
+        ratio=$(awk -v o="$orig_b" -v c="$comp_b" 'BEGIN {printf "%.2f:1", o/c}')
+    else
+        ratio="N/A"
+    fi
+
+    echo -e "${BOLD}${CYAN}🏛️ TELEMETRIA FORENSE AO VIVO — AUDITORIA PHD v2 & QUINTETO STORAGE${RESET}\n"
     echo -e "  • Memória Física  : ${mem_line}"
     echo -e "  • Swap / ZRAM     : $(swapon --show --noheadings 2>/dev/null | tr '\n' ';' | sed 's/;/ | /g')"
-    echo -e "  • ZRAM Comp Algo  : $(cat /sys/block/zram0/comp_algorithm 2>/dev/null || echo 'N/A')"
+    echo -e "  • ZRAM Comp Algo  : $(cat /sys/block/zram0/comp_algorithm 2>/dev/null || echo 'N/A') (Razão ZSTD: ${ratio})"
+    echo -e "  • ZRAM Backing Dev: ${BOLD}${GREEN}${wb_dev}${RESET} (SanDisk 16GB Flash SSD Escape)"
+    echo -e "  • ZRAM bd_stat    : $(echo "$wb_stat" | awk '{print $1" páginas na flash, "$2" leituras, "$3" escritas"}')"
+    echo -e "  • Teto Virtual RAM: ${BOLD}${GREEN}~49 GB${RESET} (RAM 8G + ZRAM 15.3G [3.5x] + Flash 16G + SSD 4G - Sem OOM)"
     echo -e "  • ZSWAP Enabled   : $(cat /sys/module/zswap/parameters/enabled 2>/dev/null || echo 'N/A')"
     echo -e "  • THP Enabled/Def : $(cat /sys/kernel/mm/transparent_hugepage/enabled 2>/dev/null) | $(cat /sys/kernel/mm/transparent_hugepage/defrag 2>/dev/null)"
     echo -e "  • Swappiness/Auto : $(sysctl -n vm.swappiness 2>/dev/null) | autogroup=$(sysctl -n kernel.sched_autogroup_enabled 2>/dev/null)"
@@ -692,14 +718,14 @@ show_phd_telemetry() {
     echo -e "  • GPU P0 Service  : nvidia-p0-turbo=${gp0}"
     echo -e "  • Serviços Podados: crowdsec=${cs} | auto-cpufreq=${ac} | docker=${dk}"
     echo -e "  • GRUB Cmdline    : $(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub 2>/dev/null)"
-    echo -e "  • Discos (Sched)  :"
-    for d in sda sdb sdc; do
+    echo -e "  • Discos (Sched & Queues) :"
+    for d in sda sdb sdc sdd sde; do
         if [ -d "/sys/block/$d" ]; then
-            echo "      $d [rot=$(cat /sys/block/$d/queue/rotational 2>/dev/null)]: sched=$(cat /sys/block/$d/queue/scheduler 2>/dev/null) nomerges=$(cat /sys/block/$d/queue/nomerges 2>/dev/null) bdi_max=$(cat /sys/block/$d/bdi/max_bytes 2>/dev/null)"
+            echo "      $d [rot=$(cat /sys/block/$d/queue/rotational 2>/dev/null) ra=$(cat /sys/block/$d/queue/read_ahead_kb 2>/dev/null)K]: sched=$(cat /sys/block/$d/queue/scheduler 2>/dev/null) nomerges=$(cat /sys/block/$d/queue/nomerges 2>/dev/null)"
         fi
     done
-    echo -e "\n  • Espaço Livre Discos:"
-    df -h / /media/doido/DADOS /media/doido/HD_TURBO 2>/dev/null | sed 's/^/      /'
+    echo -e "\n  • Espaço Livre do Quinteto de Armazenamento:"
+    df -h / /media/doido/DADOS /media/doido/HD_TURBO /media/doido/HUB_MESTRE 2>/dev/null | sed 's/^/      /'
 }
 
 run_phd_v2_menu() {
@@ -736,6 +762,61 @@ run_phd_v2_menu() {
     esac
 }
 
+run_agentes_python_menu() {
+    print_header
+    echo -e "${BOLD}${GREEN}🐍 AGENTES PYTHON SOBERANO v3.0 — ORQUESTRADOR MOA & HUB DE IA${RESET}\n"
+    echo -e "  ${BOLD}[1]${RESET} 💎 ${GREEN}Auditoria em Tempo Real dos 18 Motores (200 OK)${RESET}"
+    echo -e "  ${BOLD}[2]${RESET} 📦 ${CYAN}Listar Catálogo de 321+ Skills do Hub${RESET}"
+    echo -e "  ${BOLD}[3]${RESET} 🔍 ${BLUE}Buscar Skills por Palavra-Chave ou Categoria${RESET}"
+    echo -e "  ${BOLD}[4]${RESET} 👑 ${MAGENTA}Telemetria e Decisões Homologadas do Diretor Geral (DuckDB)${RESET}"
+    echo -e "  ${BOLD}[5]${RESET} 🧹 ${YELLOW}Expurgo de Daemons Órfãos e Processos Zumbis (Sweep)${RESET}"
+    echo -e "  ${BOLD}[6]${RESET} 🛡️  ${CYAN}Conselho Supremo de Revisão de Código (AST Parsing L9)${RESET}"
+    echo -e "  ${BOLD}[7]${RESET} 💬 ${GREEN}Iniciar Console de Chat Interativo Multiagente${RESET}"
+    echo -e "  ${BOLD}[0]${RESET} ↩️  Voltar\n"
+    read -rp "Escolha uma ação [0-7]: " ap_opt
+    case "$ap_opt" in
+        1)
+            print_header
+            "$HUB_DIR/bin/agentespython" --audit
+            pause_enter
+            ;;
+        2)
+            print_header
+            "$HUB_DIR/bin/agentespython" --skills list
+            pause_enter
+            ;;
+        3)
+            print_header
+            read -rp "Digite o termo para buscar nas skills: " sk_term
+            [ -n "$sk_term" ] && "$HUB_DIR/bin/agentespython" --skills "search $sk_term"
+            pause_enter
+            ;;
+        4)
+            print_header
+            "$HUB_DIR/bin/agentespython" --director-status
+            pause_enter
+            ;;
+        5)
+            print_header
+            "$HUB_DIR/bin/agentespython" --sweep
+            pause_enter
+            ;;
+        6)
+            print_header
+            read -rp "Caminho do arquivo para revisão AST: " rev_path
+            [ -n "$rev_path" ] && "$HUB_DIR/bin/agentespython" --review "$rev_path"
+            pause_enter
+            ;;
+        7)
+            print_header
+            "$HUB_DIR/bin/agentespython" --chat
+            ;;
+        *)
+            return 0
+            ;;
+    esac
+}
+
 run_all_unified() {
     print_header
     echo -e "${BOLD}${GREEN}🚀 INICIANDO EXECUÇÃO COMPLETA UNIFICADA (PHD v2 — 28 OTIMIZAÇÕES CRAVADAS)...${RESET}\n"
@@ -746,6 +827,17 @@ run_all_unified() {
     sync_ides
     boost_ide_processes
     "$VENV_PYTHON" -m compileall -q "$HUB_DIR/src" "$HUB_DIR/libs" "$HUB_DIR/scripts" >/dev/null 2>&1 || true
+
+    echo -e "\n${BOLD}${CYAN}🐍 [PHD v2] Validando e Higienizando Hub de IA /agentespython v3.0...${RESET}"
+    "$HUB_DIR/bin/agentespython" --sweep || true
+    "$VENV_PYTHON" -c "
+import sys
+sys.path.insert(0, '$HUB_DIR/src')
+from agentespython.skills_registry import get_skill_registry
+reg = get_skill_registry()
+sk = reg.index_skills()
+print(f'  • Hub de Skills: {len(sk)} skills indexadas e cravadas ✅')
+" || true
 
     echo -e "\n${BOLD}${CYAN}📊 Registrando Evento Soberano no DuckDB...${RESET}"
     python3 - << PY
@@ -767,6 +859,83 @@ PY
     echo -e "\n${BOLD}${GREEN}================================================================================${NC}"
     echo -e "${BOLD}${GREEN}  ✅ TURBO BASH UNIFICADO (PHD v2) CONCLUÍDO COM SUCESSO ABSOLUTO!               ${NC}"
     echo -e "${BOLD}${GREEN}================================================================================${NC}\n"
+}
+
+# ==============================================================================
+# BLOCO 13: TELEMETRIA ZRAM WRITEBACK & VARREDURA MANUAL (16GB SANDISK)
+# ==============================================================================
+manage_zram_writeback() {
+    print_header
+    echo -e "${BOLD}${CYAN}⚡ TELEMETRIA ZRAM WRITEBACK & DISPARO MANUAL (SANDISK 16GB BACKING STORE)${RESET}\n"
+
+    local wb_dev bd_count bd_reads bd_writes mm_stat
+    wb_dev=$(cat /sys/block/zram0/backing_dev 2>/dev/null || echo "Nenhum")
+    read -r bd_count bd_reads bd_writes <<< "$(cat /sys/block/zram0/bd_stat 2>/dev/null || echo "0 0 0")"
+    mm_stat=$(cat /sys/block/zram0/mm_stat 2>/dev/null || echo "0 0 0 0 0 0 0 0")
+
+    local orig_bytes comp_bytes
+    orig_bytes=$(echo "$mm_stat" | awk '{print $1}')
+    comp_bytes=$(echo "$mm_stat" | awk '{print $2}')
+    local orig_mb comp_mb
+    orig_mb=$((orig_bytes / 1024 / 1024))
+    comp_mb=$((comp_bytes / 1024 / 1024))
+
+    echo -e "  • Dispositivo de Escape (Backing Dev) : ${BOLD}${GREEN}$wb_dev${RESET}"
+    echo -e "  • Páginas Escapadas para Flash SanDisk: ${BOLD}${CYAN}$bd_count páginas (~$((bd_count * 4 / 1024)) MB)${RESET}"
+    echo -e "  • Leituras da Flash (Páginas Re-lidas) : ${CYAN}$bd_reads páginas${RESET}"
+    echo -e "  • Escritas na Flash (Evacuações)       : ${CYAN}$bd_writes páginas${RESET}"
+    echo -e "  • Dados Não Comprimidos em RAM        : ${YELLOW}${orig_mb} MB${RESET}"
+    echo -e "  • Dados Comprimidos ZSTD em RAM       : ${GREEN}${comp_mb} MB${RESET}"
+    if [ "${comp_bytes:-0}" -gt 0 ]; then
+        local ratio
+        ratio=$(awk -v o="$orig_bytes" -v c="$comp_bytes" 'BEGIN {printf "%.2f:1", o/c}')
+        echo -e "  • Razão de Compressão ZSTD            : ${BOLD}${GREEN}${ratio}${RESET}"
+    fi
+    echo -e "  • Timer Automático (5 minutos)        : ${GREEN}$(systemctl is-active zram-idle-writeback.timer 2>/dev/null || echo 'inativo')${RESET}"
+    echo -e "  • Teto Virtual de Memória Estimado    : ${BOLD}${GREEN}~49 GB${RESET} (RAM 8G + ZRAM 15.3G [3.5x] + Flash 16G + SSD 4G - Sem OOM)\n"
+
+    echo -e "  [1] Executar Varredura Manual de Páginas Ociosas (echo idle > writeback)"
+    echo -e "  [2] Executar Compactação de Memória ZRAM (echo 1 > compact)"
+    echo -e "  [0] Retornar\n"
+    read -rp "Escolha uma ação [0-2, default: 0]: " wb_act
+    case "${wb_act:-0}" in
+        1)
+            echo -e "\n${CYAN}⚡ Executando varredura e escape de páginas ociosas para o SanDisk 16GB...${RESET}"
+            echo idle | sudo tee /sys/block/zram0/writeback >/dev/null 2>&1 || true
+            sleep 1
+            read -r new_count new_reads new_writes <<< "$(cat /sys/block/zram0/bd_stat 2>/dev/null || echo "0 0 0")"
+            echo -e "${GREEN}✓ Varredura concluída! Páginas na Flash: $new_count (~$((new_count * 4 / 1024)) MB)${RESET}"
+            ;;
+        2)
+            echo -e "\n${CYAN}⚡ Executando compactação ZRAM...${RESET}"
+            echo 1 | sudo tee /sys/block/zram0/compact >/dev/null 2>&1 || true
+            echo -e "${GREEN}✓ Compactação concluída!${RESET}"
+            ;;
+        *)
+            ;;
+    esac
+}
+
+# ==============================================================================
+# BLOCO 14: DISPARO DO VS CODE PORTABLE POD (SANDISK 8GB HUB MESTRE)
+# ==============================================================================
+launch_portable_ide_pod() {
+    print_header
+    echo -e "${BOLD}${CYAN}🚀 DISPARANDO VS CODE PORTABLE POD — CHAVE MESTRA SANDISK 8GB${RESET}\n"
+
+    if [ ! -d "/media/doido/HUB_MESTRE" ] || ! mountpoint -q "/media/doido/HUB_MESTRE"; then
+        echo -e "${YELLOW}⚡ /media/doido/HUB_MESTRE não está montado. Tentando montar via UUID...${RESET}"
+        sudo mount -a 2>/dev/null || true
+    fi
+
+    local launcher="/media/doido/HUB_MESTRE/iniciar_vscode_portable_ssd.sh"
+    if [ -x "$launcher" ]; then
+        echo -e "${GREEN}✓ Executando launcher portable: $launcher${RESET}"
+        bash "$launcher"
+        echo -e "${GREEN}✓ VS Code Portable Pod disparado no SanDisk 8GB com perfil isolado!${RESET}"
+    else
+        echo -e "${RED}❌ Launcher não encontrado ou sem permissão de execução: $launcher${RESET}"
+    fi
 }
 
 # ==============================================================================
@@ -808,9 +977,14 @@ show_menu() {
         echo -e "  ${BOLD}[18]${RESET} ⚡ ${GREEN}Wi-Fi Turbo & Rede Híbrida Florianópolis${RESET} (Cabo 1000M + Antena 5G/2G)"
         echo -e "  ${BOLD}[21]${RESET} ☁️  ${CYAN}Auditoria Extrema Cloudflare (WARP+, R2, Tunnel, Workers AI & MCP)${RESET}"
         echo -e "  ${BOLD}[22]${RESET} ⚡ ${MAGENTA}ClickUp IDE Suite (Workstation, Code-Server :8088 & Brain Copilot :8123)${RESET}"
+        echo -e "  ${BOLD}[23]${RESET} 🐍 ${GREEN}Agentes Python Soberano v3.0${RESET} (MoA Tier-4, 18 Motores, 321+ Skills & Diretor Geral L9)"
+        echo -e "  ${BOLD}[24]${RESET} 🚀 ${CYAN}Disparar VS Code Portable Pod (SanDisk 8GB SSD USB)${RESET} (Chave Mestra Autônoma)"
+        echo -e "  ${BOLD}[25]${RESET} ⚡ ${GREEN}Telemetria ZRAM Writeback & Disparo Manual${RESET} (SanDisk 16GB Backing Store - 49GB Virtual)"
+        echo -e "  ${BOLD}[26]${RESET} 🎓 ${YELLOW}Masterclass Algoritmos +1000% (Ciência & SOTA)${RESET} (6 Pilares: msgspec, DuckDB, DAG, ZRAM 84GB, Amdahl 22x)"
+        echo -e "  ${BOLD}[27]${RESET} 🚀 ${MAGENTA}Masterclass Algoritmos & Storage +2000% (SOTA)${RESET} (Desgargalamento SSDs/HD/SanDisk, Amdahl 26x, Loop 2h)"
         echo -e "  ${BOLD}[00]${RESET} ❌ ${RED}Sair${RESET}\n"
 
-        read -rp "Digite o número da tarefa desejada [0-22]: " opt
+        read -rp "Digite o número da tarefa desejada [0-27]: " opt
         case "$opt" in
             1|01)
                 run_all_unified
@@ -929,6 +1103,27 @@ show_menu() {
                     3) /home/doido/.local/bin/clickup-ide --code & ;;
                     *) ;;
                 esac
+                pause_enter
+                ;;
+            23)
+                run_agentes_python_menu
+                ;;
+            24)
+                launch_portable_ide_pod
+                pause_enter
+                ;;
+            25)
+                manage_zram_writeback
+                pause_enter
+                ;;
+            26)
+                print_header
+                "$VENV_PYTHON" "$HUB_DIR/scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"
+                pause_enter
+                ;;
+            27)
+                print_header
+                "$VENV_PYTHON" "$HUB_DIR/scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"
                 pause_enter
                 ;;
             0|00|q|exit)
@@ -1101,10 +1296,62 @@ case "${1:-}" in
         shift || true
         exec /home/doido/.local/bin/clickup-ide "$@"
         ;;
+    --agentespython|-ap)
+        shift || true
+        exec "$HUB_DIR/bin/agentespython" "$@"
+        ;;
+    --skills|-sk)
+        shift || true
+        exec "$HUB_DIR/bin/agentespython" --skills "$@"
+        ;;
+    --sweep)
+        exec "$HUB_DIR/bin/agentespython" --sweep
+        ;;
+    --director-status)
+        exec "$HUB_DIR/bin/agentespython" --director-status
+        ;;
+    --coronel-100|--100)
+        exec "$HUB_DIR/bin/agentespython" --coronel-100
+        ;;
+    --masterclass|--masterclasses)
+        shift || true
+        exec "$HUB_DIR/bin/agentespython" --masterclass "${1:-list}"
+        ;;
+    --models|-md)
+        exec "$HUB_DIR/bin/agentespython" --duckdb-models
+        ;;
+    --portable-ide|--sandisk-ide)
+        launch_portable_ide_pod
+        ;;
+    --zram-writeback|--writeback)
+        manage_zram_writeback
+        ;;
+    --dual-sandisk)
+        print_header
+        apply_dual_ssd_turbo
+        ;;
+    --masterclass-1000|--algoritmos-1000)
+        "$VENV_PYTHON" "$HUB_DIR/scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"
+        ;;
+    --masterclass-2000|--storage-2000|--algoritmos-2000|--2000)
+        "$VENV_PYTHON" "$HUB_DIR/scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py" "$@"
+        ;;
     --help|-h)
         echo -e "${BOLD}${CYAN}⚡ TURBO BASH DEFINITIVO SOBERANO (PHD v2) — FLAGS DISPONÍVEIS:${RESET}"
         echo "  --all, -a            Execução Completa Unificada PhD v2 (28 Otimizações)"
         echo "  --daily, -d          Rotina Diária do Diretor Geral L9 (10 Fases PhD v2)"
+        echo "  --coronel-100, --100 Cravação 100% Eficácia & 100% Eficiência (Coronel Auditor L9)"
+        echo "  --masterclass        Masterclasses de Elite (suprassumo, ides-1000, pc-500, militar, bigtech, adk, 10000x)"
+        echo "  --masterclass-1000   Masterclass de Hiper-Aceleração Algoritmos +1000% (6 Pilares SOTA, 22x Amdahl)"
+        echo "  --masterclass-2000   Masterclass de Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)"
+        echo "  --models, -md        Radar Analítico DuckDB (6.825 Modelos Globais de IA)"
+        echo "  --agentespython, -ap Invocação Direta de /agentespython (18 Motores, 467 Skills, 40 MCPs)"
+        echo "  --skills, -sk        Catálogo e Busca de 467 Skills do Hub (list | search | show)"
+        echo "  --portable-ide       Dispara VS Code Portable Pod (SanDisk 8GB SSD USB)"
+        echo "  --zram-writeback     Telemetria & Escape ZRAM Writeback (SanDisk 16GB Backing Store)"
+        echo "  --dual-sandisk       Calibragem I/O & Escapes dos 2 Pen Drives SanDisk"
+        echo "  --sweep              Expurgo e Higienização de Daemons Órfãos e Zumbis"
+        echo "  --director-status    Telemetria e Decisões Homologadas DuckDB do Diretor Geral"
         echo "  --clickup-ide, -ci   ClickUp IDE Suite (Workstation, Code Server :8088 & Brain :8123)"
         echo "  --phd [flags]        Consolidação PhD v2 (padrão: --clean-dead-links --tune-mcp-heaps)"
         echo "  --phd-dry-run        Simulação PhD v2 sem mutações"

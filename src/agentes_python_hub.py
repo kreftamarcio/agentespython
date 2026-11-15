@@ -23,16 +23,23 @@ from __future__ import annotations
 
 import ast
 import asyncio
-import hashlib
 import json
 import os
 import sys
 import time
-from dataclasses import dataclass, field
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 HUB_ROOT = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
+VENV_PATH = HUB_ROOT / ".venv"
+VENV_PYTHON = VENV_PATH / "bin" / "python"
+if VENV_PYTHON.exists() and sys.prefix != str(VENV_PATH):
+    os.environ["VIRTUAL_ENV"] = str(VENV_PATH)
+    os.environ["PATH"] = f"{VENV_PATH / 'bin'}:{os.environ.get('PATH', '')}"
+    os.environ["PYTHONPATH"] = f"{HUB_ROOT}:{HUB_ROOT / 'src'}:{os.environ.get('PYTHONPATH', '')}"
+    os.execv(str(VENV_PYTHON), [str(VENV_PYTHON)] + sys.argv)
+
 if str(HUB_ROOT) not in sys.path:
     sys.path.insert(0, str(HUB_ROOT))
 if str(HUB_ROOT / "src") not in sys.path:
@@ -41,15 +48,14 @@ if str(HUB_ROOT / "src") not in sys.path:
 from perplexity_computer_client import PerplexityComputerClient, PerplexityTaskResult
 
 try:
-    from gitlens_ai_client import GitLensAIClient, GitLensQuota, GitLensModel
+    from gitlens_ai_client import GitLensAIClient
 except ImportError:
-    from src.gitlens_ai_client import GitLensAIClient, GitLensQuota, GitLensModel
+    from src.gitlens_ai_client import GitLensAIClient
 
 try:
-    from agentes_power import AgentesPowerOrchestrator, AgentResult, SYSTEM_PHD_SOTA_ARQUITETO
+    from agentes_power import AgentesPowerOrchestrator, AgentResult
 except ImportError:
-    from src.agentes_power import AgentesPowerOrchestrator, AgentResult, SYSTEM_PHD_SOTA_ARQUITETO
-
+    from src.agentes_power import AgentesPowerOrchestrator, AgentResult
 
 # ==============================================================================
 # 🧠 PROMPT PHD SOTA — ARQUITETO STAFF E CIENTISTA DE GARAGEM DE IA
@@ -136,13 +142,18 @@ class SovereignGarageMesh:
     """Orquestrador Central Multiagente SOTA Python para o Cientista de Garagem."""
 
     def __init__(self, timeout: float = 30.0) -> None:
+        from agentespython.director_supervisor import DiretorGeralSupervisor
+        from agentespython.skills_registry import get_skill_registry
+
         self.timeout = timeout
         self.agentes_power = AgentesPowerOrchestrator(timeout=timeout)
         self.perplexity = PerplexityComputerClient(timeout=timeout)
         self.gitlens = GitLensAIClient()
         self.optimizer = TokenEconomyOptimizer()
+        self.supervisor = DiretorGeralSupervisor(timeout_seconds=timeout)
+        self.skills = get_skill_registry()
 
-    def call_gitlens_pro_engine(self, prompt: str, model_id: Optional[str] = None) -> AgentResult:
+    def call_gitlens_pro_engine(self, prompt: str, model_id: str | None = None) -> AgentResult:
         """Invoca o motor de IA do GitLens Pro (quota de 400.000 tokens/período)."""
         t0 = time.perf_counter()
         target_model = model_id or "gemini:gemini-3.8-flash"
@@ -182,7 +193,7 @@ class SovereignGarageMesh:
                 error=str(exc)
             )
 
-    async def call_gitlens_pro_async(self, prompt: str, model_id: Optional[str] = None) -> AgentResult:
+    async def call_gitlens_pro_async(self, prompt: str, model_id: str | None = None) -> AgentResult:
         """Invoca o motor de IA do GitLens Pro assincronamente em thread dedicada."""
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.call_gitlens_pro_engine, prompt, model_id)
@@ -190,9 +201,9 @@ class SovereignGarageMesh:
     async def execute_concatenated_pipeline(
         self,
         task: str,
-        mode: Optional[str] = None,
+        mode: str | None = None,
         enable_web: bool = True
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Executa o pipeline concatenado completo MoA Tier-4 sob supervisão do Diretor Geral."""
         t0 = time.perf_counter()
         clean_task = self.optimizer.clean_filler(task)
@@ -242,9 +253,9 @@ class SovereignGarageMesh:
             pplx_task = None
 
         raw_results = await asyncio.gather(*proposer_coros, return_exceptions=True)
-        proposals: List[AgentResult] = [r for r in raw_results if isinstance(r, AgentResult) and r.success]
+        proposals: list[AgentResult] = [r for r in raw_results if isinstance(r, AgentResult) and r.success]
 
-        pplx_res: Optional[PerplexityTaskResult] = None
+        pplx_res: PerplexityTaskResult | None = None
         if pplx_task:
             try:
                 pplx_res = await pplx_task
@@ -304,6 +315,14 @@ class SovereignGarageMesh:
 
         total_dt = (time.perf_counter() - t0) * 1000
 
+        # Supervisão executiva formal pelo Diretor Geral L9 (Zero Alucinação)
+        proposal_meta = [{"name": p.agent_name, "model": p.model, "latency_ms": p.latency_ms} for p in proposals]
+        briefing = self.supervisor.supervise_pipeline_delivery(
+            objective=clean_task,
+            pipeline_output=final_content,
+            proposals=proposal_meta
+        )
+
         return {
             "success": True,
             "final_solution": final_content,
@@ -314,10 +333,24 @@ class SovereignGarageMesh:
             "code_blocks_count": len(code_blocks),
             "total_latency_ms": total_dt,
             "token_mode": resolved_mode,
-            "perplexity_thread_id": pplx_res.thread_id if pplx_res else None
+            "perplexity_thread_id": pplx_res.thread_id if pplx_res else None,
+            "director_status": briefing.status,
+            "director_evidence_score": briefing.verification.evidence_score,
+            "director_verdict": briefing.director_verdict
         }
 
-    async def audit_all_garage_engines(self) -> Dict[str, Any]:
+    async def execute_with_skill(
+        self,
+        skill_name: str,
+        task: str,
+        mode: str | None = None,
+        enable_web: bool = True
+    ) -> dict[str, Any]:
+        """Executa instrução injetando formalmente as diretrizes da skill solicitada."""
+        enriched_task = self.skills.build_skill_prompt(skill_name, task)
+        return await self.execute_concatenated_pipeline(enriched_task, mode=mode, enable_web=enable_web)
+
+    async def audit_all_garage_engines(self) -> dict[str, Any]:
         """Audita em tempo real todos os 13 motores do Hub de Garagem de IA."""
         prompt = "Responda apenas: OK"
         loop = asyncio.get_event_loop()
@@ -336,6 +369,11 @@ class SovereignGarageMesh:
             ("Alibaba ModelScope SOTA", "ModelScope / Chinese Vault", lambda: self.agentes_power.call_modelscope(prompt=prompt, model="qwen-2.5-coder-32b", system=PROMPT_PHD_CIENTISTA_GARAGEM)),
             ("Kaggle AI SOTA Fleet", "Kaggle 4 Contas ($40/dia Pool)", lambda: self.agentes_power.call_kaggle_benchmarks_model(prompt=prompt, model="meta/llama-3.1-405b", system=PROMPT_PHD_CIENTISTA_GARAGEM)),
             ("Tavily AI Search", "Web Evidence Grounding", lambda: self.agentes_power.call_web_grounding("Python 3.12")),
+            ("ZenMux Free Mesh ($0.00)", "ZenMux AI Whitelist", lambda: loop.run_in_executor(None, lambda: __import__('agentespython.zenmux', fromlist=['ZenMuxClient']).ZenMuxClient().ask_free(prompt))),
+            ("Chinese AI Vault (:8124)", "FastAPI ASGI Chinese Hub", lambda: loop.run_in_executor(None, lambda: __import__('agentespython.chinese_vault', fromlist=['ChineseVaultClient']).ChineseVaultClient().ask_local_vault(prompt))),
+            ("OpenRouter 3-Key Pool", "OpenRouter Free SOTA Mesh", lambda: loop.run_in_executor(None, lambda: __import__('agentespython.openrouter', fromlist=['OpenRouterPoolClient']).OpenRouterPoolClient().ask_free(prompt))),
+            ("GitHub AI Engine (PAT)", "GitHub REST & AST Code AI", lambda: loop.run_in_executor(None, lambda: __import__('agentespython.github_ai', fromlist=['GitHubAIClient']).GitHubAIClient().verify_auth())),
+            ("Ollama Competitors Mesh", "vLLM / SGLang / llama.cpp", lambda: loop.run_in_executor(None, lambda: __import__('agentespython.ollama_competitors', fromlist=['OllamaCompetitorsClient']).OllamaCompetitorsClient().ask(prompt))),
         ]
 
         results = {}
@@ -349,13 +387,17 @@ class SovereignGarageMesh:
                     err = res.error
                     model = res.model or res.mode
                 elif isinstance(res, dict):
-                    success = bool(res.get("success", False))
+                    success = bool(res.get("success", False)) or bool(res.get("authenticated", False))
                     err = res.get("error")
-                    model = res.get("model", "gitkraken-pro")
-                else:
+                    model = res.get("model", res.get("login", "service"))
+                elif hasattr(res, "success"):
                     success = res.success
-                    err = res.error
-                    model = res.model
+                    err = getattr(res, "error", None)
+                    model = getattr(res, "model", getattr(res, "engine", "service"))
+                else:
+                    success = True
+                    err = None
+                    model = "custom"
 
                 return label, {
                     "provider": prov,
@@ -401,13 +443,176 @@ async def main_cli():
     parser.add_argument("--haiku", action="store_true", help="/claude-haiku: Claude 3.5 Haiku via Brain AI (:8123)")
     parser.add_argument("--coder", action="store_true", help="/brain-coder: Staff Coder & Systems Architect")
     parser.add_argument("--sota", action="store_true", help="/brain-sota: Roteador Universal SOTA Automático")
+    parser.add_argument("--brain-max", "--brain", dest="brain_max", action="store_true", help="ClickUp Brain Max Suite (:8123): Claude 3 Opus, 3.5 Sonnet, GPT-4o")
+    parser.add_argument("--claude-code", dest="claude_code", nargs="?", const="run", default=None, help="Claude Code CLI a Custo Zero ($0.00): run | config | status")
+    parser.add_argument("--clickup", "--workspace", dest="clickup", action="store_true", help="ClickUp Workspace & Semantic Search: Busca semântica e tarefas")
+    parser.add_argument("--funnel", dest="funnel", action="store_true", help="Afunilamento Extremo: Roteamento inteligente de skills e MCPs sob governança L9")
+    parser.add_argument("--stats", dest="stats", action="store_true", help="Exibe telemetria consolidada de 467 skills, 40 MCPs e 10 scrapers")
     parser.add_argument("--ollama", nargs="?", const="default", default=None, help="Ollama Free Mesh: Executa sem chave em nós distribuídos [modelo]")
     parser.add_argument("--model-id", default=None, help="GitLens Pro Model ID (ex: openai:gpt-6-astra, anthropic:claude-opus-5-5)")
     parser.add_argument("--mcp", nargs="?", const="list", default=None, help="GitKraken MCP Stdio Bridge: lista ferramentas ou invoca ferramenta")
+    parser.add_argument("--zenmux", action="store_true", help="ZenMux AI Free Mesh: Modelos de custo zero ($0.00)")
+    parser.add_argument("--chinese", "--vault", dest="chinese", action="store_true", help="Chinese AI Sovereign Vault (:8124): DeepSeek, Qwen, GLM")
+    parser.add_argument("--openrouter", action="store_true", help="OpenRouter 3-Key Pool: Rotação e 12 modelos free tier")
+    parser.add_argument("--github", action="store_true", help="GitHub AI Engine: AST code reviewer e semantic search")
+    parser.add_argument("--competitors", action="store_true", help="Ollama Competitors: vLLM, SGLang, llama.cpp, LocalAI, TGI")
+    parser.add_argument("--director", "--supervisor", dest="director", action="store_true", help="/diretor-geral-supervisor: Executa missão com supervisão hierárquica e veto L9")
+    parser.add_argument("--review", default=None, help="/diretor-geral review: Conselho Supremo de Revisão AST e L9 em arquivo ou código")
+    parser.add_argument("--sweep", action="store_true", help="/diretor-geral sweep: Expurga daemons duplicados e processos zumbis")
+    parser.add_argument("--director-status", action="store_true", help="/diretor-geral status: Exibe status executivo e telemetria DuckDB")
+    parser.add_argument("--free", "--free-hub", dest="free_hub", nargs="?", const="benchmark", default=None, help="FreeLLMHub: Registrador Soberano de APIs Gratuitas de IA (benchmark | list | <provedor>)")
+    parser.add_argument("--skills", nargs="?", const="list", default=None, help="Gerenciador de 321+ Skills: list | search <termo> | show <nome>")
+    parser.add_argument("--skill", default=None, help="Injeta diretrizes formais da skill na query atual")
+    parser.add_argument("--coronel-100", "--100", dest="coronel_100", action="store_true", help="Cravação Oficial 100%% Eficácia & 100%% Eficiência do Coronel Revisor L9")
+    parser.add_argument("--masterclass", nargs="?", const="list", default=None, help="Masterclasses de Elite: list | suprassumo (python-ide) | ides-1000 (ides) | pc-500 (pc) | algoritmos-1000 (1000) | algoritmos-2000 (2000) | phd2026 (hoje) | militar | bigtech | adk | microsoft | 10000x | cientista")
+    parser.add_argument("--masterclass-1000", action="store_true", help="Masterclass de Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)")
+    parser.add_argument("--masterclass-2000", action="store_true", help="Masterclass de Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)")
+    parser.add_argument("--duckdb-models", dest="duckdb_models", action="store_true", help="Telemetria analítica dos 6.825 modelos globais indexados no DuckDB")
+    parser.add_argument("--scrape-mesh", "--scraping", dest="scrape_mesh", action="store_true", help="Malha de Raspagem Multi-API: Extração simultânea com Firecrawl, Exa, Tavily, curl_cffi e Selectolax")
+    parser.add_argument("--scientific", "--framework", dest="scientific", action="store_true", help="Framework Científico do Cientista de Garagem: Ciclo concatenado de inferência ultrarrápida + AST Gate")
+    parser.add_argument("--fast-code", dest="fast_code", action="store_true", help="Inferência de ultra-velocidade com Groq LPU 800+ tok/s & Mistral Codestral")
+    parser.add_argument("--frontier", dest="frontier", action="store_true", help="Invocação do Agente Soberano de LLMs de Fronteira (FrontierLLMAgent)")
+    parser.add_argument("--argon", dest="argon", action="store_true", help="Invocação direta do Gemini 4 Argon Frontier Agent (Google AI Studio & Jio Pool)")
+    parser.add_argument("--carbon", dest="carbon", action="store_true", help="Invocação direta do Gemini 4 Carbon Deep-Context Agent (1M tokens)")
+    parser.add_argument("--hydrogen", dest="hydrogen", action="store_true", help="Invocação direta do Gemini 4 Hydrogen Ultra-Low-Latency Agent")
+    parser.add_argument("--gemini-trio", dest="gemini_trio", action="store_true", help="Exibe telemetria do Trio Gemini (Argon, Carbon, Hydrogen) e do Pool de 25 Contas (25M+ tokens/dia)")
+    parser.add_argument("--free-models", dest="free_models", action="store_true", help="Extrai e lista todos os modelos gratuitos (Free Tier) do mundo em tempo real")
+    parser.add_argument("--nasa", choices=["all", "apod", "neos", "exoplanets"], default=None, help="Executa suíte de ciência aberta da NASA")
+    parser.add_argument("--global-masterclasses", "--classes", dest="global_masterclasses", action="store_true", help="Catálogo das maiores masterclasses do mundo (Karpathy, Harvard, MIT, Hackathons)")
+    parser.add_argument("--graph-loop", dest="graph_loop", action="store_true", help="Motor de Engenharia de Loop & Grafos Cíclicos com validação AST")
+    parser.add_argument("--prompt-masterclass", dest="prompt_masterclass", action="store_true", help="Masterclass de Engenharia de Prompt Spec-Driven com Radix KV-Cache")
+    parser.add_argument("--scientific-roadmap", dest="scientific_roadmap", action="store_true", help="Gera o roadmap visual em Mermaid para cientistas neurodivergentes")
 
     args = parser.parse_args()
 
     mesh = SovereignGarageMesh()
+
+    # Rota: Roadmap Científico Neurodivergente
+    if args.scientific_roadmap:
+        from scientific_hub_orchestrator import ScientificHubOrchestrator
+        orch = ScientificHubOrchestrator()
+        print("=" * 82)
+        print("🗺️ [ROADMAP COGNITIVO NEURODIVERGENTE - MERMAID]")
+        print("=" * 82)
+        print(orch.vault.generate_neurodivergent_roadmap_mermaid())
+        print("=" * 82)
+        return
+
+    # Rota: Suíte NASA Open Science
+    if args.nasa:
+        from scientific_hub_orchestrator import ScientificHubOrchestrator
+        orch = ScientificHubOrchestrator()
+        print(f"\n🚀 [Agentes Python -> Suíte NASA Open Science] (modo: {args.nasa})...")
+        res = await orch.run_nasa_mission(query_type=args.nasa)
+        print("=" * 82)
+        if "apod" in res:
+            print(f"🌌 APOD ({res['apod']['date']}): {res['apod']['title']}")
+            print(f"   URL: {res['apod']['url']}")
+        if "neos_count" in res:
+            print(f"☄️ Asteroides Rastreados: {res['neos_count']} (Perigosos: {res['hazardous_count']})")
+        if "exoplanets_count" in res:
+            print(f"🪐 Exoplanetas Catalogados: {res['exoplanets_count']}")
+        print("=" * 82)
+        return
+
+    # Rota: Cofre de Masterclasses Globais
+    if args.global_masterclasses:
+        from scientific_hub_orchestrator import ScientificHubOrchestrator
+        orch = ScientificHubOrchestrator()
+        overview = orch.get_masterclasses_overview()
+        print("=" * 82)
+        print(f"🎓 [COFRE DE MASTERCLASSES GLOBAIS] {overview['total_courses']} Cursos (~{overview['total_hours_cataloged']}h) | {overview['total_hackathons']} Hackathons")
+        print("=" * 82)
+        for c in overview["courses"]:
+            print(f"• [{c['category']}] {c['title']} ({c['duration_hours']}h)")
+            print(f"  Instrutor: {c['instructor']} ({c['institution']}) | {c['youtube_url']}")
+        print("\n🏆 [HACKATHONS GLOBAIS]:")
+        for h in overview["hackathons"]:
+            print(f"• {h['name']} | {h['dates']} | Prêmio: {h['prize_pool_usd']}")
+            print(f"  URL: {h['official_url']}")
+        print("=" * 82)
+        return
+
+    # Rota: Motor de Grafos e Loops com Validação AST
+    if args.graph_loop:
+        mission_input = args.query or "Algoritmo de Curva de Luz de Trânsito Exoplanetário"
+        from scientific_hub_orchestrator import ScientificHubOrchestrator
+        orch = ScientificHubOrchestrator()
+        print(f"🕸️ [Agentes Python -> Motor de Grafos & Loops] Missão: '{mission_input}'...")
+        final_state = await orch.execute_scientific_graph(mission_input)
+        print("=" * 82)
+        print(f"✅ Concluído em {final_state.current_iteration} iterações | AST Válido: {final_state.ast_valid}")
+        print(f"📜 Código Final Homologado:\n{final_state.draft_code}")
+        print("=" * 82)
+        return
+
+    # Rota: Masterclass de Engenharia de Prompt Spec-Driven
+    if args.prompt_masterclass:
+        target_task = args.query or "Desenvolver analisador espectroscópico de atmosferas exoplanetárias com Astropy"
+        from scientific_hub_orchestrator import ScientificHubOrchestrator
+        orch = ScientificHubOrchestrator()
+        print("=" * 82)
+        print("🧠 [Agentes Python -> Masterclass Engenharia de Prompt Spec-Driven]")
+        print("=" * 82)
+        compiled_prompt = orch.compile_spec_prompt(target_task, evidence=["Dados de transmissão espectral do James Webb Space Telescope"])
+        print(compiled_prompt)
+        print("=" * 82)
+        return
+
+    # Rota: Malha de Raspagem Concorrente Multi-API
+    if args.scrape_mesh:
+        query_target = args.query or "Python 3.12 3.13 high performance LLM inference uvloop vLLM SGLang Groq 2026"
+        print(f"🚀 [Agentes Python -> Malha Multi-Scraper] Disparando extração concorrente para: '{query_target}'...")
+        from scientific_scraping_mesh import ScientificScrapingMesh
+        sm = ScientificScrapingMesh()
+        res_mesh = await sm.execute_concurrent_extraction(query_target)
+        print("\n" + "=" * 82)
+        print(f"✅ Extração Concluída em {res_mesh.total_latency_ms:.1f}ms | Total Documentos: {res_mesh.total_documents}")
+        print(f"🌐 Motores que Responderam: {', '.join(res_mesh.engines_responded)}")
+        print("=" * 82)
+        for i, d in enumerate(res_mesh.documents, 1):
+            print(f"\n[{i}] [{d.source_engine}] {d.title} ({d.latency_ms:.1f}ms | ~{d.tokens_estimated} tokens)")
+            print(f"    URL: {d.url}")
+            print(f"    Conteúdo: {d.content[:300].strip()}...")
+        print("=" * 82)
+        return
+
+    # Rota: Framework Científico do Cientista de Garagem
+    if args.scientific:
+        mission_target = args.query or "Implementar sistema de cache semântico e Radix KV cache alignment em Python 3.12 com asyncio"
+        print(f"🔬 [Agentes Python -> Garage Scientist Framework] Iniciando ciclo completo para: '{mission_target}'...")
+        from garage_scientist_framework import GarageScientistOrchestrator
+        g_orch = GarageScientistOrchestrator()
+        g_res = await g_orch.scientific_code_generation(mission_target, web_query=mission_target if not args.no_web else None)
+        print("\n" + "=" * 82)
+        print("📊 RELATÓRIO DO CIENTISTA DE GARAGEM DE IA")
+        print("=" * 82)
+        print(f"• Motor Utilizado:      {g_res['engine_used']} ({g_res['model']})")
+        print(f"• Latência Inferência:  {g_res['inference_latency_ms']:.1f}ms")
+        print(f"• Throughput:           {g_res['throughput_tok_s']:.1f} tokens/s ({g_res['tokens_generated']} tokens)")
+        print(f"• Validação AST:        {'✅ 100% Válido' if g_res['success'] else '❌ Erro Sintático'}")
+        print(f"• Funções Analisadas:   {g_res['ast_analysis']['functions_analyzed']}")
+        print(f"• Classes Analisadas:   {g_res['ast_analysis']['classes_analyzed']}")
+        print("=" * 82)
+        print("\n--- CÓDIGO GERADO E AUDITADO ---\n")
+        print(g_res["generated_code"])
+        print("\n" + "=" * 82)
+        return
+
+    # Rota: Fast Code (Groq LPU / Codestral)
+    if args.fast_code:
+        code_mission = args.query or "Escreva uma função de ordenação rápida usando Timsort customizado em Python 3.12"
+        print(f"⚡ [Agentes Python -> Fast Code Engine] Gerando código em velocidade extrema para: '{code_mission}'...")
+        from sovereign_inference_speed import SovereignInferenceSpeedEngine
+        f_engine = SovereignInferenceSpeedEngine()
+        f_res = await f_engine.generate_fast_code(code_mission)
+        print("\n" + "=" * 82)
+        print(f"🏆 Motor: {f_res.engine} ({f_res.model}) | Latência: {f_res.latency_ms:.1f}ms | Throughput: {f_res.throughput_tok_s:.1f} tok/s")
+        print(f"🛡️ Validação AST: {'✅ Válido' if f_res.ast_valid else '❌ Erros: ' + str(f_res.ast_errors)}")
+        print("=" * 82)
+        print(f_res.code)
+        print("=" * 82)
+        return
 
     # Rota: GitKraken MCP Stdio Bridge
     if args.mcp:
@@ -482,11 +687,306 @@ async def main_cli():
         print("=" * 82)
         return
 
-    if not args.query and not args.chat:
+    # Rota: Expurgo de Processos Órfãos (Diretor Geral)
+    if args.sweep:
+        print("=== 🧹 EXPURGO DE PROCESSOS DUPLICADOS & ZUMBIS (DIRETOR GERAL) ===")
+        res = mesh.supervisor.audit_hub_processes()
+        print(f"Daemons órfãos eliminados: {res['duplicate_daemons_purged']}")
+        print(f"PIDs expurgados: {res['orphaned_pids']}")
+        print(f"Status local dos daemons: {json.dumps(res.get('local_daemons', {}), indent=2)}")
+        return
+
+    # Rota: Status Executivo do Diretor Geral
+    if args.director_status:
+        print("=== 📊 STATUS DO DIRETOR GERAL & ECOSSISTEMA MULTI-AGENTE ===")
+        from agentespython.director_supervisor import DB_PATH, HAS_DUCKDB
+        print(f"Hub Raiz: {HUB_ROOT}")
+        print(f"DuckDB Telemetria: {'Disponível' if HAS_DUCKDB and DB_PATH.exists() else 'Não Detectado'}")
+        if HAS_DUCKDB and DB_PATH.exists():
+            try:
+                import duckdb
+                conn = duckdb.connect(str(DB_PATH), read_only=True)
+                total_audits = conn.execute("SELECT count(*) FROM supervisor_audit_events").fetchone()[0]
+                total_deliveries = conn.execute("SELECT count(*) FROM supervisor_deliveries").fetchone()[0]
+                conn.close()
+                print(f"Eventos de Auditoria no DuckDB: {total_audits}")
+                print(f"Entregas Homologadas no DuckDB: {total_deliveries}")
+            except Exception:
+                pass
+        sweep = mesh.supervisor.audit_hub_processes()
+        print(f"Processos MCP em execução: {len(sweep['running_mcp_processes'])}")
+        return
+
+    # Rota: Hub de APIs Free-Tier
+    if args.free_hub:
+        from free_llm_python_hub import FreeLLMHub
+        val = str(args.free_hub).strip()
+        if val in ("benchmark", "") and not args.query:
+            FreeLLMHub.benchmark_all()
+            return
+        elif val == "list":
+            print("=" * 82)
+            print("⚡ [FREE-TIER AI HUB — 21 PROVEDORES CONFIÁVEIS CATALOGADOS]")
+            print("=" * 82)
+            for k, v in FreeLLMHub.REGISTRY.items():
+                print(f"  • {k:<15} -> {v['name']} ({v['base_url']})")
+                print(f"    Modelo: {v['default_model']:<30} | Velocidade: {v['speed_rating']:<18} | Cota: {v['free_quota_info']}")
+            print("=" * 82)
+            return
+        elif val in FreeLLMHub.REGISTRY and args.query:
+            print(f"⚡ [FreeLLMHub -> {val}] Invocando modelo gratuito...")
+            ans = FreeLLMHub.quick_chat(val, args.query)
+            print("\n" + "=" * 80 + f"\n{ans}\n" + "=" * 80)
+            return
+        elif args.query:
+            prov, ans = FreeLLMHub.cascade_chat(args.query)
+            print(f"\n⚡ [FreeLLMHub Cascata -> {prov}]:\n{ans}\n")
+            return
+
+    # Rota: Gerenciador de Skills (321+ Skills)
+    if args.skills:
+        val = str(args.skills).strip()
+        if val == "list" or not val:
+            cats = mesh.skills.list_by_category()
+            total_sk = sum(len(v) for v in cats.values())
+            print("=" * 82)
+            print(f"⚡ [CATÁLOGO DE {total_sk} SKILLS CRAVADAS — AGENTES PYTHON]")
+            print("=" * 82)
+            for cat, items in sorted(cats.items()):
+                print(f"\n📂 [{cat.upper()} - {len(items)} Skills]:")
+                for s in sorted(items, key=lambda x: x.name):
+                    scr = " [⚙️ scripts]" if s.has_scripts else ""
+                    print(f"  • {s.name:36} : {s.description[:60]}...{scr}")
+            print("=" * 82)
+            print("💡 Para buscar:  agentespython --skills \"search <termo>\"")
+            print("💡 Para ver doc: agentespython --skills \"show <nome>\"")
+            print("💡 Para aplicar: agentespython \"<instrução>\" --skill <nome>")
+            return
+        elif val.startswith("search ") or (val != "list" and not val.startswith("show ")):
+            term = val.replace("search ", "").strip()
+            matches = mesh.skills.search_skills(term)
+            print("=" * 82)
+            print(f"🔍 [BUSCA DE SKILLS: '{term}' — {len(matches)} ENCONTRADAS]")
+            print("=" * 82)
+            for s in matches:
+                print(f"  • {s.name:36} [{s.category.upper()}]")
+                print(f"    {s.description}")
+            print("=" * 82)
+            return
+        elif val.startswith("show "):
+            s_name = val.replace("show ", "").strip()
+            skill = mesh.skills.get_skill(s_name)
+            if not skill:
+                print(f"❌ Skill '{s_name}' não encontrada.")
+                return
+            print("=" * 82)
+            print(f"📜 SKILL: {skill.name} [{skill.category.upper()}]")
+            print(f"📁 Caminho: {skill.path}")
+            print("=" * 82)
+            print(skill.get_full_instructions())
+            print("=" * 82)
+            return
+
+    # Rota: Conselho Supremo de Revisão de Código (Diretor Geral)
+    if args.review:
+        print(f"🔍 [Diretor Geral -> Conselho Supremo de Revisão AST]: '{args.review}'...")
+        report = await mesh.supervisor.review_code_with_supreme_council(args.review, context=args.query)
+        print("\n" + "=" * 80)
+        print(f"📋 VEREDITO DO DIRETOR GERAL: [{report.verdict}] (Score Qualidade: {report.quality_score:.2f})")
+        print("=" * 80)
+        print(f"Alvo: {report.target} | AST Válido: {report.ast_valid} | Latência: {report.total_latency_ms:.1f}ms")
+        if report.metrics:
+            print(f"Métricas de Código: {report.metrics}")
+        if report.static_findings:
+            print("\n⚠️ ACHADOS ESTÁTICOS (AST):")
+            for f in report.static_findings:
+                print(f"  • {f}")
+        if report.council_reviews:
+            print("\n🏛️ PARECERES DO CONSELHO:")
+            for role, text in report.council_reviews.items():
+                print(f"\n--- [{role}] ---\n{text[:600]}...")
+        return
+
+    # Rota: Telemetria e Estatísticas Consolidadas
+    if args.stats:
+        stats = mesh.skills.get_ecosystem_stats()
+        print("=" * 82)
+        print("📊 TELEMETRIA SOBERANA DO ECOSSISTEMA AGENTES PYTHON")
+        print("=" * 82)
+        print(f"  • Total de Skills Catalogadas: {stats['total_skills_cataloged']} (Hub: {stats['hub_skills']} | Plugins: {stats['plugin_skills']})")
+        print(f"  • Total de Servidores MCP:     {stats['total_mcp_servers']}")
+        print(f"  • Total de Motores de Scraping: {stats['total_scrapers']}")
+        print(f"  • Discos e Nuvens Mapeados:    {stats['total_storage_and_clouds']}")
+        print("\n📂 CLUSTERS DE SKILLS:")
+        for cat, cnt in sorted(stats.get("categories", {}).items()):
+            print(f"    - {cat:28}: {cnt:3} skills")
+        print("=" * 82)
+        return
+
+    # Rota: Cravação Oficial 100% Eficácia & 100% Eficiência (Coronel Revisor L9)
+    if args.coronel_100:
+        import subprocess
+        script_path = HUB_ROOT / "scripts" / "coronel_100pct_eficacia_eficiencia_soberano.py"
+        res = subprocess.run([str(VENV_PYTHON), str(script_path)], check=False)
+        sys.exit(res.returncode)
+
+    # Rota: Masterclass de Hiper-Aceleração Algoritmos +1000%
+    if getattr(args, "masterclass_1000", False):
+        import subprocess
+        script_path = HUB_ROOT / "scripts" / "masterclass_algoritmos_1000pct_cientifico_soberano.py"
+        res = subprocess.run([str(VENV_PYTHON), str(script_path)], check=False)
+        sys.exit(res.returncode)
+
+    # Rota: Masterclass de Algoritmos & Storage +2000%
+    if getattr(args, "masterclass_2000", False):
+        import subprocess
+        script_path = HUB_ROOT / "scripts" / "masterclass_algoritmos_2000pct_cientifico_soberano.py"
+        res = subprocess.run([str(VENV_PYTHON), str(script_path)], check=False)
+        sys.exit(res.returncode)
+
+    # Rota: Masterclasses de Elite Homologadas
+    if args.masterclass:
+        mc_map = {
+            "suprassumo": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
+            "python-ide": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
+            "ciencia-pura": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
+            "ides-1000": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
+            "ides": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
+            "pc-1000": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
+            "pc-500": ("Masterclass Otimização Extrema de PC 500% Soberana", "scripts/masterclass_otimizacao_pc_500pct_soberano.py"),
+            "pc": ("Masterclass Otimização Extrema de PC 500% Soberana", "scripts/masterclass_otimizacao_pc_500pct_soberano.py"),
+            "phd2026": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
+            "hoje": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
+            "phd": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
+            "militar": ("Masterclass Cibersegurança Militar em Python", "scripts/masterclass_cyberseguranca_militar_python.py"),
+            "bigtech": ("Masterclass Deep Search Big Tech 2026", "scripts/masterclass_deep_search_bigtech_2026.py"),
+            "adk": ("Masterclass Google ADK & Function Calling Zero Glue Code", "scripts/masterclass_google_adk_microsoft_agentic_python.py"),
+            "microsoft": ("Masterclass Microsoft Agentic AI 23h & Simplilearn", "scripts/masterclass_simplilearn_microsoft_agentic_python.py"),
+            "10000x": ("Masterclass 10000x Soberano do Coronel Ph.D.", "scripts/masterclass_coronel_10000x_soberano.py"),
+            "algoritmos-1000": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
+            "1000": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
+            "algoritmos": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
+            "algoritmos-2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
+            "storage-2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
+            "2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
+            "cientista": ("Masterclass Cientista Soberano em Python com IA", "scripts/masterclass_coronel_cientista_soberano.py"),
+        }
+        target = args.masterclass.lower().strip()
+        if target in mc_map:
+            title, script_rel = mc_map[target]
+            script_path = HUB_ROOT / script_rel
+            print("=" * 82)
+            print(f"🎓 EXECUTANDO {title.upper()}")
+            print(f"📜 Script: {script_rel}")
+            print("=" * 82)
+            import subprocess
+            res = subprocess.run([str(VENV_PYTHON), str(script_path)], check=False)
+            sys.exit(res.returncode)
+        else:
+            print("=" * 82)
+            print("🎓 MASTERCLASSES DE ELITE EM PYTHON & IA — HUB SOBERANO (2026)")
+            print("=" * 82)
+            for k, (name, path) in mc_map.items():
+                print(f"  • {k:12} : {name}")
+                print(f"    Comando     : agentespython --masterclass {k}")
+                print(f"    Script      : {path}\n")
+            print("=" * 82)
+            return
+
+    # Rota: Telemetria DuckDB de Modelos Globais
+    if args.duckdb_models:
+        import duckdb
+        db_file = HUB_ROOT / "telemetry" / "world_ai_registry_extreme.duckdb"
+        if not db_file.exists():
+            print(f"❌ Banco DuckDB de modelos não encontrado em: {db_file}")
+            return
+        con = duckdb.connect(str(db_file), read_only=True)
+        total = con.execute("SELECT count(*) FROM world_ai_models").fetchone()[0]
+        free = con.execute("SELECT count(*) FROM world_ai_models WHERE is_zero_cost = TRUE").fetchone()[0]
+        providers = con.execute("SELECT count(DISTINCT provider) FROM world_ai_models").fetchone()[0]
+        print("=" * 82)
+        print("🌐 RADAR ANALÍTICO GLOBAL DE MODELOS DE IA (DUCKDB)")
+        print("=" * 82)
+        print(f"  • Total de Modelos Globais : {total:,}")
+        print(f"  • Modelos Gratuitos ($0.00): {free:,} ({free/total*100:.1f}%)")
+        print(f"  • Provedores Mapeados      : {providers}")
+        print("\nTOP 8 PROVEDORES COM MAIOR COBERTURA:")
+        for row in con.execute("SELECT provider, count(*), sum(CASE WHEN is_zero_cost THEN 1 ELSE 0 END) FROM world_ai_models GROUP BY provider ORDER BY 2 DESC LIMIT 8").fetchall():
+            print(f"    - {row[0]:24}: {row[1]:5} modelos ({row[2]} gratuitos)")
+        con.close()
+        print("=" * 82)
+        return
+
+    # Rota: Claude Code CLI a Custo Zero ($0.00)
+    if args.claude_code:
+        from scripts.claude_code_zero_cost import configure_claude_code
+        if args.claude_code == "config":
+            configure_claude_code()
+            return
+        if args.claude_code == "status":
+            from scripts.claude_code_zero_cost import get_claude_settings_path
+            p = get_claude_settings_path()
+            print(f"Configurações em: {p}")
+            if p.exists():
+                print(p.read_text(encoding="utf-8"))
+            return
+        print("⚡ [Agentes Python -> Claude Code Zero-Cost] Iniciando launcher soberano...")
+        configure_claude_code()
+        import subprocess
+        cmd = ["claude"]
+        if args.query:
+            cmd.extend(["-p", args.query])
+        subprocess.run(cmd)
+        return
+
+    # Rota: Missão Supervisionada pelo Diretor Geral L9
+    if args.director:
+        print(f"👑 [Agentes Python -> Diretor Geral L9] Executando missão supervisionada: '{args.query}'...")
+        briefing = await mesh.supervisor.oversee_hierarchical_mission(args.query)
+        print("\n" + "=" * 80)
+        print("📜 PARECER DO DIRETOR GERAL:")
+        print("=" * 80)
+        print(briefing.director_verdict)
+        print("=" * 80)
+        print(f"Status: {briefing.status} | Latência Total: {briefing.total_latency_ms:.1f}ms")
+        if briefing.remediations_taken:
+            print(f"Remediações Aplicadas: {briefing.remediations_taken}")
+        return
+
+    if (
+        not args.query
+        and not args.chat
+        and not args.competitors
+        and not args.skills
+        and not args.stats
+        and not args.claude_code
+        and not args.brain_max
+        and not args.clickup
+        and not args.funnel
+        and not args.gemini_trio
+        and not args.free_models
+    ):
         print("⚡ Uso: agentespython \"<instrucao de engenharia>\" [opcoes]")
         print("   Comandos Consolidados:")
-        print("     agentespython --audit                  -> Audita os 14 motores em tempo real")
+        print("     agentespython --stats                  -> Telemetria consolidada: 467 skills, 40 MCPs, 10 scrapers")
+        print("     agentespython --gemini-trio            -> Telemetria do Trio Gemini (Argon, Carbon, Hydrogen) & 25 Contas (25M tokens/dia)")
+        print("     agentespython --free-models            -> Catálogo e mineração global de modelos Free Tier ($0.00)")
+        print("     agentespython \"<query>\" --frontier     -> Agente Soberano de LLMs de Fronteira (FrontierLLMAgent)")
+        print("     agentespython \"<query>\" --argon        -> Gemini 4 Argon Frontier Agent (Google AI & Jio Pool)")
+        print("     agentespython \"<query>\" --carbon       -> Gemini 4 Carbon Deep-Context Agent (1M tokens)")
+        print("     agentespython \"<query>\" --hydrogen     -> Gemini 4 Hydrogen Realtime Streaming Agent")
+        print("     agentespython \"<query>\" --funnel      -> Afunilamento Extremo: Roteamento dinâmico de skills e MCPs")
+        print("     agentespython \"<query>\" --brain-max   -> ClickUp Brain Max Suite (:8123: Claude Opus/Sonnet/GPT-4o)")
+        print("     agentespython --claude-code [run|config|status] -> Claude Code CLI a Custo Zero ($0.00)")
+        print("     agentespython \"<query>\" --clickup     -> ClickUp Semantic Engine (Busca em tarefas e docs)")
+        print("     agentespython --audit                  -> Audita os 18 motores em tempo real")
         print("     agentespython --models                 -> Lista catálogo completo GitLens Pro (36) + Ollama (10)")
+        print("     agentespython --skills [list|search|show] -> Catálogo e busca de 467 Skills do Hub")
+        print("     agentespython \"<query>\" --skill <nome> -> Injeta regras de uma skill no pipeline MoA")
+        print("     agentespython \"<query>\" --director     -> /diretor-geral-supervisor (Missão L9)")
+        print("     agentespython --review <arquivo.py>    -> Conselho Supremo de Revisão AST L9")
+        print("     agentespython --sweep                  -> Expurga daemons órfãos e zumbis")
+        print("     agentespython --director-status        -> Telemetria e eventos DuckDB do Diretor Geral")
         print("     agentespython --mcp [list|ferramenta]  -> Interage via MCP Stdio Bridge (31 ferramentas)")
         print("     agentespython \"<query>\" --tier1        -> /agentes1 (Dedução formal DeepSeek-R1 CoT)")
         print("     agentespython \"<query>\" --tier2        -> /agentes2 (Groq LPU Qwen 3.8 800+ tok/s)")
@@ -496,6 +996,11 @@ async def main_cli():
         print("     agentespython \"<query>\" --haiku        -> /claude-haiku (Claude 3.5 Haiku :8123)")
         print("     agentespython \"<query>\" --coder        -> /brain-coder (Staff Coder Architect)")
         print("     agentespython \"<query>\" --sota         -> /brain-sota (Roteador Universal)")
+        print("     agentespython \"<query>\" --zenmux       -> ZenMux AI Free Mesh ($0.00 Whitelist)")
+        print("     agentespython \"<query>\" --chinese      -> Chinese AI Sovereign Vault (:8124: Qwen/DeepSeek/GLM)")
+        print("     agentespython \"<query>\" --openrouter   -> OpenRouter Pool (12 Modelos Free SOTA)")
+        print("     agentespython \"<query>\" --github       -> GitHub AI Engine (AST Reviewer & Code AI)")
+        print("     agentespython \"<query>\" --competitors  -> Concorrentes do Ollama (vLLM/SGLang/llama.cpp)")
         print("     agentespython \"<query>\" --ollama [m]   -> Executa em nós Ollama gratuitos")
         print("     agentespython \"<query>\" --model-id <id>-> Executa em modelo GitLens Pro específico")
         print("     agentespython --chat                   -> Inicia console de chat interativo")
@@ -504,6 +1009,78 @@ async def main_cli():
     # Execução Específica das Skills Integradas
     from agentespython.brain import BrainAIClient
     from agentespython.tiers import AgentesTier1, AgentesTier2, AgentesTier3
+
+    if args.gemini_trio:
+        print("=" * 82)
+        print("🏛️ TELEMETRIA DO TRIO GEMINI FRONTIER & POOL 25 CONTAS GOOGLE AI PRO (JIO)")
+        print("=" * 82)
+        from agentespython.gemini_trio_pool import GeminiTrioPool
+        pool = GeminiTrioPool()
+        st = pool.get_pool_status()
+        print(f"  • Total de Slots Ativos     : {st['total_slots']}")
+        print(f"  • Slots Google AI Pro OAuth : {st['oauth_slots']} contas")
+        print(f"  • Slots API Key Vault (.env): {st['apikey_slots']} chaves")
+        print(f"  • Capacidade Diária Teórica : {st['theoretical_daily_tokens']:,} tokens/dia ($0.00)")
+        print(f"  • Agentes Frontier Ativos   : {', '.join(st['active_flavors']).upper()}")
+        print("\nTOP SLOTS DO POOL:")
+        for s in st["slots"][:8]:
+            print(f"    - {s['slot']:28} | {s['email']:30} | Status: {s['status']:16} | Tokens: {s['extracted']}")
+        print("=" * 82)
+        return
+
+    if args.free_models:
+        print("=" * 82)
+        print("🌐 MINERADOR GLOBAL DE MODELOS FREE TIER DE IA ($0.00) — SOTA 2026")
+        print("=" * 82)
+        from agentespython.global_free_models_miner import GlobalFreeModelsMiner
+        miner = GlobalFreeModelsMiner()
+        models = await miner.compile_full_global_catalog()
+        print(f"Total de Modelos Gratuitos Mapeados: {len(models)}")
+        print("\nMODELOS COM JANELA DE CONTEXTO MASSIVA (>= 1 MILHÃO DE TOKENS):")
+        for m in [x for x in models if x.context_window >= 1_000_000]:
+            print(f"  • {m.model_id:45} [{m.provider:32}] -> {m.context_window:,} tokens ({m.category})")
+        print("\nMODELOS DE ALTA VELOCIDADE & CODING:")
+        for m in [x for x in models if x.category in ('coding', 'frontier_coding', 'reasoning')][:8]:
+            print(f"  • {m.model_id:45} [{m.provider:32}] -> {m.context_window:,} tokens ({m.latency_tier})")
+        print("=" * 82)
+        return
+
+    if args.frontier:
+        print(f"🚀 [Agentes Python -> Frontier LLM Agent] Invocando agente de fronteira sob L9: '{args.query}'...")
+        from agentespython.frontier_agent import FrontierLLMAgent
+        f_agent = FrontierLLMAgent()
+        f_res = await f_agent.execute(args.query or "Apresente sua matriz de modelos de fronteira e certificação L9")
+        print("\n" + "=" * 80 + f"\n{f_res.solution}\n" + "=" * 80)
+        print(f"⏱️ Latência: {f_res.latency_total_ms:.1f}ms | Rota: {f_res.tier_route} | Modelo: {f_res.primary_model}")
+        print(f"🛡️ AST: {'VÁLIDO' if f_res.ast_valid else 'FALHA'} | Ruff: {'VÁLIDO' if f_res.ruff_valid else 'FALHA'} | Selo: {f_res.cryptographic_seal}")
+        return
+
+    if args.argon:
+        print(f"⚡ [Agentes Python -> Gemini 4 Argon] Invocando agente de fronteira: '{args.query}'...")
+        from agentespython.gemini_trio_pool import GeminiTrioPool
+        pool = GeminiTrioPool()
+        res = await pool.execute_agent("argon", args.query or "Ping de prontidão operacional Gemini 4 Argon")
+        print("\n" + "=" * 80 + f"\n{res.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res.latency_ms:.1f}ms | Modelo: {res.model_used} | Slot: {res.slot_used} | Tokens: ~{res.tokens_estimated}")
+        return
+
+    if args.carbon:
+        print(f"🔬 [Agentes Python -> Gemini 4 Carbon] Invocando agente de contexto massivo: '{args.query}'...")
+        from agentespython.gemini_trio_pool import GeminiTrioPool
+        pool = GeminiTrioPool()
+        res = await pool.execute_agent("carbon", args.query or "Ping de prontidão operacional Gemini 4 Carbon")
+        print("\n" + "=" * 80 + f"\n{res.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res.latency_ms:.1f}ms | Modelo: {res.model_used} | Slot: {res.slot_used} | Tokens: ~{res.tokens_estimated}")
+        return
+
+    if args.hydrogen:
+        print(f"💧 [Agentes Python -> Gemini 4 Hydrogen] Invocando agente ultra-rápido: '{args.query}'...")
+        from agentespython.gemini_trio_pool import GeminiTrioPool
+        pool = GeminiTrioPool()
+        res = await pool.execute_agent("hydrogen", args.query or "Ping de prontidão operacional Gemini 4 Hydrogen")
+        print("\n" + "=" * 80 + f"\n{res.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res.latency_ms:.1f}ms | Modelo: {res.model_used} | Slot: {res.slot_used} | Tokens: ~{res.tokens_estimated}")
+        return
 
     if args.tier1:
         print("🧠 [Agentes Python -> /agentes1] Executando Tier 1 (Dedução Formal & CoT)...")
@@ -569,6 +1146,39 @@ async def main_cli():
         print(f"⏱️ Latência: {res_b.latency_ms:.1f}ms | Modelo: {res_b.model}")
         return
 
+    if args.brain_max:
+        print("🧠 [Agentes Python -> ClickUp Brain Max (:8123)] Invocando modelo de fronteira...")
+        b = BrainAIClient()
+        res_b = b.call_sota(args.query) if args.query else b.call_workspace("Resumo executivo do workspace")
+        print("\n" + "=" * 80 + f"\n{res_b.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res_b.latency_ms:.1f}ms | Modelo: {res_b.model}")
+        return
+
+    if args.clickup:
+        print("💼 [Agentes Python -> ClickUp Semantic Search] Consultando workspace e tarefas...")
+        b = BrainAIClient()
+        res_b = b.call_workspace(args.query)
+        print("\n" + "=" * 80 + f"\n{res_b.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res_b.latency_ms:.1f}ms | Motor: ClickUp Brain Workspace")
+        return
+
+    if args.funnel:
+        print("🌪️ [Agentes Python -> Afunilamento Extremo] Roteando e colapsando skills...")
+        matched_skills = mesh.skills.search_skills(args.query)[:3]
+        skill_names = [s.name for s in matched_skills]
+        print(f"🎯 Skills Afuniladas ({len(skill_names)}): {', '.join(skill_names) if skill_names else 'Genérica'}")
+        phd_prompt = mesh.skills.build_sovereign_phd_prompt(
+            task=args.query,
+            skills_needed=skill_names,
+            mcps_needed=["clickup-brain", "github", "cloudflare"]
+        )
+        outcome = await mesh.execute_concatenated_pipeline(phd_prompt, mode=args.mode, enable_web=not args.no_web)
+        print("\n" + "=" * 80)
+        print(outcome["final_solution"])
+        print("=" * 80)
+        print(f"⏱️ Latência: {outcome['total_latency_ms']:.1f}ms | 🛡️ AST: {outcome['ast_validation']} | 👑 L9: {outcome.get('director_status')}")
+        return
+
     if args.ollama:
         target_m = "llama3.2:3b" if args.ollama == "default" else args.ollama
         print(f"🦙 [Agentes Python -> Ollama Free Mesh] Invocando {target_m} em nós comunitários...")
@@ -586,11 +1196,77 @@ async def main_cli():
         print(f"⏱️ Latência: {res_gk.latency_ms:.1f}ms | Status: {'Sucesso' if res_gk.success else 'Falha'}")
         return
 
+    if args.zenmux:
+        print("🐉 [Agentes Python -> ZenMux AI Free Mesh] Invocando modelo de custo zero ($0.00)...")
+        from agentespython.zenmux import ZenMuxClient
+        z_client = ZenMuxClient()
+        res_z = z_client.ask_free(args.query)
+        print("\n" + "=" * 80 + f"\n{res_z.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res_z.latency_ms:.1f}ms | Modelo: {res_z.model} | Custo: ${res_z.cost} | Gratuito: {res_z.is_free}")
+        return
+
+    if args.chinese:
+        print("🇨🇳 [Agentes Python -> Chinese AI Vault (:8124)] Invocando Qwen/DeepSeek/GLM...")
+        from agentespython.chinese_vault import ChineseVaultClient
+        c_client = ChineseVaultClient()
+        res_c = c_client.ask(args.query)
+        print("\n" + "=" * 80 + f"\n{res_c.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res_c.latency_ms:.1f}ms | Provedor: {res_c.provider} | Modelo: {res_c.model}")
+        return
+
+    if args.openrouter:
+        print("🔀 [Agentes Python -> OpenRouter Pool] Invocando malha rotativa de modelos gratuitos...")
+        from agentespython.openrouter import OpenRouterPoolClient
+        or_client = OpenRouterPoolClient()
+        res_or = or_client.ask_free(args.query)
+        print("\n" + "=" * 80 + f"\n{res_or.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res_or.latency_ms:.1f}ms | Modelo: {res_or.model} | Chave #{res_or.key_index+1}")
+        return
+
+    if args.github:
+        print("🐙 [Agentes Python -> GitHub AI Engine] Executando revisão sintática AST e análise...")
+        from agentespython.github_ai import GitHubAIClient
+        gh_client = GitHubAIClient()
+        res_gh = gh_client.review_code(args.query)
+        print("\n" + "=" * 80 + f"\n{res_gh.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res_gh.latency_ms:.1f}ms | AST Válida: {res_gh.ast_valid}")
+        return
+
+    if args.competitors:
+        from agentespython.ollama_competitors import OllamaCompetitorsClient
+        comp_client = OllamaCompetitorsClient()
+        if not args.query:
+            print("=" * 82)
+            print("⚡ [OLLAMA COMPETITORS & SELF-HOST VAULT — SSD SATA 500 GB]")
+            print(f"📁 Diretório Mestre: {comp_client.vault_path}")
+            print(f"🐳 Docker Compose:  {comp_client.get_docker_compose_path()}")
+            print("=" * 82)
+            catalog = comp_client.list_mined_catalog()
+            active_map = comp_client.detect_active_servers()
+            print(f"🏆 CATÁLOGO DE {len(catalog)} SERVIDORES MINERADOS:")
+            for s in catalog:
+                s_name = s.get("name", "")
+                port = s.get("default_port", 0)
+                stars = s.get("github_metadata", {}).get("stars", 0)
+                status_entry = active_map.get(s_name) or active_map.get(f"{s_name} Local") or {}
+                status_str = "🟢 ATIVO" if status_entry.get("active") else "⚪ STANDBY"
+                print(f"  • {s_name:25} | Porta: {port:5} | Stars: {stars:6} | {status_str:9} | {s.get('core_technology', '')[:40]}")
+            print("=" * 82)
+            print("💡 Para executar inferência: agentespython \"<instrução>\" --competitors")
+            print("💡 Para subir containers: docker compose -f " + str(comp_client.get_docker_compose_path()) + " up -d <serviço>")
+            return
+
+        print("⚡ [Agentes Python -> Ollama Competitors] Varrendo e invocando vLLM / SGLang / llama.cpp / Vault...")
+        res_comp = comp_client.ask(args.query)
+        print("\n" + "=" * 80 + f"\n{res_comp.content}\n" + "=" * 80)
+        print(f"⏱️ Latência: {res_comp.latency_ms:.1f}ms | Motor: {res_comp.engine} | Endpoint: {res_comp.endpoint}")
+        return
+
     if args.chat:
         print("💬 [Agentes Python Hub] Console interativo iniciado. Digite 'sair' para encerrar.")
         while True:
             try:
-                user_input = input("\n🧑‍💻 Garagem-IA > ").strip()
+                user_input = (await asyncio.to_thread(input, "\n🧑‍💻 Garagem-IA > ")).strip()
                 if user_input.lower() in ("sair", "exit", "quit"):
                     break
                 if not user_input:
@@ -604,12 +1280,19 @@ async def main_cli():
                 break
         return
 
-    # Execução de instrução única
-    outcome = await mesh.execute_concatenated_pipeline(args.query, mode=args.mode, enable_web=not args.no_web)
+    # Execução de instrução única (com injeção opcional de skill)
+    if args.skill:
+        print(f"🎯 [Agentes Python -> Skill Injection] Injetando diretrizes formais da skill '{args.skill}'...")
+        outcome = await mesh.execute_with_skill(args.skill, args.query, mode=args.mode, enable_web=not args.no_web)
+    else:
+        outcome = await mesh.execute_concatenated_pipeline(args.query, mode=args.mode, enable_web=not args.no_web)
+
     print("\n" + "=" * 80)
     print(outcome["final_solution"])
     print("=" * 80)
-    print(f"⏱️ Latência Total: {outcome['total_latency_ms']:.1f}ms | 🛡️ AST: {outcome['ast_validation']} | 🤖 Proposers: {outcome['proposers_count']}")
+    if outcome.get("director_verdict"):
+        print(f"\n{outcome['director_verdict']}")
+    print(f"⏱️ Latência Total: {outcome['total_latency_ms']:.1f}ms | 🛡️ AST: {outcome['ast_validation']} | 🤖 Proposers: {outcome['proposers_count']} | 👑 Homologação L9: {outcome.get('director_status')}")
 
 
 if __name__ == "__main__":

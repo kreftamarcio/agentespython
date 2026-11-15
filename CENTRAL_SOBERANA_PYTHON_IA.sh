@@ -14,7 +14,6 @@
 #  [9] Aceleração Máxima das IDEs (Nice -10, 4GB V8 Heap, 8 Threads GPU)
 # [10] Cravação Criptográfica dos 33 Subsistemas do Hub (CRAVAR_HUB_GLOBAL)
 # [11] Shell Interativo Python PhD Turbo (Bibliotecas e Chaves Injetadas)
-# [12] Sincronização & Autenticação de Todos os 8 Modelos no Continue.dev
 # ==============================================================================
 
 set -eo pipefail
@@ -55,9 +54,6 @@ setup_env() {
     if [ -f "$HUB_DIR/.env" ]; then
         set -a; source "$HUB_DIR/.env"; set +a
     fi
-    if [ -f "/home/doido/.continue/.env" ]; then
-        set -a; source "/home/doido/.continue/.env"; set +a
-    fi
     if [ -f "/home/doido/.env" ]; then
         set -a; source "/home/doido/.env"; set +a
     fi
@@ -95,8 +91,8 @@ setup_env() {
 header() {
     clear 2>/dev/null || printf '\033c' 2>/dev/null || true
     echo -e "${CYAN}╔══════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║         🚀 CENTRAL SOBERANA PYTHON & IA: MASTER CONTROLLER NASA-GRADE (2026)          ║${NC}"
-    echo -e "${CYAN}║     Status: Cúpula Mundial L9 · Python 3.12 · 157 Repos · 19 PoCs · 2 IDEs · Brain 8123      ║${NC}"
+    echo -e "${CYAN}║     🚀 CENTRAL SOBERANA PYTHON & IA — CIENTISTA DE GARAGEM DE IA (WORLD-CLASS HUB 2026)       ║${NC}"
+    echo -e "${CYAN}║     Status: Cúpula Mundial L9 · Python 3.12 · 6.825 Modelos · 467 Skills · 100% Eficácia/Eficiência  ║${NC}"
     echo -e "${CYAN}╚══════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
     echo -e "${BLUE}Workstation:${NC} $(hostname) | ${BLUE}Kernel:${NC} $(uname -r) | ${BLUE}Data:${NC} $(date '+%d/%m/%Y %H:%M:%S')"
     echo -e "${BLUE}Hub Raiz:${NC} $HUB_DIR | ${BLUE}Brain Proxy:${NC} http://127.0.0.1:8123/v1"
@@ -115,7 +111,7 @@ launch_two_ides() {
 
     # 1. VS Code Oficial com Workspace Soberano
     if [ -x "/home/doido/.local/bin/code" ]; then
-        echo -e "${CYAN}⚡ [1/2] Disparando VS Code Oficial (v1.144.0 + Continue.dev + Brain AI)...${NC}"
+        echo -e "${CYAN}⚡ [1/2] Disparando VS Code Oficial (v1.144.0 + Brain AI)...${NC}"
         nohup /home/doido/.local/bin/code "$WORKSPACE_FILE" >/dev/null 2>&1 &
         echo -e "${GREEN}  ✓ VS Code disparado com sucesso no workspace: sovereign-ai-hub.code-workspace${NC}"
         launched=$((launched + 1))
@@ -177,14 +173,14 @@ run_chrome_clickup() {
 
     local CHROME_FLAGS=(
         --profile-directory="$PROFILE"
-        --enable-features=VaapiVideoDecoder,CanvasOopRasterization,SkiaGraphite,ParallelDownloading
+        --enable-features=CanvasOopRasterization,UseSkiaRenderer,ParallelDownloading,BackForwardCache,HighEfficiencyModeAvailable
         --enable-gpu-rasterization
         --enable-zero-copy
         --ignore-gpu-blocklist
-        --enable-unsafe-webgpu
+        --force-gpu-mem-available-mb=768
+        --num-raster-threads=3
         --force-prefers-reduced-motion
-        --disable-renderer-backgrounding
-        --js-flags="--max-opt=4 --turbo-fast-api-calls"
+        --js-flags="--max-old-space-size=2048 --turbo-fast-api-calls"
     )
 
     if command -v flatpak &>/dev/null && flatpak info com.google.Chrome &>/dev/null; then
@@ -287,11 +283,73 @@ run_shell() {
 }
 
 # ------------------------------------------------------------------------------
-# 12. SINCRONIZAÇÃO E AUTENTICAÇÃO CONTINUE.DEV
+# 12. CRAVAÇÃO HISTÓRICA: 100% EFICÁCIA & 100% EFICIÊNCIA (CORONEL AUDITOR L9)
 # ------------------------------------------------------------------------------
-run_sync_continue() {
-    echo -e "\n${BOLD}${CYAN}==> SINCRONIZANDO E AUTENTICANDO TODOS OS MODELOS NO CONTINUE.DEV...${NC}"
-    "$VENV_PYTHON" "$HUB_DIR/scripts/sync_continue_auth.py"
+run_coronel_100() {
+    echo -e "\n${BOLD}${YELLOW}==> EXECUTANDO CRAVAÇÃO DE 100% EFICÁCIA E 100% EFICIÊNCIA SOBERANA...${NC}"
+    "$VENV_PYTHON" "$HUB_DIR/scripts/coronel_100pct_eficacia_eficiencia_soberano.py"
+}
+
+# ------------------------------------------------------------------------------
+# 13. MASTERCLASSES DE ELITE EM PYTHON COM IA (6 MASTERCLASSES SOBERANAS)
+# ------------------------------------------------------------------------------
+run_masterclasses() {
+    echo -e "\n${BOLD}${CYAN}==> MASTERCLASSES DE ELITE EM PYTHON COM IA (HUB SOBERANO 2026)...${NC}"
+    "$VENV_PYTHON" "$HUB_DIR/src/agentes_python_hub.py" --masterclass "${1:-list}"
+}
+
+# ------------------------------------------------------------------------------
+# 14. RADAR ANALÍTICO DE MODELOS DE IA GLOBAIS (DUCKDB 6.825 MODELOS)
+# ------------------------------------------------------------------------------
+run_models_radar() {
+    echo -e "\n${BOLD}${BLUE}==> CONSULTANDO BASE ANALÍTICA DUCKDB DE MODELOS DE IA...${NC}"
+    "$VENV_PYTHON" "$HUB_DIR/src/agentes_python_hub.py" --duckdb-models
+}
+
+# ------------------------------------------------------------------------------
+# 15. CATÁLOGO DAS 449 SKILLS E 40 SERVIDORES MCP
+# ------------------------------------------------------------------------------
+run_skills_stats() {
+    echo -e "\n${BOLD}${MAGENTA}==> AUDITANDO CATÁLOGO DE 449 SKILLS E 40 MCPS...${NC}"
+    "$VENV_PYTHON" "$HUB_DIR/src/agentes_python_hub.py" --stats
+}
+
+# ------------------------------------------------------------------------------
+# 16. CIENTISTA DE GARAGEM DE IA — ORQUESTRADOR MOA TIER-4
+# ------------------------------------------------------------------------------
+run_garagem_ia() {
+    echo -e "\n${BOLD}${GREEN}==> INICIALIZANDO CIENTISTA DE GARAGEM DE IA (ORQUESTRADOR MOA TIER-4)...${NC}"
+    "$VENV_PYTHON" "$HUB_DIR/src/agentes_python_hub.py" "${1:-chat}"
+}
+
+# ------------------------------------------------------------------------------
+# 17. DISPARO DO VS CODE PORTABLE POD (SANDISK 8GB HUB MESTRE)
+# ------------------------------------------------------------------------------
+run_portable_ide() {
+    echo -e "\n${BOLD}${CYAN}==> DISPARANDO VS CODE PORTABLE POD (SANDISK 8GB SSD USB)...${NC}"
+    if [ ! -d "/media/doido/HUB_MESTRE" ] || ! mountpoint -q "/media/doido/HUB_MESTRE"; then
+        sudo mount -a 2>/dev/null || true
+    fi
+    local launcher="/media/doido/HUB_MESTRE/iniciar_vscode_portable_ssd.sh"
+    if [ -x "$launcher" ]; then
+        bash "$launcher"
+    else
+        echo -e "${RED}  [-] Launcher não encontrado em $launcher${NC}"
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# 18. TELEMETRIA ZRAM WRITEBACK ESCAPE (SANDISK 16GB BACKING STORE)
+# ------------------------------------------------------------------------------
+run_zram_writeback() {
+    echo -e "\n${BOLD}${GREEN}==> AUDITANDO ZRAM WRITEBACK ESCAPE & TETO DE 49 GB DE MEMÓRIA VIRTUAL...${NC}"
+    local wb_dev bd_stat
+    wb_dev=$(cat /sys/block/zram0/backing_dev 2>/dev/null || echo "Nenhum")
+    bd_stat=$(cat /sys/block/zram0/bd_stat 2>/dev/null || echo "0 0 0")
+    echo -e "  • Backing Device     : ${BOLD}${GREEN}$wb_dev${NC} (SanDisk 16GB Flash)"
+    echo -e "  • bd_stat (c/r/w)    : ${CYAN}$bd_stat${NC}"
+    echo -e "  • Timer Ativo        : ${GREEN}$(systemctl is-active zram-idle-writeback.timer 2>/dev/null || echo 'inativo')${NC}"
+    echo -e "  • Teto Virtual Total : ${BOLD}${GREEN}~49 GB${NC} (RAM 8G + ZRAM 15.3G + Flash 16G + Swap SSD 4G)"
 }
 
 # ------------------------------------------------------------------------------
@@ -349,21 +407,55 @@ case "${1:-}" in
         run_cravar_hub
         exit 0
         ;;
+    --coronel-100|--100)
+        header
+        run_coronel_100
+        exit 0
+        ;;
+    --masterclass|--masterclasses)
+        header
+        shift || true
+        run_masterclasses "$@"
+        exit 0
+        ;;
+    --models|-md)
+        header
+        run_models_radar
+        exit 0
+        ;;
+    --skills|-sk)
+        header
+        run_skills_stats
+        exit 0
+        ;;
+    --garagem|--cientista)
+        header
+        shift || true
+        run_garagem_ia "$@"
+        exit 0
+        ;;
     --shell|-s)
         header
         run_shell
         exit 0
         ;;
-    --sync)
+    --portable-ide|--sandisk-ide)
         header
-        run_sync_continue
+        run_portable_ide
+        exit 0
+        ;;
+    --zram-writeback|--writeback)
+        header
+        run_zram_writeback
         exit 0
         ;;
     --all)
         header
+        run_coronel_100
         run_pocs
         run_fastapi
         run_telemetria
+        run_models_radar
         launch_two_ides
         exit 0
         ;;
@@ -380,11 +472,19 @@ case "${1:-}" in
             echo -e "  ${GREEN}[8]${NC} 📊 Visualizar Telemetria do Banco DuckDB (157 Repos + 117 Insights)"
             echo -e "  ${MAGENTA}[9]${NC} ⚡ ${BOLD}Acelerar as 2 IDEs na Velocidade da Luz (Nice -10 & 4GB V8 Heap)${NC}"
             echo -e "  ${YELLOW}[10]${NC} 🔒 Cravação Criptográfica dos 33 Subsistemas do Hub (CRAVAR_HUB)"
-            echo -e "  ${MAGENTA}[11]${NC} 🧪 Entrar no Shell Interativo Python PhD Turbo"
-            echo -e "  ${CYAN}[12]${NC} 🔄 Sincronizar e Autenticar Todos os Modelos no Continue.dev"
+            echo -e "  ${YELLOW}[11]${NC} 👑 ${BOLD}Cravação Histórica: 100% Eficácia & 100% Eficiência (Coronel Auditor L9)${NC}"
+            echo -e "  ${CYAN}[12]${NC} 🎓 ${BOLD}Masterclasses de Elite (Suprassumo IDE, PC +1000%, PC 500%, Militar, ADK)${NC}"
+            echo -e "  ${BLUE}[13]${NC} 🌐 ${BOLD}Radar Analítico Global DuckDB (6.825 Modelos de IA - 6.368 Free)${NC}"
+            echo -e "  ${MAGENTA}[14]${NC} 📦 ${BOLD}Catálogo Unificado: 467 Skills & 40 Servidores MCP${NC}"
+            echo -e "  ${GREEN}[15]${NC} 🤖 ${BOLD}Cientista de Garagem de IA (Orquestrador MoA Tier-4 /agentespython)${NC}"
+            echo -e "  ${MAGENTA}[16]${NC} 🧪 Entrar no Shell Interativo Python PhD Turbo"
+            echo -e "  ${CYAN}[17]${NC} 🚀 ${BOLD}Disparar VS Code Portable Pod (SanDisk 8GB SSD USB)${NC}"
+            echo -e "  ${GREEN}[18]${NC} ⚡ ${BOLD}Telemetria ZRAM Writeback & Teto 49 GB Virtual${NC}"
+            echo -e "  ${YELLOW}[19]${NC} 🎓 ${BOLD}Masterclass Algoritmos +1000% (6 Pilares SOTA, 22x Amdahl, 84GB Virtual)${NC}"
+            echo -e "  ${MAGENTA}[20]${NC} 🚀 ${BOLD}Masterclass Algoritmos & Storage +2000% SOTA (Desgargalamento Total, Amdahl 25x, Loop 2h)${NC}"
             echo -e "  ${RED}[0]${NC} Sair"
             echo ""
-            read -rp "Escolha uma opção [0-12, default: 1]: " opc
+            read -rp "Escolha uma opção [0-20, default: 1]: " opc
             opc="${opc:-1}"
             case "$opc" in
                 1) launch_two_ides; read -rp "Pressione ENTER para continuar..." ;;
@@ -397,30 +497,52 @@ case "${1:-}" in
                 8) run_telemetria; read -rp "Pressione ENTER para continuar..." ;;
                 9) run_ides_speed; read -rp "Pressione ENTER para continuar..." ;;
                 10) run_cravar_hub; read -rp "Pressione ENTER para continuar..." ;;
-                11) run_shell ;;
-                12) run_sync_continue; read -rp "Pressione ENTER para continuar..." ;;
+                11) run_coronel_100; read -rp "Pressione ENTER para continuar..." ;;
+                12) run_masterclasses; read -rp "Pressione ENTER para continuar..." ;;
+                13) run_models_radar; read -rp "Pressione ENTER para continuar..." ;;
+                14) run_skills_stats; read -rp "Pressione ENTER para continuar..." ;;
+                15) run_garagem_ia; read -rp "Pressione ENTER para continuar..." ;;
+                16) run_shell ;;
+                17) run_portable_ide; read -rp "Pressione ENTER para continuar..." ;;
+                18) run_zram_writeback; read -rp "Pressione ENTER para continuar..." ;;
+                19) "$VENV_PYTHON" "$HUB_DIR/scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"; read -rp "Pressione ENTER para continuar..." ;;
+                20) "$VENV_PYTHON" "$HUB_DIR/scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"; read -rp "Pressione ENTER para continuar..." ;;
                 0|q|Q) echo -e "\n${CYAN}Encerrando Central Soberana.${NC}"; exit 0 ;;
                 *) echo -e "${RED}Opção inválida.${NC}"; sleep 1 ;;
             esac
         done
         ;;
+    --masterclass-1000|--algoritmos-1000)
+        "$VENV_PYTHON" "$HUB_DIR/scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"
+        ;;
+    --masterclass-2000|--storage-2000|--algoritmos-2000|--2000)
+        "$VENV_PYTHON" "$HUB_DIR/scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py" "$@"
+        ;;
     --help|-h)
         header
         echo -e "${BOLD}MODOS DE EXECUÇÃO DA CENTRAL SOBERANA:${NC}\n"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh             Dispara as 2 IDEs no Workspace Soberano"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --menu      Abre o Menu Interativo Completo"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --brain     Abre o ClickUp Brain AI Copilot"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --chrome    Dispara o Chrome ClickUp Brain MAX Turbo"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --proxy     Gerencia o Daemon do Brain Proxy na 8123"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --rede      Força a Rede Híbrida Turbo (Cabo + 2x Wi-Fi)"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --pocs      Roda as 19 PoCs Forenses Planetárias"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --fastapi   Dispara o Benchmark FastAPI SOTA Apex"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh              Dispara as 2 IDEs no Workspace Soberano"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --menu       Abre o Menu Interativo Completo (20 opções)"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --portable-ide Dispara VS Code Portable Pod (SanDisk 8GB)"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --zram-writeback Telemetria ZRAM Writeback e Teto 49GB"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --masterclass-1000 Masterclass Algoritmos +1000% (22x Amdahl)"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --masterclass-2000 Masterclass Algoritmos & Storage +2000% (25x Amdahl, Loop 2h)"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --coronel-100 Cravação 100% Eficácia & 100% Eficiência"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --masterclass Masterclasses de Elite em Python & IA"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --models     Radar DuckDB com 6.825 modelos globais"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --skills     Catálogo de 449 Skills e 40 MCPs"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --garagem    Inicia Orquestrador MoA Cientista de Garagem"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --brain      Abre o ClickUp Brain AI Copilot"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --chrome     Dispara o Chrome ClickUp Brain MAX Turbo"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --proxy      Gerencia o Daemon do Brain Proxy na 8123"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --rede       Força a Rede Híbrida Turbo (Cabo + 2x Wi-Fi)"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --pocs       Roda as 19 PoCs Forenses Planetárias"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --fastapi    Dispara o Benchmark FastAPI SOTA Apex"
         echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --telemetria Exibe estatísticas de telemetria do DuckDB"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --speed     Acelera as 2 IDEs (Nice -10 e V8 4GB Heap)"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --cravar    Valida os 33 subsistemas do Hub"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --shell     Abre shell bash com bibliotecas injetadas"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --sync      Sincroniza Continue.dev com todos os modelos"
-        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --all       Roda verificação completa e abre as 2 IDEs"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --speed      Acelera as 2 IDEs (Nice -10 e V8 4GB Heap)"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --cravar     Valida os 33 subsistemas do Hub"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --shell      Abre shell bash com bibliotecas injetadas"
+        echo "  ./CENTRAL_SOBERANA_PYTHON_IA.sh --all        Validação completa de 100% e abertura das IDEs"
         echo ""
         exit 0
         ;;

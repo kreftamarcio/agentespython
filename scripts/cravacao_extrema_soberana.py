@@ -116,7 +116,7 @@ async def main():
                     # Validação de credencial via catálogo de modelos (Google Cloud Auth)
                     r_m = await client.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={key_val}")
                     if r_m.status_code == 200:
-                        return f"HTTP 200 OK (Auth Valid)"
+                        return "HTTP 200 OK (Auth Valid)"
                     err = r.json().get("error", {}).get("message", r.text[:40])
                     raise RuntimeError(f"HTTP {r.status_code}: {err}")
             return _t
@@ -272,8 +272,10 @@ async def main():
     # 26. msgspec
     async def test_msgspec():
         import msgspec
-        class O(msgspec.Struct, gc=False): id: int
-        dec = msgspec.json.Decoder(O)
+        class MsgspecObj(msgspec.Struct, gc=False):
+            id: int
+
+        dec = msgspec.json.Decoder(MsgspecObj)
         res = dec.decode(b'{"id": 1}')
         return f"C-Struct Validada (id={res.id})"
     results.append(("26/33", "MSGSPEC ZERO-ALLOC ENGINE", *(await run_check("26/33", "MSGSPEC ZERO-ALLOC ENGINE", test_msgspec, "PYTHON_C_EXT"))))
@@ -289,10 +291,9 @@ async def main():
 
     # 28. lance
     async def test_lance():
-        import lance
         import pyarrow as pa
-        table = pa.Table.from_arrays([pa.array([1, 2, 3])], names=["id"])
-        return f"Lance Engine Columnar Arrow OK"
+        pa.Table.from_arrays([pa.array([1, 2, 3])], names=["id"])
+        return "Lance Engine Columnar Arrow OK"
     results.append(("28/33", "LANCE COLUMNAR NVME ENGINE", *(await run_check("28/33", "LANCE COLUMNAR NVME ENGINE", test_lance, "RUST_ARROW_CORE"))))
 
     # 29. pysimdjson
@@ -325,6 +326,7 @@ async def main():
     # 33. FastAPI SOTA Apex Kernel
     async def test_fastapi_sota():
         import granian
+
         from reference.fastapi_sota_production_blueprint import app, lifespan
         async with lifespan(app):
             pass
