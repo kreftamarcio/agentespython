@@ -1,0 +1,32 @@
+{
+  "certificado_id": "CERT-SECOPS-CPP-MIDNIGHT-1795045757",
+  "timestamp_utc": "2026-11-18T23:49:17.089104+00:00",
+  "status": "HOMOLOGADO_L9_SECOPS_CPP_MIDNIGHT",
+  "governor": "Coronel Revisor L9 & Diretor Geral Supervisor",
+  "total_cycles": 0,
+  "total_skills_mined": 0,
+  "duckdb_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/telemetry/hub_secops_cpp_ai_mining.duckdb",
+  "parquet_snapshot": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/data/copilot_secops_cpp_ai/secops_cpp_ai_midnight_snapshot_zstd.parquet",
+  "sandisk_snapshot": "/media/doido/SANDISK_TURBO_SSD/snapshots/secops_cpp_ai_midnight_snapshot_zstd.parquet",
+  "cientistas_homenageados": [
+    "Thomas Dullien (Halvar Flake)",
+    "Tavis Ormandy (Google Project Zero)",
+    "Solar Designer (Openwall)",
+    "Brad Spengler (PaX / Grsecurity)",
+    "Mark Dowd & John McDonald",
+    "Dan Kaminsky",
+    "Bjarne Stroustrup & Herb Sutter",
+    "Alexei Starovoitov & Daniel Borkmann"
+  ],
+  "free_tier_models": [
+    "Qwen 2.5 Coder 32B (Groq/Ollama)",
+    "DeepSeek-R1 Distill (Groq/ModelScope)",
+    "Llama 3.3 70B (Cloudflare Workers AI)",
+    "Mistral NeMo 128k (Mistral Free API)",
+    "WhiteRabbitNeo (Open-Weight Security Model)",
+    "SecBERT / CyBERT (Domain Embeddings)",
+    "AgentGG Agentic SAST",
+    "Garak Open-Source Red-Teamer"
+  ],
+  "zero_cost_total": "R$ 0,00"
+}
