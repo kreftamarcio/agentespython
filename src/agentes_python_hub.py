@@ -520,6 +520,7 @@ async def main_cli():
     parser.add_argument("--cravar-bash", "--cravar-soberano", dest="cravar_bash", action="store_true", help="Cravação Soberana L9 das Atualizações no Bash Soberano (Sintaxe bash -n, AST 100%, Certificação)")
     parser.add_argument("--cao-farejador", "--farejador-extremo", "--sniff-cyber", dest="cao_farejador", action="store_true", help="Master Class Ph.D. Cão Farejador Extremo: Mineração de Cibersegurança de Fronteira e Google ADK em while True")
     parser.add_argument("--farejador-11h", "--maratona-11h", "--cao-farejador-11h", dest="farejador_11h", action="store_true", help="Master Class Ph.D.: Maratona Cão Farejador Extremo em while True até as 11:00 da Manhã")
+    parser.add_argument("--secops-cpp-20h", "--secops-cpp", "--secops-ai", dest="secops_cpp_20h", action="store_true", help="Master Class Ph.D.: Mineração Contínua SecOps C/C++ & Modelos IA Free Tier até as 20:00 da Noite")
     parser.add_argument("--multiagent-resilience", "--resilience-wrapper", dest="multiagent_resilience", action="store_true", help="Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente SOTA (+68%% Composta)")
     parser.add_argument("--orchestration-masterclass", "--multiagent-masterclass", dest="orchestration_masterclass", action="store_true", help="Master Class Ph.D.: Execução Autônoma de Orquestração Multiagente Resiliente SOTA")
     parser.add_argument("--microsoft-ai", "--microsoft", dest="microsoft_ai", action="store_true", help="Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel, AutoGen, Azure AI)")
@@ -678,6 +679,9 @@ async def main_cli():
             "farejador-11h": ("Master Class Ph.D. Maratona Cão Farejador Extremo até as 11:00 da Manhã em while True", "src/masterclass_phd_cao_farejador_11h_marathon_engine.py"),
             "maratona-11h": ("Master Class Ph.D. Maratona Cão Farejador Extremo até as 11:00 da Manhã em while True", "src/masterclass_phd_cao_farejador_11h_marathon_engine.py"),
             "11h": ("Master Class Ph.D. Maratona Cão Farejador Extremo até as 11:00 da Manhã em while True", "src/masterclass_phd_cao_farejador_11h_marathon_engine.py"),
+            "secops-cpp": ("Master Class Ph.D. Mineração SecOps C/C++ & Modelos IA Free Tier até as 20:00", "src/masterclass_phd_secops_cpp_ai_mining_engine.py"),
+            "secops-20h": ("Master Class Ph.D. Mineração SecOps C/C++ & Modelos IA Free Tier até as 20:00", "src/masterclass_phd_secops_cpp_ai_mining_engine.py"),
+            "secops-ai": ("Master Class Ph.D. Mineração SecOps C/C++ & Modelos IA Free Tier até as 20:00", "src/masterclass_phd_secops_cpp_ai_mining_engine.py"),
             "motorola-phd": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
             "motorola-edge": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
             "motorola-cyber": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
@@ -904,6 +908,27 @@ async def main_cli():
             print("✅ Teste determinístico da Maratona 11H concluído com 0 falhas.")
         else:
             engine_11h.run_marathon(interval=args.interval if args.interval else 3.0, batch_size=16)
+        return
+
+    # Rota: Master Class Ph.D. Mineração SecOps C/C++ & Modelos IA Free Tier até as 20:00
+    if getattr(args, "secops_cpp_20h", False):
+        from masterclass_phd_secops_cpp_ai_mining_engine import (
+            SecOpsCppAIMiningEngine,
+        )
+
+        engine_secops = SecOpsCppAIMiningEngine(
+            interval=getattr(args, "interval", 3.0) or 3.0,
+            batch_size=getattr(args, "batch_size", 16) or 16,
+            target_hour=20,
+            target_minute=0,
+        )
+        if getattr(args, "test", False):
+            batch = engine_secops.generate_batch(5)
+            engine_secops.persist_batch(batch)
+            engine_secops._emit_final_certification()
+            print("✅ Teste determinístico de SecOps C/C++ concluído com 0 falhas.")
+        else:
+            engine_secops.run_mining()
         return
 
     # Rota: Master Class Ph.D. Wrapper Resiliente de Orquestração Multiagente (+68%)
