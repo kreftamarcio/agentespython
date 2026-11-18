@@ -515,6 +515,9 @@ async def main_cli():
     parser.add_argument("--gemini-adk-cyber", "--adk-cyber", "--masterclass-adk", dest="adk_cyber", action="store_true", help="Master Class Ph.D.: Google ADK Tools & Cibersegurança de Fronteira (OWASP, Self-Attention Injection, SAEs, IDOR Mitigation)")
     parser.add_argument("--desktop-speed", "--turbo-desktop", "--masterclass-desktop", dest="desktop_speed", action="store_true", help="Master Class Ph.D.: Hiper-Otimização de Hardware do Desktop Ryzen & Linux (CCX Pinning, ZRAM Zstd, Tri-Storage & I/O)")
     parser.add_argument("--sandisk-ssd", "--pen-drive-turbo", "--masterclass-sandisk", dest="sandisk_ssd", action="store_true", help="Master Class Ph.D.: Transformação de Pen Drives SanDisk em SSD Flash & Desgargalamento de IDEs")
+    parser.add_argument("--bash-soberano-200", "--masterclass-bash", "--bash-200", dest="bash_soberano_200", action="store_true", help="Master Class Ph.D. +200%% Upgrade do Bash Soberano & Mineração Contínua em while True")
+    parser.add_argument("--cravar-bash", "--cravar-soberano", dest="cravar_bash", action="store_true", help="Cravação Soberana L9 das Atualizações no Bash Soberano (Sintaxe bash -n, AST 100%, Certificação)")
+    parser.add_argument("--cao-farejador", "--farejador-extremo", "--sniff-cyber", dest="cao_farejador", action="store_true", help="Master Class Ph.D. Cão Farejador Extremo: Mineração de Cibersegurança de Fronteira e Google ADK em while True")
     parser.add_argument("--multiagent-resilience", "--resilience-wrapper", dest="multiagent_resilience", action="store_true", help="Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente SOTA (+68%% Composta)")
     parser.add_argument("--orchestration-masterclass", "--multiagent-masterclass", dest="orchestration_masterclass", action="store_true", help="Master Class Ph.D.: Execução Autônoma de Orquestração Multiagente Resiliente SOTA")
     parser.add_argument("--microsoft-ai", "--microsoft", dest="microsoft_ai", action="store_true", help="Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel, AutoGen, Azure AI)")
@@ -665,6 +668,11 @@ async def main_cli():
             "sandisk": ("Master Class Ph.D. Transformação SanDisk USB em SSD Flash & Zero Gargalo IDE em while True", "src/masterclass_phd_sandisk_ssd_transformer_engine.py"),
             "pendrive-ssd": ("Master Class Ph.D. Transformação SanDisk USB em SSD Flash & Zero Gargalo IDE em while True", "src/masterclass_phd_sandisk_ssd_transformer_engine.py"),
             "pendrive-turbo": ("Master Class Ph.D. Transformação SanDisk USB em SSD Flash & Zero Gargalo IDE em while True", "src/masterclass_phd_sandisk_ssd_transformer_engine.py"),
+            "bash-200": ("Master Class Ph.D. +200% Upgrade do Bash Soberano em while True", "src/masterclass_phd_bash_soberano_upgrade_engine.py"),
+            "bash-soberano": ("Master Class Ph.D. +200% Upgrade do Bash Soberano em while True", "src/masterclass_phd_bash_soberano_upgrade_engine.py"),
+            "cao-farejador": ("Master Class Ph.D. Cão Farejador Extremo & Cibersegurança em while True", "src/masterclass_phd_cao_farejador_extremo_cyber_engine.py"),
+            "farejador": ("Master Class Ph.D. Cão Farejador Extremo & Cibersegurança em while True", "src/masterclass_phd_cao_farejador_extremo_cyber_engine.py"),
+            "farejador-extremo": ("Master Class Ph.D. Cão Farejador Extremo & Cibersegurança em while True", "src/masterclass_phd_cao_farejador_extremo_cyber_engine.py"),
         }
         target = args.masterclass.lower().strip()
         if target in mc_map:
@@ -821,6 +829,51 @@ async def main_cli():
             engine_sandisk.run_continuous_mining(max_cycles=3)
         else:
             engine_sandisk.run_continuous_mining(max_cycles=args.cycles or 0)
+        return
+
+    # Rota: Master Class Ph.D. 200% Upgrade do Bash Soberano
+    if getattr(args, "bash_soberano_200", False):
+        from masterclass_phd_bash_soberano_upgrade_engine import (
+            BashSoberanoUpgradeEngine,
+        )
+        db_p = HUB_ROOT / "telemetry" / "hub_bash_soberano_upgrade.duckdb"
+        pq_p = HUB_ROOT / "data" / "copilot_bash_soberano" / "bash_soberano_snapshot_zstd.parquet"
+        engine_bash = BashSoberanoUpgradeEngine(
+            db_path=db_p,
+            parquet_snapshot_path=pq_p,
+            interval=args.interval if not getattr(args, "test", False) else 0.1,
+            batch_size=16 if not getattr(args, "test", False) else 5,
+        )
+        if getattr(args, "test", False):
+            engine_bash.run_continuous_mining(max_cycles=3)
+        else:
+            engine_bash.run_continuous_mining(max_cycles=args.cycles or 0)
+        return
+
+    # Rota: Cravação das Atualizações no Bash Soberano
+    if getattr(args, "cravar_bash", False):
+        import subprocess
+        cmd = ["bash", str(HUB_ROOT / "TURBO_BASH_DEFINITIVO.sh"), "--cravar-bash"]
+        subprocess.run(cmd, check=True)
+        return
+
+    # Rota: Master Class Ph.D. Cão Farejador Extremo & Cibersegurança de Fronteira
+    if getattr(args, "cao_farejador", False):
+        from masterclass_phd_cao_farejador_extremo_cyber_engine import (
+            CaoFarejadorExtremoCyberEngine,
+        )
+        db_p = HUB_ROOT / "telemetry" / "hub_cao_farejador_extremo.duckdb"
+        pq_p = HUB_ROOT / "data" / "copilot_cao_farejador" / "cao_farejador_snapshot_zstd.parquet"
+        engine_sniff = CaoFarejadorExtremoCyberEngine(
+            db_path=db_p,
+            parquet_snapshot_path=pq_p,
+            interval=args.interval if not getattr(args, "test", False) else 0.1,
+            batch_size=16 if not getattr(args, "test", False) else 5,
+        )
+        if getattr(args, "test", False):
+            engine_sniff.run_continuous_sniffing(max_cycles=3)
+        else:
+            engine_sniff.run_continuous_sniffing(max_cycles=args.cycles or 0)
         return
 
     # Rota: Master Class Ph.D. Wrapper Resiliente de Orquestração Multiagente (+68%)
