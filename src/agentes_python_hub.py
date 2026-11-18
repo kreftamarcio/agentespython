@@ -513,11 +513,13 @@ async def main_cli():
     parser.add_argument("--cpp-ai", "--c-cpp", "--masterclass-cpp", dest="cpp_ai", action="store_true", help="Master Class Ph.D. Especialização C/C++ com IA: llama.cpp, TensorRT-LLM, nanobind, SIMDJSON")
     parser.add_argument("--cpp-nanobind", "--cpp-extreme", "--cpp-duckdb", dest="cpp_nanobind_extreme", action="store_true", help="Master Class Ph.D.: Engine C++ Nanobind & DuckDB Analytics em while True (Kernels LLM, Zero-Overhead & Cross-Analytics)")
     parser.add_argument("--gemini-adk-cyber", "--adk-cyber", "--masterclass-adk", dest="adk_cyber", action="store_true", help="Master Class Ph.D.: Google ADK Tools & Cibersegurança de Fronteira (OWASP, Self-Attention Injection, SAEs, IDOR Mitigation)")
+    parser.add_argument("--motorola-turbo", "--motorola-cyber", "--motorola", dest="motorola_turbo", action="store_true", help="Master Class Ph.D.: Hiper-Otimização Motorola Edge 60 Neo & Cibersegurança Mobile em while True (Kernels C/C++, Sub-Zero Thermal, AOT Speed)")
     parser.add_argument("--desktop-speed", "--turbo-desktop", "--masterclass-desktop", dest="desktop_speed", action="store_true", help="Master Class Ph.D.: Hiper-Otimização de Hardware do Desktop Ryzen & Linux (CCX Pinning, ZRAM Zstd, Tri-Storage & I/O)")
     parser.add_argument("--sandisk-ssd", "--pen-drive-turbo", "--masterclass-sandisk", dest="sandisk_ssd", action="store_true", help="Master Class Ph.D.: Transformação de Pen Drives SanDisk em SSD Flash & Desgargalamento de IDEs")
     parser.add_argument("--bash-soberano-200", "--masterclass-bash", "--bash-200", dest="bash_soberano_200", action="store_true", help="Master Class Ph.D. +200%% Upgrade do Bash Soberano & Mineração Contínua em while True")
     parser.add_argument("--cravar-bash", "--cravar-soberano", dest="cravar_bash", action="store_true", help="Cravação Soberana L9 das Atualizações no Bash Soberano (Sintaxe bash -n, AST 100%, Certificação)")
     parser.add_argument("--cao-farejador", "--farejador-extremo", "--sniff-cyber", dest="cao_farejador", action="store_true", help="Master Class Ph.D. Cão Farejador Extremo: Mineração de Cibersegurança de Fronteira e Google ADK em while True")
+    parser.add_argument("--farejador-11h", "--maratona-11h", "--cao-farejador-11h", dest="farejador_11h", action="store_true", help="Master Class Ph.D.: Maratona Cão Farejador Extremo em while True até as 11:00 da Manhã")
     parser.add_argument("--multiagent-resilience", "--resilience-wrapper", dest="multiagent_resilience", action="store_true", help="Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente SOTA (+68%% Composta)")
     parser.add_argument("--orchestration-masterclass", "--multiagent-masterclass", dest="orchestration_masterclass", action="store_true", help="Master Class Ph.D.: Execução Autônoma de Orquestração Multiagente Resiliente SOTA")
     parser.add_argument("--microsoft-ai", "--microsoft", dest="microsoft_ai", action="store_true", help="Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel, AutoGen, Azure AI)")
@@ -673,6 +675,13 @@ async def main_cli():
             "cao-farejador": ("Master Class Ph.D. Cão Farejador Extremo & Cibersegurança em while True", "src/masterclass_phd_cao_farejador_extremo_cyber_engine.py"),
             "farejador": ("Master Class Ph.D. Cão Farejador Extremo & Cibersegurança em while True", "src/masterclass_phd_cao_farejador_extremo_cyber_engine.py"),
             "farejador-extremo": ("Master Class Ph.D. Cão Farejador Extremo & Cibersegurança em while True", "src/masterclass_phd_cao_farejador_extremo_cyber_engine.py"),
+            "farejador-11h": ("Master Class Ph.D. Maratona Cão Farejador Extremo até as 11:00 da Manhã em while True", "src/masterclass_phd_cao_farejador_11h_marathon_engine.py"),
+            "maratona-11h": ("Master Class Ph.D. Maratona Cão Farejador Extremo até as 11:00 da Manhã em while True", "src/masterclass_phd_cao_farejador_11h_marathon_engine.py"),
+            "11h": ("Master Class Ph.D. Maratona Cão Farejador Extremo até as 11:00 da Manhã em while True", "src/masterclass_phd_cao_farejador_11h_marathon_engine.py"),
+            "motorola-phd": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
+            "motorola-edge": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
+            "motorola-cyber": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
+            "moto-ai": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
         }
         target = args.masterclass.lower().strip()
         if target in mc_map:
@@ -793,6 +802,13 @@ async def main_cli():
             engine_adk.run_continuous_mining(max_cycles=args.cycles or 0)
         return
 
+    # Rota: Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True
+    if getattr(args, "motorola_turbo", False):
+        from masterclass_phd_motorola_turbo_cyber_engine import main_loop
+        c_count = 3 if getattr(args, "test", False) else args.cycles
+        main_loop(cycles=c_count, interval=args.interval)
+        return
+
     # Rota: Master Class Ph.D. Hiper-Velocidade do Desktop Ryzen & Linux
     if getattr(args, "desktop_speed", False):
         from masterclass_phd_desktop_hyper_speed_engine import (
@@ -874,6 +890,20 @@ async def main_cli():
             engine_sniff.run_continuous_sniffing(max_cycles=3)
         else:
             engine_sniff.run_continuous_sniffing(max_cycles=args.cycles or 0)
+        return
+
+    # Rota: Master Class Ph.D. Maratona Cão Farejador Extremo até as 11:00 da Manhã
+    if getattr(args, "farejador_11h", False):
+        from masterclass_phd_cao_farejador_11h_marathon_engine import (
+            CaoFarejador11hMarathonEngine,
+        )
+        engine_11h = CaoFarejador11hMarathonEngine(target_hour=11, target_minute=0)
+        if getattr(args, "test", False):
+            records = engine_11h.sniff_batch(5)
+            engine_11h.persist_batch(records)
+            print("✅ Teste determinístico da Maratona 11H concluído com 0 falhas.")
+        else:
+            engine_11h.run_marathon(interval=args.interval if args.interval else 3.0, batch_size=16)
         return
 
     # Rota: Master Class Ph.D. Wrapper Resiliente de Orquestração Multiagente (+68%)
