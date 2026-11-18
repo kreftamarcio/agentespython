@@ -1,0 +1,44 @@
+{
+  "certificado_id": "CERT-SUPREMO-MASTERCLASS-PHD-1795002573",
+  "timestamp_utc": "2026-11-18T11:49:33.019498+00:00",
+  "status": "HOMOLOGADO_L9_SOBERANO",
+  "governor": "Coronel Revisor L9 & Diretor Geral Supervisor",
+  "skills_cravadas": [
+    {
+      "skill_name": "cao-farejador-extremo-cyber",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/cao-farejador-extremo-cyber/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/cao-farejador-extremo-cyber/SKILL.md",
+      "sha256": "6ad601bf56195c1ddd7e385898f96aad165be7e87d9fad06bca29945e9b78931",
+      "size_bytes": 2407
+    },
+    {
+      "skill_name": "cpp-nanobind-duckdb-extreme",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/cpp-nanobind-duckdb-extreme/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/cpp-nanobind-duckdb-extreme/SKILL.md",
+      "sha256": "a2006c71b40966d4bd271f0b43f8f335999cf28747d448fa46e45d1088f31a6a",
+      "size_bytes": 1220
+    },
+    {
+      "skill_name": "sandisk-flash-ssd-optimizer",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/sandisk-flash-ssd-optimizer/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/sandisk-flash-ssd-optimizer/SKILL.md",
+      "sha256": "ded5026255fb35453d8d8e4e3bab281ee759b63739e0f0fc2fe32c72e1c71b58",
+      "size_bytes": 1494
+    },
+    {
+      "skill_name": "bash-soberano-200pct-sota",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/bash-soberano-200pct-sota/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/bash-soberano-200pct-sota/SKILL.md",
+      "sha256": "62b395722e8d569ba5d1ed840aa503b915c63dc369339f8b89a98e88631fdde2",
+      "size_bytes": 1284
+    }
+  ],
+  "registros_colunares_auditados": 828982,
+  "clusters_minerados": [
+    "Cão Farejador Extremo & Frontier Cybersecurity",
+    "C++ Nanobind & DuckDB High-Performance Interop",
+    "SanDisk Flash SSD Storage & IDE Optimization",
+    "Bash Soberano +200% SOTA OS Kernel Tuning"
+  ],
+  "zero_cost_total": "R$ 0,00"
+}
