@@ -512,6 +512,7 @@ async def main_cli():
     parser.add_argument("--masterclass-23h-1000", "--mining-1000", "--1000pct-23h", dest="masterclass_1000", action="store_true", help="Master Class Ph.D. +1000%%: Hiper-Mineração Científica Contínua em micro-lotes até as 23:00")
     parser.add_argument("--cpp-ai", "--c-cpp", "--masterclass-cpp", dest="cpp_ai", action="store_true", help="Master Class Ph.D. Especialização C/C++ com IA: llama.cpp, TensorRT-LLM, nanobind, SIMDJSON")
     parser.add_argument("--cpp-nanobind", "--cpp-extreme", "--cpp-duckdb", dest="cpp_nanobind_extreme", action="store_true", help="Master Class Ph.D.: Engine C++ Nanobind & DuckDB Analytics em while True (Kernels LLM, Zero-Overhead & Cross-Analytics)")
+    parser.add_argument("--gemini-adk-cyber", "--adk-cyber", "--masterclass-adk", dest="adk_cyber", action="store_true", help="Master Class Ph.D.: Google ADK Tools & Cibersegurança de Fronteira (OWASP, Self-Attention Injection, SAEs, IDOR Mitigation)")
     parser.add_argument("--multiagent-resilience", "--resilience-wrapper", dest="multiagent_resilience", action="store_true", help="Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente SOTA (+68%% Composta)")
     parser.add_argument("--orchestration-masterclass", "--multiagent-masterclass", dest="orchestration_masterclass", action="store_true", help="Master Class Ph.D.: Execução Autônoma de Orquestração Multiagente Resiliente SOTA")
     parser.add_argument("--microsoft-ai", "--microsoft", dest="microsoft_ai", action="store_true", help="Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel, AutoGen, Azure AI)")
@@ -651,6 +652,10 @@ async def main_cli():
             "cpp-nanobind": ("Master Class Ph.D. C++ Nanobind & DuckDB Analytics em while True", "src/masterclass_phd_cpp_nanobind_duckdb_extreme_engine.py"),
             "cpp-extreme": ("Master Class Ph.D. C++ Nanobind & DuckDB Analytics em while True", "src/masterclass_phd_cpp_nanobind_duckdb_extreme_engine.py"),
             "cpp-duckdb": ("Master Class Ph.D. C++ Nanobind & DuckDB Analytics em while True", "src/masterclass_phd_cpp_nanobind_duckdb_extreme_engine.py"),
+            "adk-cyber": ("Master Class Ph.D. Google ADK & Cibersegurança de Fronteira em while True", "src/masterclass_phd_gemini_adk_cybersecurity_engine.py"),
+            "adk-phd": ("Master Class Ph.D. Google ADK & Cibersegurança de Fronteira em while True", "src/masterclass_phd_gemini_adk_cybersecurity_engine.py"),
+            "gemini-cyber": ("Master Class Ph.D. Google ADK & Cibersegurança de Fronteira em while True", "src/masterclass_phd_gemini_adk_cybersecurity_engine.py"),
+            "gemini-chat": ("Master Class Ph.D. Google ADK & Cibersegurança de Fronteira em while True", "src/masterclass_phd_gemini_adk_cybersecurity_engine.py"),
         }
         target = args.masterclass.lower().strip()
         if target in mc_map:
@@ -750,6 +755,25 @@ async def main_cli():
             engine_nano.run_continuous_mining(max_cycles=3)
         else:
             engine_nano.run_continuous_mining(max_cycles=args.cycles or 0)
+        return
+
+    # Rota: Master Class Ph.D. Google ADK & Cibersegurança de Fronteira em while True
+    if getattr(args, "adk_cyber", False):
+        from masterclass_phd_gemini_adk_cybersecurity_engine import (
+            GeminiAdkCybersecurityEngine,
+        )
+        db_p = HUB_ROOT / "telemetry" / "hub_gemini_adk_cybersecurity.duckdb"
+        pq_p = HUB_ROOT / "data" / "copilot_adk_cybersecurity" / "adk_cybersecurity_snapshot_zstd.parquet"
+        engine_adk = GeminiAdkCybersecurityEngine(
+            db_path=db_p,
+            parquet_snapshot_path=pq_p,
+            interval=args.interval if not getattr(args, "test", False) else 0.1,
+            batch_size=16 if not getattr(args, "test", False) else 5,
+        )
+        if getattr(args, "test", False):
+            engine_adk.run_continuous_mining(max_cycles=3)
+        else:
+            engine_adk.run_continuous_mining(max_cycles=args.cycles or 0)
         return
 
     # Rota: Master Class Ph.D. Wrapper Resiliente de Orquestração Multiagente (+68%)
