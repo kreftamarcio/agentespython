@@ -82,3 +82,4 @@ O daemon de background registra checkpoints periódicos a cada 20 ciclos em `doc
 # Visualização de amostras farejadas em tempo real:
 /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/scripts/LAUNCH_CAO_FAREJADOR_11H_MARATHON.sh sniff
 ```
+

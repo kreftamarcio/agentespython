@@ -509,11 +509,14 @@ class CaoFarejador11hMarathonEngine:
 
         flash_speed_mb = 0.0
         if SANDISK_MOUNT.exists() and os.path.ismount(SANDISK_MOUNT):
-            t_f0 = time.perf_counter()
-            pq.write_table(table, SANDISK_SNAPSHOT, compression="zstd")
-            t_f = time.perf_counter() - t_f0
-            size_mb = PARQUET_SNAPSHOT.stat().st_size / (1024 * 1024)
-            flash_speed_mb = (size_mb / t_f) if t_f > 0 else 0.0
+            try:
+                t_f0 = time.perf_counter()
+                pq.write_table(table, SANDISK_SNAPSHOT, compression="zstd")
+                t_f = time.perf_counter() - t_f0
+                size_mb = PARQUET_SNAPSHOT.stat().st_size / (1024 * 1024)
+                flash_speed_mb = (size_mb / t_f) if t_f > 0 else 0.0
+            except Exception as exc:
+                logger.warning("⚠️ Falha transitória ao gravar snapshot SanDisk Flash SSD: %s", exc)
 
         lat_ms = (time.perf_counter() - t0) * 1000
         return len(records), lat_ms, flash_speed_mb

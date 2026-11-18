@@ -414,18 +414,21 @@ class SanDiskSSDTransformerEngine:
 
         # 2. Export direto para o Pen Drive SanDisk Turbo SSD
         if self.sandisk_mount.exists() and os.path.ismount(self.sandisk_mount):
-            sandisk_pq_dir = self.sandisk_mount / "snapshots"
-            sandisk_pq_dir.mkdir(parents=True, exist_ok=True)
-            sandisk_target = sandisk_pq_dir / "sandisk_ssd_snapshot_zstd.parquet"
-            temp_sandisk = sandisk_target.with_suffix(".tmp.parquet")
-            con.execute(
-                f"""
-                COPY (SELECT * FROM sandisk_ssd_transformation_skills) 
-                TO '{temp_sandisk}' 
-                (FORMAT PARQUET, COMPRESSION ZSTD, COMPRESSION_LEVEL 19)
-                """
-            )
-            os.replace(temp_sandisk, sandisk_target)
+            try:
+                sandisk_pq_dir = self.sandisk_mount / "snapshots"
+                sandisk_pq_dir.mkdir(parents=True, exist_ok=True)
+                sandisk_target = sandisk_pq_dir / "sandisk_ssd_snapshot_zstd.parquet"
+                temp_sandisk = sandisk_target.with_suffix(".tmp.parquet")
+                con.execute(
+                    f"""
+                    COPY (SELECT * FROM sandisk_ssd_transformation_skills) 
+                    TO '{temp_sandisk}' 
+                    (FORMAT PARQUET, COMPRESSION ZSTD, COMPRESSION_LEVEL 19)
+                    """
+                )
+                os.replace(temp_sandisk, sandisk_target)
+            except Exception as exc:
+                logger.warning("⚠️ Falha transitória na gravação SanDisk Parquet: %s", exc)
 
         con.close()
         return self.parquet_snapshot_path.stat().st_size

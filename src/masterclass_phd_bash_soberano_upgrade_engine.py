@@ -373,11 +373,14 @@ class BashSoberanoUpgradeEngine:
         # Snapshot no SanDisk Flash SSD se conectado
         flash_speed_mb = 0.0
         if SANDISK_MOUNT.exists() and os.path.ismount(SANDISK_MOUNT):
-            t_f0 = time.perf_counter()
-            pq.write_table(table, SANDISK_PARQUET_PATH, compression="zstd")
-            t_f = time.perf_counter() - t_f0
-            size_mb = self.parquet_snapshot_path.stat().st_size / (1024 * 1024)
-            flash_speed_mb = (size_mb / t_f) if t_f > 0 else 0.0
+            try:
+                t_f0 = time.perf_counter()
+                pq.write_table(table, SANDISK_PARQUET_PATH, compression="zstd")
+                t_f = time.perf_counter() - t_f0
+                size_mb = self.parquet_snapshot_path.stat().st_size / (1024 * 1024)
+                flash_speed_mb = (size_mb / t_f) if t_f > 0 else 0.0
+            except Exception as exc:
+                logger.warning("⚠️ Falha transitória ao gravar snapshot SanDisk Flash SSD: %s", exc)
 
         latency_ms = (time.perf_counter() - t0) * 1000
         return len(skills), latency_ms, flash_speed_mb

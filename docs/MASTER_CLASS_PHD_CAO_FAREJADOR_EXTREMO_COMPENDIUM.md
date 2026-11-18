@@ -165,3 +165,4 @@ Os testes contínuos do Cão Farejador em conjunto com o Bash Soberano e o pen d
 # Disparo determinístico de 3 ciclos via CLI soberano:
 /media/doido/DADOS/05_SSD_OFFLOAD/skills_hub_venv/bin/python3 /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/src/agentes_python_hub.py --cao-farejador --test
 ```
+
