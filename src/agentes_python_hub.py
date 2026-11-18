@@ -511,6 +511,7 @@ async def main_cli():
     parser.add_argument("--masterclass-23h", "--23h", "--mining-23h", "--maratona-23h", dest="masterclass_23h", action="store_true", help="Master Class Ph.D. 23H: Mineração Científica Contínua operando até as 23:00:00")
     parser.add_argument("--masterclass-23h-1000", "--mining-1000", "--1000pct-23h", dest="masterclass_1000", action="store_true", help="Master Class Ph.D. +1000%%: Hiper-Mineração Científica Contínua em micro-lotes até as 23:00")
     parser.add_argument("--cpp-ai", "--c-cpp", "--masterclass-cpp", dest="cpp_ai", action="store_true", help="Master Class Ph.D. Especialização C/C++ com IA: llama.cpp, TensorRT-LLM, nanobind, SIMDJSON")
+    parser.add_argument("--cpp-nanobind", "--cpp-extreme", "--cpp-duckdb", dest="cpp_nanobind_extreme", action="store_true", help="Master Class Ph.D.: Engine C++ Nanobind & DuckDB Analytics em while True (Kernels LLM, Zero-Overhead & Cross-Analytics)")
     parser.add_argument("--multiagent-resilience", "--resilience-wrapper", dest="multiagent_resilience", action="store_true", help="Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente SOTA (+68%% Composta)")
     parser.add_argument("--orchestration-masterclass", "--multiagent-masterclass", dest="orchestration_masterclass", action="store_true", help="Master Class Ph.D.: Execução Autônoma de Orquestração Multiagente Resiliente SOTA")
     parser.add_argument("--microsoft-ai", "--microsoft", dest="microsoft_ai", action="store_true", help="Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel, AutoGen, Azure AI)")
@@ -647,6 +648,9 @@ async def main_cli():
             "cpp": ("Master Class Ph.D. Especialização C/C++ com IA até as 23:00", "src/masterclass_phd_cpp_c_ai_extreme_mining_engine.py"),
             "cpp-ai": ("Master Class Ph.D. Especialização C/C++ com IA até as 23:00", "src/masterclass_phd_cpp_c_ai_extreme_mining_engine.py"),
             "c-cpp": ("Master Class Ph.D. Especialização C/C++ com IA até as 23:00", "src/masterclass_phd_cpp_c_ai_extreme_mining_engine.py"),
+            "cpp-nanobind": ("Master Class Ph.D. C++ Nanobind & DuckDB Analytics em while True", "src/masterclass_phd_cpp_nanobind_duckdb_extreme_engine.py"),
+            "cpp-extreme": ("Master Class Ph.D. C++ Nanobind & DuckDB Analytics em while True", "src/masterclass_phd_cpp_nanobind_duckdb_extreme_engine.py"),
+            "cpp-duckdb": ("Master Class Ph.D. C++ Nanobind & DuckDB Analytics em while True", "src/masterclass_phd_cpp_nanobind_duckdb_extreme_engine.py"),
         }
         target = args.masterclass.lower().strip()
         if target in mc_map:
@@ -725,6 +729,27 @@ async def main_cli():
             engine_cpp.run_until_23h(interval_seconds=0.1, max_cycles=3)
         else:
             engine_cpp.run_until_23h(interval_seconds=args.interval, max_cycles=args.cycles)
+        return
+
+    # Rota: Master Class Ph.D. C++ Nanobind & DuckDB Analytics em while True
+    if getattr(args, "cpp_nanobind_extreme", False):
+        from masterclass_phd_cpp_nanobind_duckdb_extreme_engine import (
+            CppNanobindExtremeEngine,
+        )
+        db_p = HUB_ROOT / "telemetry" / "hub_cpp_nanobind_extreme_mining.duckdb"
+        py_p = HUB_ROOT / "telemetry" / "hub_continuous_mining_1000pct_23h.duckdb"
+        pq_p = HUB_ROOT / "data" / "copilot_cpp_extreme" / "cpp_nanobind_extreme_snapshot_zstd.parquet"
+        engine_nano = CppNanobindExtremeEngine(
+            db_path=db_p,
+            python_db_path=py_p,
+            parquet_snapshot_path=pq_p,
+            interval=args.interval if not getattr(args, "test", False) else 0.1,
+            batch_size=15 if not getattr(args, "test", False) else 5,
+        )
+        if getattr(args, "test", False):
+            engine_nano.run_continuous_mining(max_cycles=3)
+        else:
+            engine_nano.run_continuous_mining(max_cycles=args.cycles or 0)
         return
 
     # Rota: Master Class Ph.D. Wrapper Resiliente de Orquestração Multiagente (+68%)
