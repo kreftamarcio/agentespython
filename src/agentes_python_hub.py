@@ -513,6 +513,7 @@ async def main_cli():
     parser.add_argument("--cpp-ai", "--c-cpp", "--masterclass-cpp", dest="cpp_ai", action="store_true", help="Master Class Ph.D. Especialização C/C++ com IA: llama.cpp, TensorRT-LLM, nanobind, SIMDJSON")
     parser.add_argument("--cpp-nanobind", "--cpp-extreme", "--cpp-duckdb", dest="cpp_nanobind_extreme", action="store_true", help="Master Class Ph.D.: Engine C++ Nanobind & DuckDB Analytics em while True (Kernels LLM, Zero-Overhead & Cross-Analytics)")
     parser.add_argument("--gemini-adk-cyber", "--adk-cyber", "--masterclass-adk", dest="adk_cyber", action="store_true", help="Master Class Ph.D.: Google ADK Tools & Cibersegurança de Fronteira (OWASP, Self-Attention Injection, SAEs, IDOR Mitigation)")
+    parser.add_argument("--desktop-speed", "--turbo-desktop", "--masterclass-desktop", dest="desktop_speed", action="store_true", help="Master Class Ph.D.: Hiper-Otimização de Hardware do Desktop Ryzen & Linux (CCX Pinning, ZRAM Zstd, Tri-Storage & I/O)")
     parser.add_argument("--multiagent-resilience", "--resilience-wrapper", dest="multiagent_resilience", action="store_true", help="Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente SOTA (+68%% Composta)")
     parser.add_argument("--orchestration-masterclass", "--multiagent-masterclass", dest="orchestration_masterclass", action="store_true", help="Master Class Ph.D.: Execução Autônoma de Orquestração Multiagente Resiliente SOTA")
     parser.add_argument("--microsoft-ai", "--microsoft", dest="microsoft_ai", action="store_true", help="Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel, AutoGen, Azure AI)")
@@ -656,6 +657,9 @@ async def main_cli():
             "adk-phd": ("Master Class Ph.D. Google ADK & Cibersegurança de Fronteira em while True", "src/masterclass_phd_gemini_adk_cybersecurity_engine.py"),
             "gemini-cyber": ("Master Class Ph.D. Google ADK & Cibersegurança de Fronteira em while True", "src/masterclass_phd_gemini_adk_cybersecurity_engine.py"),
             "gemini-chat": ("Master Class Ph.D. Google ADK & Cibersegurança de Fronteira em while True", "src/masterclass_phd_gemini_adk_cybersecurity_engine.py"),
+            "desktop-speed": ("Master Class Ph.D. Hiper-Velocidade do Desktop Ryzen & Linux em while True", "src/masterclass_phd_desktop_hyper_speed_engine.py"),
+            "turbo-desktop": ("Master Class Ph.D. Hiper-Velocidade do Desktop Ryzen & Linux em while True", "src/masterclass_phd_desktop_hyper_speed_engine.py"),
+            "pc-turbo": ("Master Class Ph.D. Hiper-Velocidade do Desktop Ryzen & Linux em while True", "src/masterclass_phd_desktop_hyper_speed_engine.py"),
         }
         target = args.masterclass.lower().strip()
         if target in mc_map:
@@ -774,6 +778,25 @@ async def main_cli():
             engine_adk.run_continuous_mining(max_cycles=3)
         else:
             engine_adk.run_continuous_mining(max_cycles=args.cycles or 0)
+        return
+
+    # Rota: Master Class Ph.D. Hiper-Velocidade do Desktop Ryzen & Linux
+    if getattr(args, "desktop_speed", False):
+        from masterclass_phd_desktop_hyper_speed_engine import (
+            DesktopHyperSpeedEngine,
+        )
+        db_p = HUB_ROOT / "telemetry" / "hub_desktop_hyper_speed.duckdb"
+        pq_p = HUB_ROOT / "data" / "copilot_desktop_speed" / "desktop_hyper_speed_snapshot_zstd.parquet"
+        engine_speed = DesktopHyperSpeedEngine(
+            db_path=db_p,
+            parquet_snapshot_path=pq_p,
+            interval=args.interval if not getattr(args, "test", False) else 0.1,
+            batch_size=16 if not getattr(args, "test", False) else 5,
+        )
+        if getattr(args, "test", False):
+            engine_speed.run_continuous_mining(max_cycles=3)
+        else:
+            engine_speed.run_continuous_mining(max_cycles=args.cycles or 0)
         return
 
     # Rota: Master Class Ph.D. Wrapper Resiliente de Orquestração Multiagente (+68%)
