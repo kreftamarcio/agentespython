@@ -1,0 +1,15 @@
+{
+  "title": "CERTIFICADO DE CONCLUSÃO DA MARATONA 18H (+200% OTIMIZAÇÃO)",
+  "cycles_completed": 139,
+  "skills_created": 139,
+  "target_hour": "18:00:00",
+  "completed_at": "2026-11-16 18:17:20",
+  "status": "CONCLUIDO_COM_SUCESSO_PORTAO_L9",
+  "telemetry_db": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/telemetry/hub_expansion_18h_200pct.duckdb",
+  "parquet_snapshot": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/data/copilot_18h/telemetry_snapshot_18h_zstd.parquet",
+  "ast_valid_pct": 100.0,
+  "avg_mccabe_score": 1.0,
+  "avg_optimization_gain_pct": 232.97,
+  "avg_latency_ms": 41.31,
+  "cost_brl": 0.0
+}

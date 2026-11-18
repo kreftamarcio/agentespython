@@ -465,8 +465,8 @@ async def main_cli():
     parser.add_argument("--skill", default=None, help="Injeta diretrizes formais da skill na query atual")
     parser.add_argument("--coronel-100", "--100", dest="coronel_100", action="store_true", help="Cravação Oficial 100%% Eficácia & 100%% Eficiência do Coronel Revisor L9")
     parser.add_argument("--masterclass", nargs="?", const="list", default=None, help="Masterclasses de Elite: list | suprassumo (python-ide) | ides-1000 (ides) | pc-500 (pc) | algoritmos-1000 (1000) | algoritmos-2000 (2000) | phd2026 (hoje) | militar | bigtech | adk | microsoft | 10000x | cientista")
-    parser.add_argument("--masterclass-1000", action="store_true", help="Masterclass de Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)")
-    parser.add_argument("--masterclass-2000", action="store_true", help="Masterclass de Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)")
+    parser.add_argument("--masterclass-1000", action="store_true", help="Masterclass de Hiper-Aceleração Algoritmos +1000%% Soberana (6 Pilares SOTA, 22x Amdahl)")
+    parser.add_argument("--masterclass-2000", action="store_true", help="Masterclass de Algoritmos & Storage +2000%% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)")
     parser.add_argument("--duckdb-models", dest="duckdb_models", action="store_true", help="Telemetria analítica dos 6.825 modelos globais indexados no DuckDB")
     parser.add_argument("--scrape-mesh", "--scraping", dest="scrape_mesh", action="store_true", help="Malha de Raspagem Multi-API: Extração simultânea com Firecrawl, Exa, Tavily, curl_cffi e Selectolax")
     parser.add_argument("--scientific", "--framework", dest="scientific", action="store_true", help="Framework Científico do Cientista de Garagem: Ciclo concatenado de inferência ultrarrápida + AST Gate")
@@ -478,14 +478,404 @@ async def main_cli():
     parser.add_argument("--gemini-trio", dest="gemini_trio", action="store_true", help="Exibe telemetria do Trio Gemini (Argon, Carbon, Hydrogen) e do Pool de 25 Contas (25M+ tokens/dia)")
     parser.add_argument("--free-models", dest="free_models", action="store_true", help="Extrai e lista todos os modelos gratuitos (Free Tier) do mundo em tempo real")
     parser.add_argument("--nasa", choices=["all", "apod", "neos", "exoplanets"], default=None, help="Executa suíte de ciência aberta da NASA")
+    parser.add_argument("--nasa-vault", dest="nasa_vault", action="store_true", help="Cofre de Big Data Científico padrão NASA (200 GB+ otimizado com Parquet e ZSTD)")
+    parser.add_argument("--massive-ingest", dest="massive_ingest", action="store_true", help="Dispara maratona de ingestão massiva científica (meta: 80 GB brutos / ~4.3 GB em disco)")
+    parser.add_argument("--legal-scrape", dest="legal_scrape", nargs="?", const="default", default=None, help="Masterclass de Raspagem Legal & Ética (+500%% acelerada com C Lexbor e Trafilatura)")
     parser.add_argument("--global-masterclasses", "--classes", dest="global_masterclasses", action="store_true", help="Catálogo das maiores masterclasses do mundo (Karpathy, Harvard, MIT, Hackathons)")
     parser.add_argument("--graph-loop", dest="graph_loop", action="store_true", help="Motor de Engenharia de Loop & Grafos Cíclicos com validação AST")
     parser.add_argument("--prompt-masterclass", dest="prompt_masterclass", action="store_true", help="Masterclass de Engenharia de Prompt Spec-Driven com Radix KV-Cache")
     parser.add_argument("--scientific-roadmap", dest="scientific_roadmap", action="store_true", help="Gera o roadmap visual em Mermaid para cientistas neurodivergentes")
+    parser.add_argument("--7tb-vault", dest="vault_7tb", action="store_true", help="Cofre Soberano de 7 Terabytes (7.000 GB) da NASA com Parquet ZSTD e Predicate Pushdown")
+    parser.add_argument("--coronel-audit-7tb", dest="coronel_audit_7tb", action="store_true", help="Auditoria L9 do Coronel Cientista: Homologação Pericial para 7 Terabytes")
+    parser.add_argument("--coronel-masterclass", dest="coronel_masterclass", action="store_true", help="Master Class Suprema do Coronel Cientista: Prompt Science, Radix KV-Cache e Portão L9")
+    parser.add_argument("--sync-dual-drive", "--sync-hd", dest="sync_dual_drive", action="store_true", help="Cravador Dual-Drive: Sincroniza e espelha todo o Hub do SSD (500 GB) para o HD (500 GB)")
+    parser.add_argument("--community-scrape", "--scrape-community", dest="community_scrape", action="store_true", help="Master Class de Raspagem Extrema de Comunidades Globais de Python (PSF, vLLM, PyData, Astropy)")
+    parser.add_argument("--planetary-skills", "--harvest-skills", dest="planetary_skills", action="store_true", help="Harvester Planetário de Skills de Python com IA (7 Clusters Tecnológicos de Elite)")
+    parser.add_argument("--apex-skills", "--apex-skills-plus", dest="apex_skills", action="store_true", help="Motor Apex de Extração e Attestation Criptográfica de Skills (+500%% SOTA 2026)")
+    parser.add_argument("--run-coronel-prompt", "--coronel-prompt-100k", dest="run_coronel_prompt", action="store_true", help="Executa a Missão do Prompt PhD 100k%% do Coronel Revisor L9")
+    parser.add_argument("--masterclass-suprema", "--masterclass-max", dest="masterclass_suprema", action="store_true", help="Master Class Suprema da Singularidade de Python com IA (18 Pilares Científicos SOTA)")
+    parser.add_argument("--hard-skills", "--titan-skills", "--masterclass-hard", dest="hard_titan_skills", action="store_true", help="Master Class Hard: Extração de 40 Skills Hard em 8 Clusters de Fronteira")
+    parser.add_argument("--deep-science", "--science-miner", "--deep-miner", dest="deep_science", action="store_true", help="Master Class Deep Science: Mineração Científica de 10 Paradigmas de Fronteira em Python")
+    parser.add_argument("--quantum-science", "--neuromorphic", "--quantum", dest="quantum_science", action="store_true", help="Master Class Quantum & Neuromorphic Deep Science (10 Pilares de Redes Tensoriais, Clifford, SNN e ZK-SNARKs)")
+    parser.add_argument("--graph-skills", "--concatenated-skills", "--concatenated-graph", dest="graph_skills", action="store_true", help="Master Class Extratora de Skills Concatenadas & Grafos de 10 Laboratórios Científicos")
+    parser.add_argument("--copilot", action="store_true", help="Master Class Ph.D.: GitHub Copilot no VS Code operando qualquer IA a Custo R$ 0,00 Reais")
+    parser.add_argument("--copilot-5h", dest="copilot_5h", action="store_true", help="Master Class Ph.D. 5 Horas: GitHub Copilot & /agentespython Maratona Noturna Autônoma")
+    parser.add_argument("--swarm-5h", "--sovereign-swarm", dest="swarm_5h", action="store_true", help="Master Class de 5 Horas: Swarms de Agentes Soberanos Auto-Evolutivos (10 Pilares Científicos SOTA)")
+    parser.add_argument("--meta-os-8h", "--cognitive-os", dest="meta_os_8h", action="store_true", help="Master Class de 8 Horas: Cognitive Meta-Operating System & Consenso Distribuído (12 Pilares SOTA)")
+    parser.add_argument("--hypergraph-10h", "--neuro-symbolic", dest="hypergraph_10h", action="store_true", help="Master Class de 10 Horas: Planetary Neuro-Symbolic Hypergraph Reasoning (14 Pilares SOTA)")
+    parser.add_argument("--masterclass-200k", "--200k", dest="masterclass_200k", action="store_true", help="Master Class Ph.D. Suprema: Hiper-Otimização de 200.000%% (20 Pilares Físico-Matemáticos SOTA)")
+    parser.add_argument("--masterclass-mining-120h", "--mining-120h", "--120h", dest="mining_120h", action="store_true", help="Master Class de 120 Horas: Mineração Extrema de Dados & Web Scraping (12 Módulos Industriais)")
+    parser.add_argument("--masterclass-200pct", "--200pct", "--maratona-13h", "--expansao-13h", dest="masterclass_200pct", action="store_true", help="Master Class Ph.D. 200%%: Expansão Contínua do Hub de IA Operando até as 13:00:00")
+    parser.add_argument("--masterclass-18h", "--200pct-18h", "--18h", dest="masterclass_18h", action="store_true", help="Master Class Ph.D. 200%%: Expansão Contínua do Hub de IA Operando até as 18:00:00")
+    parser.add_argument("--masterclass-21h", "--200pct-21h", "--21h", "--noturna-21h", dest="masterclass_21h", action="store_true", help="Master Class Ph.D. Noturna 200%%: Expansão Contínua do Hub de IA Operando até as 21:00:00")
+    parser.add_argument("--masterclass-23h", "--23h", "--mining-23h", "--maratona-23h", dest="masterclass_23h", action="store_true", help="Master Class Ph.D. 23H: Mineração Científica Contínua operando até as 23:00:00")
+    parser.add_argument("--masterclass-23h-1000", "--mining-1000", "--1000pct-23h", dest="masterclass_1000", action="store_true", help="Master Class Ph.D. +1000%%: Hiper-Mineração Científica Contínua em micro-lotes até as 23:00")
+    parser.add_argument("--cpp-ai", "--c-cpp", "--masterclass-cpp", dest="cpp_ai", action="store_true", help="Master Class Ph.D. Especialização C/C++ com IA: llama.cpp, TensorRT-LLM, nanobind, SIMDJSON")
+    parser.add_argument("--multiagent-resilience", "--resilience-wrapper", dest="multiagent_resilience", action="store_true", help="Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente SOTA (+68%% Composta)")
+    parser.add_argument("--orchestration-masterclass", "--multiagent-masterclass", dest="orchestration_masterclass", action="store_true", help="Master Class Ph.D.: Execução Autônoma de Orquestração Multiagente Resiliente SOTA")
+    parser.add_argument("--microsoft-ai", "--microsoft", dest="microsoft_ai", action="store_true", help="Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel, AutoGen, Azure AI)")
+    parser.add_argument("--python-communities", "--comunidades", dest="python_communities", action="store_true", help="Master Class Ph.D.: Malha Global das 12 Melhores Comunidades de Python do Mundo")
+    parser.add_argument("--scientific-extraction", "--extreme-scientific", "--ciencia-extrema", dest="scientific_extraction", action="store_true", help="Master Class Ph.D.: Extração Extrema & Mineração Científica Universal de Python com IA (7 Clusters)")
+    parser.add_argument("--continuous", "--infinite", "--loop-mining", dest="continuous", action="store_true", help="Modo Loop Infinito (while True) de Mineração Científica Contínua")
+    parser.add_argument("--cycles", dest="cycles", type=int, default=None, help="Número de ciclos antes do break seguro no loop de mineração")
+    parser.add_argument("--interval", dest="interval", type=float, default=1.0, help="Intervalo em segundos entre ciclos do loop de mineração")
+    parser.add_argument("--test", dest="test", action="store_true", help="Modo de teste rápido determinístico para diagnósticos de masterclass")
 
     args = parser.parse_args()
 
+    # Rota: Masterclasses de Elite Homologadas (Execução Instantânea Zero-Latency)
+    if args.masterclass:
+        mc_map = {
+            "usb-safe": ("Master Class Forense L9: Auditoria de Desconexão Segura do Cabo USB Motorola Edge 60 Neo", "scripts/masterclass_motorola_usb_safe_disconnect_auditor.py"),
+            "usb": ("Master Class Forense L9: Auditoria de Desconexão Segura do Cabo USB Motorola Edge 60 Neo", "scripts/masterclass_motorola_usb_safe_disconnect_auditor.py"),
+            "usb-disconnect": ("Master Class Forense L9: Auditoria de Desconexão Segura do Cabo USB Motorola Edge 60 Neo", "scripts/masterclass_motorola_usb_safe_disconnect_auditor.py"),
+            "instagram-dh": ("Master Class Suprema L9: Algoritmo do Instagram, Direitos Humanos, Neurodivergência & Blindagem Penal", "scripts/masterclass_instagram_neurodivergente_human_rights.py"),
+            "instagram": ("Master Class Suprema L9: Algoritmo do Instagram, Direitos Humanos, Neurodivergência & Blindagem Penal", "scripts/masterclass_instagram_neurodivergente_human_rights.py"),
+            "instagram-neurodivergente": ("Master Class Suprema L9: Algoritmo do Instagram, Direitos Humanos, Neurodivergência & Blindagem Penal", "scripts/masterclass_instagram_neurodivergente_human_rights.py"),
+            "human-rights": ("Master Class Suprema L9: Algoritmo do Instagram, Direitos Humanos, Neurodivergência & Blindagem Penal", "scripts/masterclass_instagram_neurodivergente_human_rights.py"),
+            "1000pct": ("Master Class Suíte Completa Coronel Revisor 1000% Suprema", "scripts/masterclass_coronel_1000pct_master_suite.py"),
+            "1000%": ("Master Class Suíte Completa Coronel Revisor 1000% Suprema", "scripts/masterclass_coronel_1000pct_master_suite.py"),
+            "coronel-1000": ("Master Class Suíte Completa Coronel Revisor 1000% Suprema", "scripts/masterclass_coronel_1000pct_master_suite.py"),
+            "loop-skills": ("Master Class Ph.D. Engenharia de Looping 1000% & Skills DuckDB", "scripts/masterclass_loop_engineering_1000pct_skills_extractor.py"),
+            "looping": ("Master Class Ph.D. Engenharia de Looping 1000% & Skills DuckDB", "scripts/masterclass_loop_engineering_1000pct_skills_extractor.py"),
+            "loop-engine": ("Master Class Ph.D. Engenharia de Looping 1000% & Skills DuckDB", "scripts/masterclass_loop_engineering_1000pct_skills_extractor.py"),
+            "motorola": ("Master Class Depuração USB e Wi-Fi Motorola (Edge/Razr/G)", "scripts/masterclass_motorola_adb_bridge.py"),
+            "adb-motorola": ("Master Class Depuração USB e Wi-Fi Motorola (Edge/Razr/G)", "scripts/masterclass_motorola_adb_bridge.py"),
+            "500pct": ("Master Class Suíte Completa Coronel Revisor 500% Motorola", "scripts/masterclass_coronel_500pct_auditor_motorola_suite.py"),
+            "motorola-suite": ("Master Class Suíte Completa Coronel Revisor 500% Motorola", "scripts/masterclass_coronel_500pct_auditor_motorola_suite.py"),
+            "auditor-motorola": ("Master Class Suíte Completa Coronel Revisor 500% Motorola", "scripts/masterclass_coronel_500pct_auditor_motorola_suite.py"),
+            "motorola-turbo": ("Master Class Motorola Turbo Rocket Engine (AOT, Telemetria DuckDB)", "scripts/masterclass_motorola_turbo_rocket_engine.py"),
+            "linkedin": ("Master Class Recalibração de Algoritmo do LinkedIn Ph.D.", "scripts/masterclass_linkedin_algorithm_recalibrator.py"),
+            "linkedin-live": ("Master Class Calibrador Live ADB LinkedIn Motorola", "scripts/masterclass_linkedin_live_calibrator.py"),
+            "gmail-rotator": ("Master Class Simulador Rotação Gmail Alias RFC 5233", "scripts/masterclass_gmail_alias_gemini_rotator.py"),
+            "21h": ("Master Class Ph.D. Noturna 200%: Expansão Soberana do Hub até as 21:00:00", "src/masterclass_phd_200pct_hub_expansion_21h_engine.py"),
+            "200pct-21h": ("Master Class Ph.D. Noturna 200%: Expansão Soberana do Hub até as 21:00:00", "src/masterclass_phd_200pct_hub_expansion_21h_engine.py"),
+            "noturna-21h": ("Master Class Ph.D. Noturna 200%: Expansão Soberana do Hub até as 21:00:00", "src/masterclass_phd_200pct_hub_expansion_21h_engine.py"),
+            "18h": ("Master Class Ph.D. 200%: Expansão Soberana do Hub até as 18:00:00", "src/masterclass_phd_200pct_hub_expansion_18h_engine.py"),
+            "200pct-18h": ("Master Class Ph.D. 200%: Expansão Soberana do Hub até as 18:00:00", "src/masterclass_phd_200pct_hub_expansion_18h_engine.py"),
+            "expansao-18h": ("Master Class Ph.D. 200%: Expansão Soberana do Hub até as 18:00:00", "src/masterclass_phd_200pct_hub_expansion_18h_engine.py"),
+            "copilot-5h": ("Master Class Ph.D. 5H: GitHub Copilot & /agentespython Maratona Noturna", "src/masterclass_phd_copilot_agentespython_5h_engine.py"),
+            "5h-copilot": ("Master Class Ph.D. 5H: GitHub Copilot & /agentespython Maratona Noturna", "src/masterclass_phd_copilot_agentespython_5h_engine.py"),
+            "copilot": ("Master Class Ph.D.: GitHub Copilot & VS Code a Custo R$ 0,00 Reais", "scripts/masterclass_copilot_vscode_agentespython_custo_zero.py"),
+            "vscode": ("Master Class Ph.D.: GitHub Copilot & VS Code a Custo R$ 0,00 Reais", "scripts/masterclass_copilot_vscode_agentespython_custo_zero.py"),
+            "zero": ("Master Class Ph.D.: GitHub Copilot & VS Code a Custo R$ 0,00 Reais", "scripts/masterclass_copilot_vscode_agentespython_custo_zero.py"),
+            "suprassumo": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
+            "python-ide": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
+            "ciencia-pura": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
+            "ides-1000": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
+            "ides": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
+            "pc-1000": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
+            "pc-500": ("Masterclass Otimização Extrema de PC 500% Soberana", "scripts/masterclass_otimizacao_pc_500pct_soberano.py"),
+            "pc": ("Masterclass Otimização Extrema de PC 500% Soberana", "scripts/masterclass_otimizacao_pc_500pct_soberano.py"),
+            "phd2026": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
+            "hoje": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
+            "phd": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
+            "militar": ("Masterclass Cibersegurança Militar em Python", "scripts/masterclass_cyberseguranca_militar_python.py"),
+            "bigtech": ("Masterclass Deep Search Big Tech 2026", "scripts/masterclass_deep_search_bigtech_2026.py"),
+            "adk": ("Masterclass Google ADK & Function Calling Zero Glue Code", "scripts/masterclass_google_adk_microsoft_agentic_python.py"),
+            "microsoft": ("Masterclass Microsoft Agentic AI 23h & Simplilearn", "scripts/masterclass_simplilearn_microsoft_agentic_python.py"),
+            "10000x": ("Masterclass 10000x Soberano do Coronel Ph.D.", "scripts/masterclass_coronel_10000x_soberano.py"),
+            "algoritmos-1000": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
+            "1000": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
+            "algoritmos": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
+            "algoritmos-2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
+            "storage-2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
+            "2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
+            "cientista": ("Masterclass Cientista Soberano em Python com IA", "scripts/masterclass_coronel_cientista_soberano.py"),
+            "coronel": ("Master Class Suprema do Coronel Cientista: Prompt Science & L9 Gate", "src/coronel_prompt_science_masterclass.py"),
+            "prompt-science": ("Master Class Suprema do Coronel Cientista: Prompt Science & L9 Gate", "src/coronel_prompt_science_masterclass.py"),
+            "prompt": ("Master Class Suprema do Coronel Cientista: Prompt Science & L9 Gate", "src/coronel_prompt_science_masterclass.py"),
+            "suprema": ("Master Class Suprema da Singularidade de Python com IA (18 Pilares SOTA)", "src/masterclass_suprema_singularidade_python_ia.py"),
+            "singularidade": ("Master Class Suprema da Singularidade de Python com IA (18 Pilares SOTA)", "src/masterclass_suprema_singularidade_python_ia.py"),
+            "max": ("Master Class Suprema da Singularidade de Python com IA (18 Pilares SOTA)", "src/masterclass_suprema_singularidade_python_ia.py"),
+            "hard": ("Master Class Hard: 40 Skills Titan Harvester em 8 Clusters Tecnológicos", "src/hard_titan_skills_harvester_engine.py"),
+            "titan": ("Master Class Hard: 40 Skills Titan Harvester em 8 Clusters Tecnológicos", "src/hard_titan_skills_harvester_engine.py"),
+            "deep-science": ("Master Class Deep Science: 10 Paradigmas Científicos de Mineração de Código", "src/deep_science_python_skills_miner.py"),
+            "science": ("Master Class Deep Science: 10 Paradigmas Científicos de Mineração de Código", "src/deep_science_python_skills_miner.py"),
+            "miner": ("Master Class Deep Science: 10 Paradigmas Científicos de Mineração de Código", "src/deep_science_python_skills_miner.py"),
+            "quantum": ("Master Class Quantum & Neuromorphic Deep Science", "src/quantum_neuromorphic_deep_science_engine.py"),
+            "neuromorphic": ("Master Class Quantum & Neuromorphic Deep Science", "src/quantum_neuromorphic_deep_science_engine.py"),
+            "quantum-science": ("Master Class Quantum & Neuromorphic Deep Science", "src/quantum_neuromorphic_deep_science_engine.py"),
+            "graph-skills": ("Master Class Extratora de Skills Concatenadas & Grafos", "src/concatenated_graph_skills_extractor_engine.py"),
+            "concatenated": ("Master Class Extratora de Skills Concatenadas & Grafos", "src/concatenated_graph_skills_extractor_engine.py"),
+            "laboratorios": ("Master Class Extratora de Skills Concatenadas & Grafos", "src/concatenated_graph_skills_extractor_engine.py"),
+            "swarm-5h": ("Master Class 5H: Swarms de Agentes Soberanos Auto-Evolutivos (10 Pilares)", "src/sovereign_autonomous_swarm_5h_engine.py"),
+            "swarm": ("Master Class 5H: Swarms de Agentes Soberanos Auto-Evolutivos (10 Pilares)", "src/sovereign_autonomous_swarm_5h_engine.py"),
+            "swarms": ("Master Class 5H: Swarms de Agentes Soberanos Auto-Evolutivos (10 Pilares)", "src/sovereign_autonomous_swarm_5h_engine.py"),
+            "sovereign-swarm": ("Master Class 5H: Swarms de Agentes Soberanos Auto-Evolutivos (10 Pilares)", "src/sovereign_autonomous_swarm_5h_engine.py"),
+            "meta-os-8h": ("Master Class 8H: Cognitive Meta-OS & Consenso Distribuído (12 Pilares)", "src/cognitive_meta_os_8h_engine.py"),
+            "meta-os": ("Master Class 8H: Cognitive Meta-OS & Consenso Distribuído (12 Pilares)", "src/cognitive_meta_os_8h_engine.py"),
+            "cognitive-os": ("Master Class 8H: Cognitive Meta-OS & Consenso Distribuído (12 Pilares)", "src/cognitive_meta_os_8h_engine.py"),
+            "8h": ("Master Class 8H: Cognitive Meta-OS & Consenso Distribuído (12 Pilares)", "src/cognitive_meta_os_8h_engine.py"),
+            "hypergraph-10h": ("Master Class 10H: Planetary Neuro-Symbolic Hypergraph Reasoning (14 Pilares)", "src/planetary_hypergraph_reasoning_10h_engine.py"),
+            "hypergraph": ("Master Class 10H: Planetary Neuro-Symbolic Hypergraph Reasoning (14 Pilares)", "src/planetary_hypergraph_reasoning_10h_engine.py"),
+            "neuro-symbolic": ("Master Class 10H: Planetary Neuro-Symbolic Hypergraph Reasoning (14 Pilares)", "src/planetary_hypergraph_reasoning_10h_engine.py"),
+            "10h": ("Master Class 10H: Planetary Neuro-Symbolic Hypergraph Reasoning (14 Pilares)", "src/planetary_hypergraph_reasoning_10h_engine.py"),
+            "200k": ("Master Class Ph.D. Suprema: Hiper-Otimização de 200.000% (20 Pilares SOTA)", "src/masterclass_phd_200k_hyper_optimization_engine.py"),
+            "200000": ("Master Class Ph.D. Suprema: Hiper-Otimização de 200.000% (20 Pilares SOTA)", "src/masterclass_phd_200k_hyper_optimization_engine.py"),
+            "200000%": ("Master Class Ph.D. Suprema: Hiper-Otimização de 200.000% (20 Pilares SOTA)", "src/masterclass_phd_200k_hyper_optimization_engine.py"),
+            "phd-200k": ("Master Class Ph.D. Suprema: Hiper-Otimização de 200.000% (20 Pilares SOTA)", "src/masterclass_phd_200k_hyper_optimization_engine.py"),
+            "hiper-otimizacao": ("Master Class Ph.D. Suprema: Hiper-Otimização de 200.000% (20 Pilares SOTA)", "src/masterclass_phd_200k_hyper_optimization_engine.py"),
+            "mining-120h": ("Master Class de 120 Horas: Mineração Extrema de Dados & Web Scraping", "src/extreme_mining_masterclass_120h_engine.py"),
+            "120h": ("Master Class de 120 Horas: Mineração Extrema de Dados & Web Scraping", "src/extreme_mining_masterclass_120h_engine.py"),
+            "mineracao": ("Master Class de 120 Horas: Mineração Extrema de Dados & Web Scraping", "src/extreme_mining_masterclass_120h_engine.py"),
+            "200pct": ("Master Class Ph.D. 200%: Expansão Contínua do Hub até as 13:00", "src/masterclass_phd_200pct_hub_expansion_engine.py"),
+            "200": ("Master Class Ph.D. 200%: Expansão Contínua do Hub até as 13:00", "src/masterclass_phd_200pct_hub_expansion_engine.py"),
+            "13h": ("Master Class Ph.D. 200%: Expansão Contínua do Hub até as 13:00", "src/masterclass_phd_200pct_hub_expansion_engine.py"),
+            "expansao-13h": ("Master Class Ph.D. 200%: Expansão Contínua do Hub até as 13:00", "src/masterclass_phd_200pct_hub_expansion_engine.py"),
+            "resilience": ("Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente", "src/resilient_multiagent_wrapper.py"),
+            "multiagent": ("Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente", "src/resilient_multiagent_wrapper.py"),
+            "wrapper": ("Master Class Ph.D.: Wrapper Resiliente de Orquestração Multiagente", "src/resilient_multiagent_wrapper.py"),
+            "orchestration": ("Master Class Ph.D.: Orquestração Multiagente Resiliente SOTA", "src/masterclass_phd_multiagent_orchestration_engine.py"),
+            "multiagent-orchestration": ("Master Class Ph.D.: Orquestração Multiagente Resiliente SOTA", "src/masterclass_phd_multiagent_orchestration_engine.py"),
+            "ms-suite": ("Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel + AutoGen + Azure)", "src/scraped_python/microsoft_python_ai_suite.py"),
+            "microsoft-ai": ("Master Class Ph.D.: Suite SOTA Microsoft Python com IA (Semantic Kernel + AutoGen + Azure)", "src/scraped_python/microsoft_python_ai_suite.py"),
+            "communities": ("Master Class Ph.D.: Malha Global das 12 Melhores Comunidades de Python do Mundo", "src/scraped_python/global_python_communities_mesh.py"),
+            "comunidades": ("Master Class Ph.D.: Malha Global das 12 Melhores Comunidades de Python do Mundo", "src/scraped_python/global_python_communities_mesh.py"),
+            "python-communities": ("Master Class Ph.D.: Malha Global das 12 Melhores Comunidades de Python do Mundo", "src/scraped_python/global_python_communities_mesh.py"),
+            "scientific-extraction": ("Master Class Ph.D.: Extração Extrema & Mineração Científica Universal de Python com IA", "src/masterclass_phd_extreme_scientific_extractor.py"),
+            "extreme-scientific": ("Master Class Ph.D.: Extração Extrema & Mineração Científica Universal de Python com IA", "src/masterclass_phd_extreme_scientific_extractor.py"),
+            "ciencia-extrema": ("Master Class Ph.D.: Extração Extrema & Mineração Científica Universal de Python com IA", "src/masterclass_phd_extreme_scientific_extractor.py"),
+            "extracao-cientifica": ("Master Class Ph.D.: Extração Extrema & Mineração Científica Universal de Python com IA", "src/masterclass_phd_extreme_scientific_extractor.py"),
+            "continuous-mining": ("Master Class Ph.D.: Mineração Contínua em Loop Infinito (while True) de Python com IA", "src/masterclass_phd_extreme_scientific_extractor.py"),
+            "loop-infinito": ("Master Class Ph.D.: Mineração Contínua em Loop Infinito (while True) de Python com IA", "src/masterclass_phd_extreme_scientific_extractor.py"),
+            "23h": ("Master Class Ph.D. 23H: Mineração Científica Contínua até as 23:00", "src/masterclass_phd_continuous_mining_23h_engine.py"),
+            "mining-23h": ("Master Class Ph.D. 23H: Mineração Científica Contínua até as 23:00", "src/masterclass_phd_continuous_mining_23h_engine.py"),
+            "maratona-23h": ("Master Class Ph.D. 23H: Mineração Científica Contínua até as 23:00", "src/masterclass_phd_continuous_mining_23h_engine.py"),
+            "1000pct-23h": ("Master Class Ph.D. +1000%: Hiper-Mineração Científica Contínua até as 23:00", "src/masterclass_phd_continuous_mining_1000pct_23h_engine.py"),
+            "mining-1000": ("Master Class Ph.D. +1000%: Hiper-Mineração Científica Contínua até as 23:00", "src/masterclass_phd_continuous_mining_1000pct_23h_engine.py"),
+            "cpp": ("Master Class Ph.D. Especialização C/C++ com IA até as 23:00", "src/masterclass_phd_cpp_c_ai_extreme_mining_engine.py"),
+            "cpp-ai": ("Master Class Ph.D. Especialização C/C++ com IA até as 23:00", "src/masterclass_phd_cpp_c_ai_extreme_mining_engine.py"),
+            "c-cpp": ("Master Class Ph.D. Especialização C/C++ com IA até as 23:00", "src/masterclass_phd_cpp_c_ai_extreme_mining_engine.py"),
+        }
+        target = args.masterclass.lower().strip()
+        if target in mc_map:
+            title, script_rel = mc_map[target]
+            script_path = HUB_ROOT / script_rel
+            print("=" * 82)
+            print(f"🎓 EXECUTANDO {title.upper()}")
+            print(f"📜 Script: {script_rel}")
+            print("=" * 82)
+            import subprocess
+            extra_cmd_args = [a for a in sys.argv[1:] if a not in ("--masterclass", args.masterclass)]
+            if target == "motorola-turbo" and not any(a in extra_cmd_args for a in ("--test", "--interval")):
+                extra_cmd_args.append("--test")
+            res = subprocess.run([str(VENV_PYTHON), str(script_path)] + extra_cmd_args, check=False)
+            sys.exit(res.returncode)
+        else:
+            print("=" * 82)
+            print("🎓 MASTERCLASSES DE ELITE EM PYTHON & IA — HUB SOBERANO (2026)")
+            print("=" * 82)
+            for k, (name, path) in mc_map.items():
+                print(f"  • {k:12} : {name}")
+                print(f"    Comando     : agentespython --masterclass {k}")
+                print(f"    Script      : {path}\n")
+            print("=" * 82)
+            return
+
     mesh = SovereignGarageMesh()
+
+    # Rota: Master Class Ph.D. 200% Expansão Contínua do Hub até as 13:00
+    if getattr(args, "masterclass_200pct", False):
+        from masterclass_phd_200pct_hub_expansion_engine import main as expansion_main
+        expansion_main()
+        return
+
+    # Rota: Master Class Ph.D. 200% Expansão Contínua do Hub até as 18:00
+    if getattr(args, "masterclass_18h", False):
+        from masterclass_phd_200pct_hub_expansion_18h_engine import main as expansion_18h_main
+        expansion_18h_main()
+        return
+
+    # Rota: Master Class Ph.D. Noturna 200% Expansão Contínua do Hub até as 21:00
+    if getattr(args, "masterclass_21h", False):
+        from masterclass_phd_200pct_hub_expansion_21h_engine import main as expansion_21h_main
+        expansion_21h_main()
+        return
+
+    # Rota: Master Class Ph.D. Mineração Científica Contínua até as 23:00
+    if getattr(args, "masterclass_23h", False):
+        from masterclass_phd_continuous_mining_23h_engine import ContinuousScientificMining23hEngine
+        engine = ContinuousScientificMining23hEngine()
+        if getattr(args, "test", False):
+            engine.run_until_23h(interval_seconds=0.1, max_cycles=3)
+        else:
+            engine.run_until_23h(interval_seconds=args.interval, max_cycles=args.cycles)
+        return
+
+    # Rota: Master Class Ph.D. Hiper-Mineração Científica Contínua +1000% até as 23:00
+    if getattr(args, "masterclass_1000", False):
+        from masterclass_phd_continuous_mining_1000pct_23h_engine import (
+            ContinuousMining1000pctEngine,
+        )
+        engine_1000 = ContinuousMining1000pctEngine()
+        if getattr(args, "test", False):
+            engine_1000.run_until_23h(interval_seconds=0.1, max_cycles=3)
+        else:
+            engine_1000.run_until_23h(interval_seconds=args.interval, max_cycles=args.cycles)
+        return
+
+    # Rota: Master Class Ph.D. Especialização e Mineração C/C++ com IA até as 23:00
+    if getattr(args, "cpp_ai", False):
+        from masterclass_phd_cpp_c_ai_extreme_mining_engine import (
+            ContinuousCppAiMiningEngine,
+        )
+        engine_cpp = ContinuousCppAiMiningEngine()
+        if getattr(args, "test", False):
+            engine_cpp.run_until_23h(interval_seconds=0.1, max_cycles=3)
+        else:
+            engine_cpp.run_until_23h(interval_seconds=args.interval, max_cycles=args.cycles)
+        return
+
+    # Rota: Master Class Ph.D. Wrapper Resiliente de Orquestração Multiagente (+68%)
+    if getattr(args, "multiagent_resilience", False):
+        from resilient_multiagent_wrapper import run_deterministic_diagnostic
+        await run_deterministic_diagnostic()
+        return
+
+    # Rota: Master Class Ph.D. Orquestração Multiagente Resiliente SOTA (Execução Completa)
+    if getattr(args, "orchestration_masterclass", False):
+        from masterclass_phd_multiagent_orchestration_engine import (
+            MasterclassMultiagentOrchestrator,
+        )
+        orchestrator = MasterclassMultiagentOrchestrator(max_concurrency=8)
+        await orchestrator.run_masterclass_simulation(total_cycles=10)
+        return
+
+    # Rota: Suite SOTA Microsoft Python com IA
+    if getattr(args, "microsoft_ai", False):
+        from scraped_python.microsoft_python_ai_suite import run_microsoft_suite_diagnostic
+        await run_microsoft_suite_diagnostic()
+        return
+
+    # Rota: Malha Global das 12 Melhores Comunidades de Python do Mundo
+    if getattr(args, "python_communities", False):
+        from scraped_python.global_python_communities_mesh import run_mesh_diagnostic
+        run_mesh_diagnostic()
+        return
+
+    # Rota: Master Class Ph.D.: Extração Extrema & Mineração Científica Universal de Python com IA
+    if getattr(args, "scientific_extraction", False):
+        if getattr(args, "continuous", False) or getattr(args, "cycles", None) is not None:
+            from masterclass_phd_extreme_scientific_extractor import (
+                ContinuousScientificMiningEngine,
+            )
+            engine = ContinuousScientificMiningEngine()
+            engine.run_continuous_mining(max_cycles=args.cycles, interval_seconds=args.interval)
+        else:
+            from masterclass_phd_extreme_scientific_extractor import run_deterministic_diagnostic
+            run_deterministic_diagnostic()
+        return
+
+    # Rota: Master Class Ph.D. Suprema de 200.000% de Hiper-Otimização (20 Pilares SOTA)
+    if getattr(args, "masterclass_200k", False):
+        from masterclass_phd_200k_hyper_optimization_engine import (
+            run_masterclass_diagnostic as phd_200k_main,
+        )
+        phd_200k_main()
+        return
+
+    # Rota: Master Class de 120 Horas: Mineração Extrema de Dados
+    if getattr(args, "mining_120h", False):
+        from extreme_mining_masterclass_120h_engine import run_diagnostic_suite as mining_120h_main
+        mining_120h_main()
+        return
+
+    # Rota: Master Class Suprema da Singularidade de Python com IA (18 Pilares SOTA)
+    if getattr(args, "masterclass_suprema", False):
+        from masterclass_suprema_singularidade_python_ia import main as suprema_main
+        suprema_main()
+        return
+
+    # Rota: Master Class Hard & Titan Skills Harvester (40 Skills Hard em 8 Clusters)
+    if getattr(args, "hard_titan_skills", False):
+        from hard_titan_skills_harvester_engine import main as hard_titan_main
+        hard_titan_main()
+        return
+
+    # Rota: Master Class Deep Science (10 Paradigmas Científicos de Mineração de Código)
+    if getattr(args, "deep_science", False):
+        from deep_science_python_skills_miner import main as deep_science_main
+        deep_science_main()
+        return
+
+    # Rota: Master Class Quantum & Neuromorphic Deep Science (10 Pilares de Fronteira)
+    if getattr(args, "quantum_science", False):
+        from quantum_neuromorphic_deep_science_engine import main as quantum_main
+        quantum_main()
+        return
+
+    # Rota: Master Class Concatenated Graph Skills Extractor (10 Laboratórios Científicos)
+    if getattr(args, "graph_skills", False):
+        from concatenated_graph_skills_extractor_engine import main as graph_skills_main
+        graph_skills_main()
+        return
+
+    # Rota: Master Class Sovereign Swarms 5H (10 Pilares de Agentes Soberanos Auto-Evolutivos)
+    if getattr(args, "swarm_5h", False):
+        from sovereign_autonomous_swarm_5h_engine import main as swarm_5h_main
+        swarm_5h_main()
+        return
+
+    # Rota: Master Class Cognitive Meta-OS 8H (12 Pilares de Meta-OS e Consenso Distribuído)
+    if getattr(args, "meta_os_8h", False):
+        from cognitive_meta_os_8h_engine import main as meta_os_8h_main
+        meta_os_8h_main()
+        return
+
+    # Rota: Master Class Planetary Hypergraph Reasoning 10H (14 Pilares Neuro-Simbólicos)
+    if getattr(args, "hypergraph_10h", False):
+        from planetary_hypergraph_reasoning_10h_engine import main as hypergraph_10h_main
+        hypergraph_10h_main()
+        return
+
+    # Rota: Execução da Missão do Prompt PhD 100k% do Coronel Revisor L9
+    if args.run_coronel_prompt:
+        from executar_missao_prompt_coronel_100k import main as coronel_prompt_main
+        coronel_prompt_main()
+        return
+
+    # Rota: Motor Apex de Extração e Attestation Criptográfica de Skills (+500% SOTA 2026)
+    if args.apex_skills:
+        from apex_skills_extractor_plus_engine import main as apex_extractor_main
+        apex_extractor_main()
+        return
+
+    # Rota: Harvester Planetário de Skills de Python com IA
+    if args.planetary_skills:
+        from planetary_skills_harvester_engine import main as planetary_main
+        planetary_main()
+        return
+
+    # Rota: Raspagem Extrema de Comunidades Globais de Python
+    if args.community_scrape:
+        from extreme_community_scraper_engine import main_demo as scraper_main_demo
+        await scraper_main_demo()
+        return
+
+    # Rota: Sincronização Dual-Drive (SSD 500GB -> HD 500GB)
+    if args.sync_dual_drive:
+        from dual_drive_hub_synchronizer import demo_dual_drive
+        demo_dual_drive()
+        return
+
+    # Rota: Master Class do Coronel Cientista
+    if args.coronel_masterclass:
+        from coronel_prompt_science_masterclass import main as coronel_masterclass_main
+        coronel_masterclass_main()
+        return
+
+    # Rota: Cofre Soberano de 7 Terabytes da NASA
+    if args.vault_7tb:
+        from nasa_7tb_sovereign_vault import demo_7tb_vault
+        demo_7tb_vault()
+        return
+
+    # Rota: Auditoria L9 do Coronel Cientista para 7 Terabytes
+    if args.coronel_audit_7tb:
+        from coronel_scientific_auditor import main as coronel_main
+        coronel_main()
+        return
 
     # Rota: Roadmap Científico Neurodivergente
     if args.scientific_roadmap:
@@ -512,6 +902,58 @@ async def main_cli():
             print(f"☄️ Asteroides Rastreados: {res['neos_count']} (Perigosos: {res['hazardous_count']})")
         if "exoplanets_count" in res:
             print(f"🪐 Exoplanetas Catalogados: {res['exoplanets_count']}")
+        print("=" * 82)
+        return
+
+    # Rota: Cofre de Big Data Científico padrão NASA (200 GB+ otimizado)
+    if args.nasa_vault:
+        from nasa_grade_bigdata_vault import NasaBigDataVaultEngine
+        vault = NasaBigDataVaultEngine()
+        stats = vault.get_vault_statistics()
+        print("=" * 82)
+        print("🚀 [COFRE DE BIG DATA CIENTÍFICO PADRÃO NASA (200 GB+ OPTIMIZED)]")
+        print("=" * 82)
+        print(f"• Total Lotes Catalogados:       {stats['total_batches']}")
+        print(f"• Total Registros Científicos:   {stats['total_records_indexed']:,}")
+        print(f"• Economia Média de Espaço:      {stats['average_compression_savings_pct']}% (ZSTD Level 7)")
+        print(f"• Fator Efetivo de Compressão:   {stats['effective_compression_factor']}x")
+        print(f"• Projeção para 200 GB de dados: ~{stats['projected_disk_for_200gb_raw_data_gb']} GB em disco Parquet!")
+        print(f"• Diretório Raiz do Cofre:       {stats['vault_path']}")
+        print("=" * 82)
+        return
+
+    # Rota: Ingestão Massiva Científica (Padrão NASA 80 GB Brutos)
+    if args.massive_ingest:
+        from massive_scientific_ingestion_pipeline import MassiveScientificIngestionPipeline
+        pipeline = MassiveScientificIngestionPipeline()
+        print("=" * 82)
+        print("🚀 [Agentes Python -> Ingestão Massiva Científica 80 GB Brutos]")
+        print("=" * 82)
+        res = pipeline.run_mass_ingestion_marathon(total_batches=6, batch_size=5000, target_raw_gb=80.0)
+        print(f"✅ Ingeridos {res['total_records_ingested']:,} registros ({res['total_raw_mb']:.1f} MB brutos -> {res['total_compressed_mb']:.2f} MB Parquet)")
+        print(f"⚡ Fator de Compressão: {res['effective_compression_factor']}x ({res['overall_compression_savings_pct']}% economia)")
+        print(f"🎯 Projeção 80 GB Brutos: Ocupará apenas ~{res['projected_disk_footprint_for_80gb_raw_gb']} GB em disco!")
+        print(f"⚖️ Conformidade: {res['legal_compliance']['legal_basis_br']}")
+        print("=" * 82)
+        return
+
+    # Rota: Masterclass de Raspagem Legal & Ética (+500% Acelerada)
+    if args.legal_scrape:
+        target_url = args.query if args.query else ("https://science.nasa.gov" if args.legal_scrape == "default" else args.legal_scrape)
+        from legal_scraping_masterclass_engine import HighSpeedLegalScraper
+        scraper = HighSpeedLegalScraper()
+        print("=" * 82)
+        print(f"⚡ [MASTERCLASS RASPAGEM ÉTICA & LEGAL] Extraindo: {target_url}...")
+        print("=" * 82)
+        art = await scraper.fetch_and_extract(target_url)
+        if art:
+            print(f"📄 Título:     {art.canonical_title}")
+            print(f"   URL:        {art.url}")
+            print(f"   Tokens:     ~{art.tokens_estimated} tokens | Latência: {art.extraction_latency_ms:.1f}ms")
+            print(f"   Hash:       {art.content_hash_sha256}")
+            print(f"   Preview:    {art.clean_text[:220].strip()}...")
+        else:
+            print("❌ Falha na extração ou URL inacessível.")
         print("=" * 82)
         return
 
@@ -844,54 +1286,26 @@ async def main_cli():
         res = subprocess.run([str(VENV_PYTHON), str(script_path)], check=False)
         sys.exit(res.returncode)
 
-    # Rota: Masterclasses de Elite Homologadas
-    if args.masterclass:
-        mc_map = {
-            "suprassumo": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
-            "python-ide": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
-            "ciencia-pura": ("Masterclass Suprassumo: Ciência Pura de Otimização de IDEs em Python", "scripts/masterclass_suprassumo_python_ide_soberano.py"),
-            "ides-1000": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
-            "ides": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
-            "pc-1000": ("Masterclass Otimização Extrema de IDEs & PC +1000% Soberana", "scripts/masterclass_otimizacao_ides_pc_1000pct_soberano.py"),
-            "pc-500": ("Masterclass Otimização Extrema de PC 500% Soberana", "scripts/masterclass_otimizacao_pc_500pct_soberano.py"),
-            "pc": ("Masterclass Otimização Extrema de PC 500% Soberana", "scripts/masterclass_otimizacao_pc_500pct_soberano.py"),
-            "phd2026": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
-            "hoje": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
-            "phd": ("Masterclass Ph.D. Python SOTA 2026 (Atualizações do Dia)", "scripts/masterclass_phd_python_sota_2026.py"),
-            "militar": ("Masterclass Cibersegurança Militar em Python", "scripts/masterclass_cyberseguranca_militar_python.py"),
-            "bigtech": ("Masterclass Deep Search Big Tech 2026", "scripts/masterclass_deep_search_bigtech_2026.py"),
-            "adk": ("Masterclass Google ADK & Function Calling Zero Glue Code", "scripts/masterclass_google_adk_microsoft_agentic_python.py"),
-            "microsoft": ("Masterclass Microsoft Agentic AI 23h & Simplilearn", "scripts/masterclass_simplilearn_microsoft_agentic_python.py"),
-            "10000x": ("Masterclass 10000x Soberano do Coronel Ph.D.", "scripts/masterclass_coronel_10000x_soberano.py"),
-            "algoritmos-1000": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
-            "1000": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
-            "algoritmos": ("Masterclass Hiper-Aceleração Algoritmos +1000% Soberana (6 Pilares SOTA, 22x Amdahl)", "scripts/masterclass_algoritmos_1000pct_cientifico_soberano.py"),
-            "algoritmos-2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
-            "storage-2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
-            "2000": ("Masterclass Algoritmos & Storage +2000% SOTA (SSDs/HD/SanDisk, 25x Amdahl, Loop 2h)", "scripts/masterclass_algoritmos_2000pct_cientifico_soberano.py"),
-            "cientista": ("Masterclass Cientista Soberano em Python com IA", "scripts/masterclass_coronel_cientista_soberano.py"),
-        }
-        target = args.masterclass.lower().strip()
-        if target in mc_map:
-            title, script_rel = mc_map[target]
-            script_path = HUB_ROOT / script_rel
-            print("=" * 82)
-            print(f"🎓 EXECUTANDO {title.upper()}")
-            print(f"📜 Script: {script_rel}")
-            print("=" * 82)
-            import subprocess
-            res = subprocess.run([str(VENV_PYTHON), str(script_path)], check=False)
-            sys.exit(res.returncode)
-        else:
-            print("=" * 82)
-            print("🎓 MASTERCLASSES DE ELITE EM PYTHON & IA — HUB SOBERANO (2026)")
-            print("=" * 82)
-            for k, (name, path) in mc_map.items():
-                print(f"  • {k:12} : {name}")
-                print(f"    Comando     : agentespython --masterclass {k}")
-                print(f"    Script      : {path}\n")
-            print("=" * 82)
-            return
+    # Rota: Masterclass Copilot & VS Code a Custo R$ 0,00
+    if getattr(args, "copilot", False):
+        import subprocess
+        script_path = HUB_ROOT / "scripts" / "masterclass_copilot_vscode_agentespython_custo_zero.py"
+        res = subprocess.run([str(VENV_PYTHON), str(script_path)], check=False)
+        sys.exit(res.returncode)
+
+    # Rota: Masterclass Copilot 5H Maratona Noturna
+    if getattr(args, "copilot_5h", False):
+        import subprocess
+        script_path = HUB_ROOT / "src" / "masterclass_phd_copilot_agentespython_5h_engine.py"
+        res = subprocess.run([str(VENV_PYTHON), str(script_path), "--mode", "fast-eval"], check=False)
+        sys.exit(res.returncode)
+
+    # Rota: Masterclass 200% Expansão do Hub até 18:00
+    if getattr(args, "masterclass_18h", False):
+        import subprocess
+        script_path = HUB_ROOT / "src" / "masterclass_phd_200pct_hub_expansion_18h_engine.py"
+        res = subprocess.run([str(VENV_PYTHON), str(script_path), "--test"], check=False)
+        sys.exit(res.returncode)
 
     # Rota: Telemetria DuckDB de Modelos Globais
     if args.duckdb_models:
