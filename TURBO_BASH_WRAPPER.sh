@@ -11,8 +11,8 @@ echo "==========================================================================
 echo "  🚀 INICIANDO TURBO BASH DEFINITIVO — HIPER-VELOCIDADE & IA SOBERANA"
 echo "================================================================================"
 
-# Executar turbo_bash.sh com tratamento de argumentos
-"$HUB_DIR/turbo_bash.sh" "$@"
+# Executar TURBO_BASH_DEFINITIVO.sh com tratamento de argumentos
+"$HUB_DIR/TURBO_BASH_DEFINITIVO.sh" "$@"
 
 echo ""
 echo "================================================================================"

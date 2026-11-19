@@ -24,13 +24,11 @@ Garantias:
 """
 
 import json
-import os
 import shutil
 import subprocess
 import time
 import unicodedata
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 REMOTE_BASE = "gdrive:BACKUP_TOTAL_WORKSTATION"
 HUB_DIR = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
@@ -46,7 +44,7 @@ def normalize(s: str) -> str:
     return unicodedata.normalize("NFC", s.strip())
 
 
-def run_cmd(cmd: List[str]) -> Tuple[int, str, str]:
+def run_cmd(cmd: list[str]) -> tuple[int, str, str]:
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     out, err = p.communicate()
     return p.returncode, out, err
@@ -57,7 +55,7 @@ def get_df_summary() -> str:
     return out.strip()
 
 
-def get_remote_inventory(subdir: str) -> Dict[str, int]:
+def get_remote_inventory(subdir: str) -> dict[str, int]:
     remote_path = f"{REMOTE_BASE}/{subdir}"
     cmd = ["rclone", "lsjson", remote_path]
     code, stdout, _ = run_cmd(cmd)

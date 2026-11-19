@@ -24,7 +24,19 @@ def test_radix_attention_prefix_reuse():
     cache.insert(prompt1, kv_state={"cached_layers": 32})
 
     # Consulta com mesmo prefixo longo + continuação
-    prompt2 = ["Você", "é", "um", "PhD", "em", "Engenharia", "de", "IA", "analise", "este", "código"]
+    prompt2 = [
+        "Você",
+        "é",
+        "um",
+        "PhD",
+        "em",
+        "Engenharia",
+        "de",
+        "IA",
+        "analise",
+        "este",
+        "código",
+    ]
     node, matched_count, remaining = cache.match_prefix(prompt2)
 
     assert matched_count == 8  # "Você é um PhD em Engenharia de IA"

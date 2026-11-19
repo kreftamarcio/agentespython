@@ -1,0 +1,13 @@
+[Unit]
+Description=Timer Autonomo do Escudo Cientifico PhD (Execucao a cada 6 horas)
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+RandomizedDelaySec=5min
+Persistent=true
+Unit=phd-human-rights-shield.service
+
+[Install]
+WantedBy=timers.target
+

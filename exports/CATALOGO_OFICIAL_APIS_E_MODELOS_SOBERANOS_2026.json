@@ -1,0 +1,184 @@
+{
+  "timestamp": "2026-11-04T04:00:00Z",
+  "sovereign_hub": "ai-engineer-skills-hub",
+  "total_tiers": 3,
+  "status": "ALL_SYSTEMS_AUTHENTICATED_AND_VERIFIED",
+  "tiers": {
+    "tier_1_reasoning_and_formal_proofs": {
+      "slash_command": "/agentes1",
+      "cli_command": "agentes1",
+      "description": "Raciocínio profundo, dedução por primeiros princípios, CoT matemático, cibersegurança STRIDE e síntese executiva L9.",
+      "models": [
+        {
+          "name": "Claude 3 Opus",
+          "provider": "ClickUp Brain Sovereign Proxy",
+          "endpoint": "http://127.0.0.1:8123/v1/chat/completions",
+          "model_id": "claude-3-opus-20240229",
+          "auth": "CLICKUP_API_TOKEN",
+          "latency": "~150ms proxy + stream",
+          "verified": true
+        },
+        {
+          "name": "Claude 3.5 Sonnet / 3.7 Sonnet",
+          "provider": "ClickUp Brain Sovereign Proxy",
+          "endpoint": "http://127.0.0.1:8123/v1/chat/completions",
+          "model_id": "claude-3-5-sonnet-20241022",
+          "auth": "CLICKUP_API_TOKEN",
+          "latency": "~150ms proxy + stream",
+          "verified": true
+        },
+        {
+          "name": "DeepSeek-R1 Distill 32B CoT",
+          "provider": "Cloudflare Workers AI Edge & Chinese Vault",
+          "endpoint": "http://127.0.0.1:8124/v1/chat/completions",
+          "model_id": "deepseek-r1-distill-qwen-32b",
+          "auth": "CLOUDFLARE_API_TOKEN",
+          "latency": "~800ms",
+          "verified": true
+        },
+        {
+          "name": "OpenAI o1 & o3-mini",
+          "provider": "ClickUp Brain Sovereign Proxy",
+          "endpoint": "http://127.0.0.1:8123/v1/chat/completions",
+          "model_id": "clickup-brain-o1",
+          "auth": "CLICKUP_API_TOKEN",
+          "latency": "~150ms proxy + stream",
+          "verified": true
+        },
+        {
+          "name": "xAI Grok 4.5 / 4.7",
+          "provider": "OpenRouter Multi-Key Pool & Vault",
+          "endpoint": "http://127.0.0.1:8124/v1/chat/completions",
+          "model_id": "x-ai/grok-4.5",
+          "auth": "OPENROUTER_API_KEY_POOL",
+          "latency": "~1.2s",
+          "verified": true
+        }
+      ]
+    },
+    "tier_2_extreme_code_and_lpu_generation": {
+      "slash_command": "/agentes2",
+      "cli_command": "agentes2",
+      "description": "Engenharia de software de altíssima velocidade, geração de código, compilação, parsing AST e concorrência sem bloqueios.",
+      "models": [
+        {
+          "name": "Qwen 3.8 27B on Groq LPU Hardware",
+          "provider": "Groq LPU Acceleration",
+          "endpoint": "https://api.groq.com/openai/v1/chat/completions",
+          "model_id": "qwen/qwen3.8-27b",
+          "auth": "GROQ_API_KEY_POOL (3 keys)",
+          "speed": "800+ tokens/s",
+          "latency": "~280ms",
+          "verified": true
+        },
+        {
+          "name": "Mistral Codestral Latest",
+          "provider": "Mistral AI",
+          "endpoint": "https://api.mistral.ai/v1/chat/completions",
+          "model_id": "codestral-latest",
+          "auth": "CODESTRAL_API_KEY / MISTRAL_API_KEY",
+          "latency": "~400ms",
+          "verified": true
+        },
+        {
+          "name": "Meta Llama 3.3 70B Fast FP8",
+          "provider": "Cloudflare Workers AI",
+          "endpoint": "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "model_id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "auth": "CLOUDFLARE_API_TOKEN",
+          "latency": "~1.2s",
+          "verified": true
+        },
+        {
+          "name": "Qwen 2.5 Coder 32B Instruct",
+          "provider": "OpenRouter & Chinese Vault",
+          "endpoint": "http://127.0.0.1:8124/v1/chat/completions",
+          "model_id": "qwen/qwen-2.5-coder-32b-instruct",
+          "auth": "OPENROUTER_API_KEY_POOL",
+          "latency": "~650ms",
+          "verified": true
+        },
+        {
+          "name": "Hugging Face Serverless Inference",
+          "provider": "Hugging Face Hub API",
+          "endpoint": "https://api-inference.huggingface.co/models/",
+          "model_id": "Qwen/Qwen2.5-Coder-32B-Instruct",
+          "auth": "HF_TOKEN (devdevdev12)",
+          "latency": "~800ms",
+          "verified": true
+        }
+      ]
+    },
+    "tier_3_modelscope_grounding_and_context": {
+      "slash_command": "/agentes3",
+      "cli_command": "agentes3",
+      "description": "Alibaba ModelScope Fleet (4 tokens), ingestão massiva de contexto (>1M tokens), grounding em tempo real e execução em sandbox.",
+      "models": [
+        {
+          "name": "Alibaba ModelScope SOTA Fleet (40 Modelos)",
+          "provider": "Alibaba ModelScope Hub & Serverless API",
+          "endpoint": "https://api-inference.modelscope.ai/v1/models",
+          "auth": "4-Token Multi-Account Pool (devtest1960@gmail.com & kreftamarcio1@gmail.com)",
+          "tokens": [
+            "ms-c1bff5b8-ec86-4eac-bab1-c6a3e957769b",
+            "ms-61190cab-908d-42d0-a852-78f898639ddb",
+            "ms-1c880633-ed0b-44bd-a9cf-fd5ce8d47347",
+            "ms-8fa61c8c-4dd1-41f0-a156-d3c14d62b49a"
+          ],
+          "latency": "~1.5s",
+          "verified": true
+        },
+        {
+          "name": "Google Gemini 2.0 / 2.5 Pro",
+          "provider": "Google AI Pro Key Pool & Cloudflare Mesh",
+          "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+          "auth": "12x Jio Key Pool & Google AI Pro",
+          "context_window": "1,000,000+ tokens",
+          "verified": true
+        },
+        {
+          "name": "Tavily AI Search Engine",
+          "provider": "Tavily SOTA Search",
+          "endpoint": "https://api.tavily.com/search",
+          "auth": "TAVILY_API_KEY",
+          "latency": "~490ms",
+          "verified": true
+        },
+        {
+          "name": "Firecrawl Web Extraction",
+          "provider": "Firecrawl Deep Scraper",
+          "endpoint": "https://api.firecrawl.dev/v1/scrape",
+          "auth": "FIRECRAWL_API_KEY (Multi-Key)",
+          "latency": "~460ms",
+          "verified": true
+        },
+        {
+          "name": "Exa.ai Neural Search",
+          "provider": "Exa Semantic Search",
+          "endpoint": "https://api.exa.ai/search",
+          "auth": "EXA_API_KEY",
+          "latency": "~1.8s",
+          "verified": true
+        },
+        {
+          "name": "E2B Code Execution Sandbox",
+          "provider": "E2B Sandbox Protocol",
+          "auth": "E2B_API_KEY",
+          "sandbox": "Python 3.12 Isolated Secure MicroVM",
+          "verified": true
+        }
+      ]
+    }
+  },
+  "master_orchestrator": {
+    "slash_command": "/agentes-power",
+    "cli_command": "agentes_power",
+    "mode": "Mixture-of-Agents Concatenated Pipeline",
+    "phases": [
+      "Fase 1: /agentes1 (Dedução, Arquitetura & Raciocínio Formal)",
+      "Fase 2: /agentes2 (Engenharia de Código & LPU Generation)",
+      "Fase 3: /agentes3 (Grounding Web, ModelScope & Contexto Massivo)",
+      "Fase 4: /diretor-geral-supervisor (Evidence Gate AST, STRIDE CISO & Veredito Final L9)"
+    ]
+  }
+}

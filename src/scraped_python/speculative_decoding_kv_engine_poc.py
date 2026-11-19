@@ -12,7 +12,6 @@ from __future__ import annotations
 import random
 import time
 from dataclasses import dataclass
-from typing import List, Tuple
 
 
 @dataclass
@@ -30,17 +29,17 @@ class SpeculativeEngine:
     def __init__(self, acceptance_rate_bias: float = 0.85):
         self.acceptance_bias = acceptance_rate_bias
 
-    def draft_generate(self, context_tokens: List[int], k: int = 4) -> List[int]:
+    def draft_generate(self, context_tokens: list[int], k: int = 4) -> list[int]:
         """Draft model rápido gera K tokens candidatos."""
         candidates = []
-        for i in range(k):
+        for _i in range(k):
             # Simula emissão do draft model
             candidates.append(random.randint(100, 2000))
         return candidates
 
     def target_verify_batch(
-        self, context_tokens: List[int], draft_candidates: List[int]
-    ) -> Tuple[List[int], int]:
+        self, context_tokens: list[int], draft_candidates: list[int]
+    ) -> tuple[list[int], int]:
         """Target model valida em batch paralelo e aceita até o primeiro desvio."""
         accepted = []
         for tok in draft_candidates:
@@ -89,7 +88,9 @@ def run_benchmark():
     speedup = effective_tokens_per_pass
 
     print(f"✓ {len(generated_tokens)} tokens gerados em {dur_ms:.2f}ms")
-    print(f"⚡ Passes de Execução do Target Model: {target_forwards} (vs {len(generated_tokens)} no método sequencial tradicional)")
+    print(
+        f"⚡ Passes de Execução do Target Model: {target_forwards} (vs {len(generated_tokens)} no método sequencial tradicional)"
+    )
     print(f"⚡ Taxa de Aceitação do Draft Model: {acceptance_pct:.1f}%")
     print(f"⚡ Throughput Efetivo: {effective_tokens_per_pass:.2f} tokens/forward pass")
     print(f"⚡ ACELERAÇÃO ESTIMADA (Speedup): {speedup:.2f}x mais rápido!")
@@ -100,4 +101,3 @@ def run_benchmark():
 
 if __name__ == "__main__":
     run_benchmark()
-

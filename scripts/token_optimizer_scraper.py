@@ -12,7 +12,6 @@ import json
 import os
 import re
 import subprocess
-import sys
 import urllib.request
 from pathlib import Path
 
@@ -90,7 +89,7 @@ def fetch_file_content_gh(owner: str, repo: str, file_path: str) -> str:
     # Attempt 1: Try gh api with auth
     try:
         cmd = ["gh", "api", f"repos/{owner}/{repo}/contents/{file_path}", "-q", ".content"]
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True, env=env)
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True, env=env)
         import base64
         return base64.b64decode(res.stdout.strip()).decode('utf-8', errors='replace')
     except Exception:
@@ -119,7 +118,7 @@ def fetch_repo_tree(owner: str, repo: str) -> list[dict]:
         # Attempt A: Direct JSON array parse (10x faster and zero line splitting errors)
         try:
             cmd = ["gh", "api", f"repos/{owner}/{repo}/git/trees/{branch}?recursive=1", "-q", ".tree"]
-            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True, env=env)
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True, env=env)
             if res.stdout.strip():
                 data = json.loads(res.stdout.strip())
                 if isinstance(data, list) and data:
@@ -130,7 +129,7 @@ def fetch_repo_tree(owner: str, repo: str) -> list[dict]:
         # Attempt B: Line-by-line fallback
         try:
             cmd = ["gh", "api", f"repos/{owner}/{repo}/git/trees/{branch}?recursive=1", "-q", ".tree[]"]
-            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True, env=env)
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True, env=env)
             files = []
             for line in res.stdout.strip().split('\n'):
                 line = line.strip()
@@ -151,12 +150,12 @@ def scrape_and_optimize_repo(owner: str, repo: str, max_tokens: int = 4000) -> d
     print(f"[*] Escaneando repositório GitHub: {owner}/{repo}...")
     tree = fetch_repo_tree(owner, repo)
     if not tree:
-        print(f"[!] Não foi possível obter árvore via API. Tentando shallow clone...")
+        print("[!] Não foi possível obter árvore via API. Tentando shallow clone...")
         # Shallow clone fallback into /tmp
         import tempfile
         with tempfile.TemporaryDirectory() as tmpdir:
             cmd = ["git", "clone", "--depth", "1", f"https://github.com/{owner}/{repo}.git", tmpdir]
-            subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+            subprocess.run(cmd, capture_output=True, check=True)
             return scrape_local_repo(tmpdir, max_tokens, repo_name=f"{owner}/{repo}")
 
     # Prioritize files

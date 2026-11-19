@@ -1,0 +1,14 @@
+{
+  "receipt_id": "RECEIPT_COMMUNITY_375843882BC4",
+  "executed_at_utc": "2026-11-16T02:04:29.378488+00:00",
+  "total_sources_scraped": 6,
+  "total_knowledge_articles": 6,
+  "total_python_snippets_extracted": 6,
+  "total_ast_valid_snippets": 6,
+  "total_skills_synthesized": 6,
+  "duration_seconds": 3.49,
+  "average_latency_ms": 1487.56,
+  "sha256_audit_seal": "375843882bc41b796f0665c8b2fcd9c70c4c595633a7af86d9476dfa9b072882",
+  "status": "CONCLUIDO_COM_SUCESSO_L9",
+  "coronel_verdict": "Fica formalmente atestado que o Motor de Raspagem Científica Extrema extraiu e destilou 6 skills comunitárias de altíssimo nível (CPython Core, vLLM, Astropy, uvloop, Inductor). Todos os 6 snippets de código foram validados e aprovados sob ast.parse()."
+}

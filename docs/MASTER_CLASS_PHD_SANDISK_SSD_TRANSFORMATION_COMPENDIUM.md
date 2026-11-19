@@ -161,3 +161,4 @@ Testes instrumentados com chamadas POSIX reais e `os.fsync` registraram:
 # Rodar benchmark físico instantâneo:
 /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/scripts/LAUNCH_SANDISK_SSD_TRANSFORMATION_23H.sh bench
 ```
+

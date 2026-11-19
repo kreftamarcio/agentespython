@@ -4,11 +4,10 @@ gemini_accounts.py: Gerenciador de Múltiplas Contas do Google AI Pro para Antig
 Permite salvar credenciais ativas, listar perfis e alternar contas sem conflitos de OAuth.
 """
 
-import sys
-import os
+import argparse
 import json
 import shutil
-import argparse
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -23,7 +22,7 @@ def get_current_account():
     email = "desconhecido"
     if ACCOUNTS_FILE.exists():
         try:
-            with open(ACCOUNTS_FILE, "r", encoding="utf-8") as f:
+            with open(ACCOUNTS_FILE, encoding="utf-8") as f:
                 data = json.load(f)
                 email = data.get("active", "desconhecido")
         except Exception:
@@ -34,7 +33,7 @@ def get_token_info():
     if not CREDS_FILE.exists():
         return None
     try:
-        with open(CREDS_FILE, "r", encoding="utf-8") as f:
+        with open(CREDS_FILE, encoding="utf-8") as f:
             creds = json.load(f)
             expiry_ms = creds.get("expiry_date")
             has_refresh = bool(creds.get("refresh_token"))

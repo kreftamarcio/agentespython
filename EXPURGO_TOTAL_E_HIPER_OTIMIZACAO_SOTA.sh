@@ -1,0 +1,1 @@
+/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/scripts/EXPURGO_TOTAL_E_HIPER_OTIMIZACAO_SOTA.sh

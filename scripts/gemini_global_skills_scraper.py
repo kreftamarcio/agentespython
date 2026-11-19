@@ -9,12 +9,10 @@ and install the world's highest-tier skills for Google Antigravity & Gemini.
 import argparse
 import base64
 import json
-import os
 import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 HUB_ROOT = Path("/home/doido/ai-skills-workspace/05_meu_hub_privado/ai-engineer-skills-hub")
 HUB_SKILLS = HUB_ROOT / "skills"
@@ -53,7 +51,7 @@ def sanitize_skill_name(name: str) -> str:
     return re.sub(r'-+', '-', clean).strip('-')
 
 
-def extract_or_build_frontmatter(content: str, fallback_name: str, fallback_desc: str) -> Tuple[dict, str]:
+def extract_or_build_frontmatter(content: str, fallback_name: str, fallback_desc: str) -> tuple[dict, str]:
     """Ensures valid YAML frontmatter exists with name and description."""
     frontmatter = {"name": fallback_name, "description": fallback_desc}
     body = content
@@ -109,12 +107,12 @@ description: {fm['description']}
     return target_file
 
 
-def fetch_gh_api_tree(owner: str, repo: str) -> List[dict]:
+def fetch_gh_api_tree(owner: str, repo: str) -> list[dict]:
     """Fetches recursive tree via authenticated GitHub API."""
     for branch in ["main", "master"]:
         try:
             cmd = ["gh", "api", f"repos/{owner}/{repo}/git/trees/{branch}?recursive=1", "-q", ".tree[]"]
-            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True)
             files = []
             for line in res.stdout.strip().split('\n'):
                 if line:
@@ -130,7 +128,7 @@ def fetch_gh_api_content(owner: str, repo: str, file_path: str) -> str:
     """Fetches file content via authenticated GitHub API."""
     try:
         cmd = ["gh", "api", f"repos/{owner}/{repo}/contents/{file_path}", "-q", ".content"]
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
         return base64.b64decode(res.stdout.strip()).decode('utf-8', errors='replace')
     except Exception:
         return ""
@@ -200,7 +198,7 @@ def main():
 
     # Verify gh auth
     try:
-        auth_check = subprocess.run(["gh", "auth", "status"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        auth_check = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True)
         if "Logged in to github.com" in auth_check.stdout or "Logged in to github.com" in auth_check.stderr:
             print("[✓] GitHub API Autenticada Ativa (Limite: 5.000 requisições/hora)\n")
         else:
@@ -218,7 +216,7 @@ def main():
 
     synced = sync_all_agents_symlinks()
     print("\n" + "="*70)
-    print(f"VARREDURA AUTENTICADA CONCLUÍDA")
+    print("VARREDURA AUTENTICADA CONCLUÍDA")
     print(f"Novas skills importadas nesta rodada: {total}")
     print(f"Total de skills ativas e integradas no Hub: {synced}")
     print("="*70)

@@ -1,0 +1,18 @@
+{
+  "title": "CERTIFICADO_PERICIAL_SINGULARIDADE_MASTERCLASS_2026",
+  "timestamp_utc": "2026-11-16T02:04:31.066332+00:00",
+  "sherman_morrison_saved_pct": 33.33,
+  "von_neumann_entropy": 0.801819,
+  "flashattention3_io_reduction_pct": 94.29,
+  "freethreaded_speedup": 7.74,
+  "wasserstein_distance": 0.1,
+  "kolmogorov_ncd": 0.1176,
+  "nemhauser_bound": 0.6321,
+  "borda_winner": "fa3_kernel",
+  "maxsim_score": 1.52,
+  "kepler_residual": 0.0,
+  "arrow_throughput_gb_s": 5.29,
+  "mccabe_score": 2,
+  "merkle_root_seal": "1ed445baee7883f9fdfd43293ef802d815a00081e210269d754e7a7854892675",
+  "effective_raw_capacity_tb": 14.897
+}

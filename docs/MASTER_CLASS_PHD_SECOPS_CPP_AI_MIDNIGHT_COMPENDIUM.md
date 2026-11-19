@@ -124,3 +124,4 @@ tail -f /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/data/copilot_secop
 # Executar via CLI do Hub (/agentespython):
 agentespython --secops-midnight
 ```
+

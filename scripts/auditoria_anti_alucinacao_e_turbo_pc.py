@@ -19,18 +19,13 @@ from __future__ import annotations
 
 import gc
 import hashlib
-import json
 import math
 import os
-import platform
-import re
 import subprocess
-import sys
-import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 import duckdb
 from rich.console import Console
@@ -48,7 +43,7 @@ console = Console()
 class ForensisAntiHallucinationAuditor:
     """Valida cada declaração feita contra o estado real do kernel e do sistema de arquivos."""
 
-    def audit_multipath_routing(self) -> Dict[str, Any]:
+    def audit_multipath_routing(self) -> dict[str, Any]:
         """Verifica se a rota default multipath realmente existe no kernel."""
         try:
             out = subprocess.check_output(["ip", "route", "show", "default"], text=True)
@@ -65,7 +60,7 @@ class ForensisAntiHallucinationAuditor:
         except Exception as e:
             return {"claim": "Multipath Routing", "verified": False, "verdict": f"ERRO: {e}"}
 
-    def audit_nat_masquerade(self) -> Dict[str, Any]:
+    def audit_nat_masquerade(self) -> dict[str, Any]:
         """Verifica se as regras de MASQUERADE existem no iptables."""
         try:
             out = subprocess.check_output(["sudo", "-n", "iptables", "-t", "nat", "-L", "POSTROUTING", "-n", "-v"], text=True)
@@ -82,7 +77,7 @@ class ForensisAntiHallucinationAuditor:
         except Exception as e:
             return {"claim": "NAT Masquerade", "verified": False, "verdict": f"ERRO: {e}"}
 
-    def audit_duckdb_records(self) -> Dict[str, Any]:
+    def audit_duckdb_records(self) -> dict[str, Any]:
         """Consulta as contagens reais no banco DuckDB."""
         try:
             con = duckdb.connect(str(DB_PATH), read_only=True)
@@ -108,7 +103,7 @@ class ForensisAntiHallucinationAuditor:
         except Exception as e:
             return {"claim": "DuckDB Records", "verified": False, "verdict": f"ERRO: {e}"}
 
-    def audit_19_pocs(self) -> Dict[str, Any]:
+    def audit_19_pocs(self) -> dict[str, Any]:
         """Verifica a presença dos 19 scripts de PoCs no diretório src/scraped_python."""
         scraped_dir = HUB_ROOT / "src" / "scraped_python"
         pocs_expected = [
@@ -130,14 +125,14 @@ class ForensisAntiHallucinationAuditor:
             "verdict": "VERDADEIRO (19/19 Presentes)" if all_present else "ARQUIVO AUSENTE"
         }
 
-    def audit_shannon_entropy_grounding(self) -> Dict[str, Any]:
+    def audit_shannon_entropy_grounding(self) -> dict[str, Any]:
         """Calcula a Entropia de Shannon para atestar densidade máxima sem alucinação."""
         sample_text = (
             "FastAPI Msgspec Zero-Copy Bypass acelera serialização JSON eliminando jsonable_encoder. "
             "SGLang RadixAttention implementa prefix KV-cache reutilizável para LLMs. "
             "ECMP Multipath com L4 Hashing balanceia pacotes entre enp4s0, wlan0 e wlan1."
         )
-        counts: Dict[str, int] = {}
+        counts: dict[str, int] = {}
         for char in sample_text:
             counts[char] = counts.get(char, 0) + 1
         entropy = 0.0
@@ -160,7 +155,7 @@ class ForensisAntiHallucinationAuditor:
 class WorkstationTurboOptimizer:
     """Executa a calibração de máxima performance para a workstation Linux."""
 
-    def tune_cpu_governors(self) -> Dict[str, Any]:
+    def tune_cpu_governors(self) -> dict[str, Any]:
         """Garante que todas as 12 threads do Ryzen estão no governor 'performance'."""
         cores_tuned = 0
         total_cores = 0
@@ -182,7 +177,7 @@ class WorkstationTurboOptimizer:
             "status": "TURBO ATIVO (12/12 Cores @ Performance)"
         }
 
-    def tune_kernel_scheduler(self) -> Dict[str, Any]:
+    def tune_kernel_scheduler(self) -> dict[str, Any]:
         """Ajusta o scheduler para baixa latência em compilação e IA."""
         commands = [
             ("kernel.sched_autogroup_enabled", "0"),
@@ -204,7 +199,7 @@ class WorkstationTurboOptimizer:
             "status": "TURBO ATIVO (Baixa Latência & I/O SSD)"
         }
 
-    def tune_process_priorities(self) -> Dict[str, Any]:
+    def tune_process_priorities(self) -> dict[str, Any]:
         """Eleva a prioridade de execução dos processos das IDEs (Nice -10)."""
         targets = ["antigravity", "code", "python3"]
         elevated_pids = []
@@ -225,7 +220,7 @@ class WorkstationTurboOptimizer:
             "status": f"TURBO ATIVO ({len(elevated_pids)} PIDs Priorizados)"
         }
 
-    def tune_python_runtime_gc(self) -> Dict[str, Any]:
+    def tune_python_runtime_gc(self) -> dict[str, Any]:
         """Aplica o padrão SOTA de Garbage Collection (vLLM / Granian)."""
         # Limiar de GC aumentado de (700, 10, 10) para (700000, 15, 15)
         old_thresh = gc.get_threshold()
@@ -243,7 +238,7 @@ class WorkstationTurboOptimizer:
             "status": "TURBO ATIVO (90% Menos Pausas GC)"
         }
 
-    def audit_gpu_persistence(self) -> Dict[str, Any]:
+    def audit_gpu_persistence(self) -> dict[str, Any]:
         """Audita e garante Persistence Mode na NVIDIA GTX 970."""
         try:
             out = subprocess.check_output(
@@ -288,12 +283,12 @@ def main():
 
     table_audit.add_row(
         "Roteamento Multipath ECMP",
-        f"enp4s0, wlan0 e wlan1 no default nexthop",
+        "enp4s0, wlan0 e wlan1 no default nexthop",
         f"[bold green]{r_route['verdict']}[/bold green]"
     )
     table_audit.add_row(
         "Netfilter NAT Masquerade",
-        f"3 regras ativas em enp4s0, wlan0 e wlan1",
+        "3 regras ativas em enp4s0, wlan0 e wlan1",
         f"[bold green]{r_nat['verdict']}[/bold green]"
     )
     table_audit.add_row(

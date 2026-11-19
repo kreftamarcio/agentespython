@@ -205,7 +205,7 @@ Modelos de embedding de 2026 com **Matryoshka Representation Learning (MRL)** (`
 
 | Categoria / Provedor | Modelo | Entrada (Sem Cache) | Entrada (Com Cache) | Saída (Geração) | Velocidade Média |
 | :--------------------- | :------- | :-------------------- | :-------------------- | :---------------- | :----------------- |
-| **Flagship Reasoning** | OpenAI (GPT-5/6 gen) | \$2.50 – \$4.00 | \$0.62 – \$1.00 | \$10.00 – \$20.00 | 40 – 80 t/s |
+| **Flagship Reasoning** | OpenAI (o1 / o3 / GPT-4o) | \$2.50 – \$4.00 | \$0.62 – \$1.00 | \$10.00 – \$20.00 | 40 – 80 t/s |
 | | Anthropic Claude Opus | \$4.00 – \$5.00 | \$0.80 – \$1.00 | \$20.00 – \$25.00 | 35 – 70 t/s |
 | | Google Gemini Pro | \$1.80 – \$2.50 | **\$0.45 – \$0.62** | \$10.00 – \$12.00 | 60 – 120 t/s |
 | **Mid-Tier Production** | Anthropic Claude Sonnet | \$1.80 – \$2.20 | \$0.36 – \$0.44 | \$9.00 – \$11.00 | 70 – 130 t/s |

@@ -18,23 +18,19 @@ Domínios Rastreados:
 
 from __future__ import annotations
 
-import ast
 import asyncio
 import json
 import os
-import sys
 import time
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any
 
 import duckdb
 import httpx
 from dotenv import load_dotenv
 from rich.console import Console
-from rich.panel import Panel
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn
 from rich.table import Table
 
 # Carregar variáveis de ambiente
@@ -133,13 +129,13 @@ class RepoIntel:
     forks: int
     description: str
     language: str
-    topics: List[str]
+    topics: list[str]
     has_native_c_rust: bool
     ast_summary: str
     prompt_architecture_secrets: str
 
 
-async def fetch_github_metadata(repo_info: dict[str, str], client: httpx.AsyncClient) -> Optional[RepoIntel]:
+async def fetch_github_metadata(repo_info: dict[str, str], client: httpx.AsyncClient) -> RepoIntel | None:
     repo = repo_info["repo"]
     url = f"https://api.github.com/repos/{repo}"
     headers = {"Accept": "application/vnd.github+json"}
@@ -156,7 +152,7 @@ async def fetch_github_metadata(repo_info: dict[str, str], client: httpx.AsyncCl
         # Checar se usa C/Rust nativo via linguagens
         lang_r = await client.get(f"{url}/languages", headers=headers, timeout=8.0)
         languages = lang_r.json() if lang_r.status_code == 200 else {}
-        has_native = any(k in ["C", "C++", "Rust", "Cython", "CUDA"] for k in languages.keys())
+        has_native = any(k in ["C", "C++", "Rust", "Cython", "CUDA"] for k in languages)
 
         # Análise sintática e segredos da arquitetura
         ast_summary = f"Multi-Language: {', '.join(list(languages.keys())[:4])}. Concorrência Assíncrona e Runtimes de Alta Precisão."
@@ -195,7 +191,7 @@ async def fetch_github_metadata(repo_info: dict[str, str], client: httpx.AsyncCl
         return None
 
 
-async def fetch_exa_deep_space_intel(client: httpx.AsyncClient) -> List[dict[str, Any]]:
+async def fetch_exa_deep_space_intel(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     if not EXA_API_KEY:
         return []
     url = "https://api.exa.ai/search"
@@ -214,7 +210,7 @@ async def fetch_exa_deep_space_intel(client: httpx.AsyncClient) -> List[dict[str
     return []
 
 
-async def fetch_tavily_space_intel(client: httpx.AsyncClient) -> List[dict[str, Any]]:
+async def fetch_tavily_space_intel(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     if not TAVILY_API_KEY:
         return []
     url = "https://api.tavily.com/search"
@@ -233,7 +229,7 @@ async def fetch_tavily_space_intel(client: httpx.AsyncClient) -> List[dict[str, 
     return []
 
 
-def store_in_duckdb(intel_list: List[RepoIntel], exa_results: List[dict], tavily_results: List[dict]):
+def store_in_duckdb(intel_list: list[RepoIntel], exa_results: list[dict], tavily_results: list[dict]):
     con = duckdb.connect(str(DB_PATH))
     
     # Criar tabelas se não existirem
@@ -266,7 +262,7 @@ def store_in_duckdb(intel_list: List[RepoIntel], exa_results: List[dict], tavily
     )
     """)
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     for item in intel_list:
         topics_str = ", ".join(item.topics)
@@ -304,7 +300,7 @@ def store_in_duckdb(intel_list: List[RepoIntel], exa_results: List[dict], tavily
     console.print(f"[green]✓ Dados gravados com sucesso no DuckDB: {DB_PATH}[/green]")
 
 
-def generate_dossier_markdown(intel_list: List[RepoIntel], exa_results: List[dict], tavily_results: List[dict]):
+def generate_dossier_markdown(intel_list: list[RepoIntel], exa_results: list[dict], tavily_results: list[dict]):
     space_items = [i for i in intel_list if "Marte" in i.domain or "Espaço" in i.domain]
     earth_items = [i for i in intel_list if "Terra" in i.domain]
 
@@ -391,7 +387,7 @@ async def main():
     start_time = time.perf_counter()
 
     all_targets = SPACE_MARS_REPOS + EARTH_PROMPT_REPOS
-    intel_results: List[RepoIntel] = []
+    intel_results: list[RepoIntel] = []
 
     async with httpx.AsyncClient(follow_redirects=True) as client:
         # 1. RASPAGEM CONCORRENTE NO GITHUB DE TODAS AS LIBS
@@ -430,7 +426,7 @@ async def main():
     store_in_duckdb(intel_results, exa_results, tavily_results)
 
     json_export = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "total_repositories": len(intel_results),
         "repositories": [asdict(i) for i in intel_results],
         "exa_neural_insights": exa_results,

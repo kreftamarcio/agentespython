@@ -9,15 +9,13 @@ Extreme Skills Harvester & Healer for Antigravity & Google Gemini
 5. Configures progressive disclosure and .agents discovery for Antigravity IDE.
 """
 
-import os
-import sys
-import re
-import json
-import yaml
 import base64
+import json
+import re
 import subprocess
 from pathlib import Path
-from collections import defaultdict
+
+import yaml
 
 HUB_ROOT = Path("/home/doido/ai-skills-workspace/05_meu_hub_privado/ai-engineer-skills-hub")
 HUB_SKILLS = HUB_ROOT / "skills"

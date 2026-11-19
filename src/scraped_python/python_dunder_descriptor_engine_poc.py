@@ -32,7 +32,9 @@ class ValidatedField:
 
     def __set__(self, instance: Any, value: Any):
         if not isinstance(value, self.expected_type):
-            raise TypeError(f"Campo '{self.name[1:]}' deve ser do tipo {self.expected_type.__name__}, recebeu {type(value).__name__}")
+            raise TypeError(
+                f"Campo '{self.name[1:]}' deve ser do tipo {self.expected_type.__name__}, recebeu {type(value).__name__}"
+            )
         if self.min_val is not None and value < self.min_val:
             raise ValueError(f"Campo '{self.name[1:]}' deve ser >= {self.min_val}, recebeu {value}")
         setattr(instance, self.name, value)
@@ -53,7 +55,9 @@ class SovereignTelemetryPoint:
         self.temperature = temperature
 
     def __repr__(self) -> str:
-        return f"<Telemetry({self.sensor_id}, latency={self.latency_ns}ns, temp={self.temperature}°C)>"
+        return (
+            f"<Telemetry({self.sensor_id}, latency={self.latency_ns}ns, temp={self.temperature}°C)>"
+        )
 
 
 class StandardTelemetryPoint:
@@ -87,7 +91,6 @@ def run_benchmark():
     t0 = time.perf_counter()
     for _ in range(100_000):
         slotted_obj.latency_ns = 1500
-        val = slotted_obj.latency_ns
     t1 = time.perf_counter()
 
     dur_ms = (t1 - t0) * 1000
@@ -100,12 +103,14 @@ def run_benchmark():
     t0_slice = time.perf_counter()
     # Fatiamento zero-copy (apenas deslocamento de ponteiro)
     slice_1 = mv[10:1000]
-    slice_2 = mv[1000:5000]
+    mv[1000:5000]
     # Modificação in-place através da fatia de visualização
     slice_1[:9] = b"SOVEREIGN"
     t1_slice = time.perf_counter()
 
-    print(f"⚡ memoryview Zero-Copy Slice & In-place Mutation: {(t1_slice - t0_slice)*1_000_000:.2f} µs")
+    print(
+        f"⚡ memoryview Zero-Copy Slice & In-place Mutation: {(t1_slice - t0_slice) * 1_000_000:.2f} µs"
+    )
     print(f"✓ Payload modificado sem nenhuma cópia no Heap: {bytes(raw_bytes[:25])}")
     print("=" * 70)
     print("🏆 POC PYTHON DUNDER & DESCRIPTORS VALIDADA COM SUCESSO!")
@@ -114,4 +119,3 @@ def run_benchmark():
 
 if __name__ == "__main__":
     run_benchmark()
-

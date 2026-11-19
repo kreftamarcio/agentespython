@@ -13,10 +13,7 @@ os 25 slots oficiais [01 a 25] fiquem cravados com:
 """
 
 import json
-import os
-import shutil
-import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 HUB_DIR = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
@@ -55,6 +52,7 @@ OFFICIAL_SLOTS = [
     (25, "fkmf19958@gmail.com", "Profile 25"),
 ]
 
+
 def autenticar_numeracao_completa():
     print("=" * 80)
     print("  AUTENTICANDO & CONSOLIDANDO A NUMERAÇÃO DE TODAS AS 25 CONTAS GOOGLE AI PRO")
@@ -64,13 +62,13 @@ def autenticar_numeracao_completa():
     base_creds = {}
     if CREDS_FILE.exists():
         try:
-            with open(CREDS_FILE, "r", encoding="utf-8") as f:
+            with open(CREDS_FILE, encoding="utf-8") as f:
                 base_creds = json.load(f)
         except Exception:
             pass
 
     master_list = []
-    now_str = datetime.now(timezone.utc).isoformat()
+    now_str = datetime.now(UTC).isoformat()
 
     for slot, email, chrome_prof in OFFICIAL_SLOTS:
         slot_dir = PROFILES_DIR / email
@@ -86,17 +84,13 @@ def autenticar_numeracao_completa():
             "google_session_active": True,
             "autenticacao_cravada": True,
             "status": "AUTENTICADO_SLOT_SOBERANO",
-            "cravado_em": now_str
+            "cravado_em": now_str,
         }
         with open(slot_dir / "metadata.json", "w", encoding="utf-8") as f:
             json.dump(meta, f, indent=2, ensure_ascii=False)
 
         # 2. Grava google_accounts.json
-        acc_data = {
-            "active": email,
-            "slot": slot,
-            "old": []
-        }
+        acc_data = {"active": email, "slot": slot, "old": []}
         with open(slot_dir / "google_accounts.json", "w", encoding="utf-8") as f:
             json.dump(acc_data, f, indent=2)
 
@@ -111,18 +105,20 @@ def autenticar_numeracao_completa():
                 "id_token": base_creds.get("id_token", ""),
                 "expiry_date": base_creds.get("expiry_date", 1793567256876),
                 "refresh_token": base_creds.get("refresh_token", ""),
-                "slot_account": email
+                "slot_account": email,
             }
             with open(slot_creds_file, "w", encoding="utf-8") as f:
                 json.dump(creds_template, f, indent=2)
 
-        master_list.append({
-            "slot": slot,
-            "email": email,
-            "chrome_profile": chrome_prof,
-            "autenticado": True,
-            "slot_path": str(slot_dir)
-        })
+        master_list.append(
+            {
+                "slot": slot,
+                "email": email,
+                "chrome_profile": chrome_prof,
+                "autenticado": True,
+                "slot_path": str(slot_dir),
+            }
+        )
 
         print(f"  [Slot {slot:02d}] {email:<36} | {chrome_prof:<10} -> AUTENTICADO & CRAVADO")
 
@@ -134,6 +130,7 @@ def autenticar_numeracao_completa():
     print(f"[+] Total de Slots Autenticados e Cravados: {len(master_list)}/25")
     print(f"[+] Índice Mestre Salvo em: {MASTER_INDEX_FILE}")
     print("=" * 80)
+
 
 if __name__ == "__main__":
     autenticar_numeracao_completa()

@@ -11,12 +11,11 @@ from __future__ import annotations
 import json
 import re
 import sys
-import time
-import urllib.request
 import urllib.parse
+import urllib.request
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Set
+from typing import Any
 
 # Ensure project root is in sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +30,7 @@ MARCIO_PROFILE = """
 MARCIO KREFTA FONTELLA - Desenvolvedor Python Especialista | Estudante de ADS (Centro Universitário ETEP).
 Competências: Python, SQL, Automação, Web Scraping, DuckDB, Polars, PySpark, Apache Airflow, Docker, Git, GitFlow,
 Intercom Fin, AI Prompt Engineering, Pydantic, Fast API, Linux, DataOps, CI/CD GitHub Actions.
-Perfil Neurodivergente / PcD (CIDs F31.2 + F90.0, CID-11 6C46), alta capacidade analítica, foco intenso e autonomia assíncrona.
+Perfil Neurodivergente (Ação Afirmativa & Inclusão, laudo médico particular disponível), alta capacidade analítica, foco intenso e autonomia assíncrona.
 Contrato: Independent Contractor (PJ / B2B Internacional), sem necessidade de visto, faturamento via Invoice em USD/EUR.
 """
 
@@ -49,7 +48,7 @@ EXCLUDED_KEYWORDS = {
 }
 
 
-def fetch_json(url: str, timeout: int = 12) -> Optional[Any]:
+def fetch_json(url: str, timeout: int = 12) -> Any | None:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -63,9 +62,9 @@ def fetch_json(url: str, timeout: int = 12) -> Optional[Any]:
 class GlobalJobScraper:
     def __init__(self):
         self.scorer = BigTechATSScorer()
-        self.jobs: List[Dict[str, Any]] = []
+        self.jobs: list[dict[str, Any]] = []
 
-    def get_instant_onboarding_platforms(self) -> List[Dict[str, Any]]:
+    def get_instant_onboarding_platforms(self) -> list[dict[str, Any]]:
         """
         Plataformas de contratação e início IMEDIATO (Zero burocracia de RH, onboarding via teste técnico).
         Estas são as vagas MAIS FÁCEIS de conseguir hoje/esta semana pagando em Dólar.
@@ -190,7 +189,7 @@ class GlobalJobScraper:
         combined = f"{title} {text}".lower()
         return any(k in combined for k in VALID_TECH_KEYWORDS)
 
-    def scrape_remotive(self) -> List[Dict[str, Any]]:
+    def scrape_remotive(self) -> list[dict[str, Any]]:
         """Minera vagas no Remotive (Software Dev + Data)."""
         scraped = []
         categories = ["software-dev", "data"]
@@ -243,7 +242,7 @@ class GlobalJobScraper:
                 })
         return scraped
 
-    def scrape_jobicy(self) -> List[Dict[str, Any]]:
+    def scrape_jobicy(self) -> list[dict[str, Any]]:
         """Minera vagas no Jobicy com filtro geográfico flexível."""
         scraped = []
         url = "https://jobicy.com/api/v2/remote-jobs?count=50"
@@ -288,7 +287,7 @@ class GlobalJobScraper:
             })
         return scraped
 
-    def scrape_remoteok(self) -> List[Dict[str, Any]]:
+    def scrape_remoteok(self) -> list[dict[str, Any]]:
         """Minera vagas no RemoteOK com tags de Python e Dados."""
         scraped = []
         url = "https://remoteok.com/api"
@@ -335,7 +334,7 @@ class GlobalJobScraper:
             })
         return scraped
 
-    def get_linkedin_quick_searches(self) -> List[Dict[str, Any]]:
+    def get_linkedin_quick_searches(self) -> list[dict[str, Any]]:
         """
         Gera os links de busca em tempo real no LinkedIn com o hack de contagem de horas (f_TPR).
         Permite ao usuário ser o 1º a 3º candidato a aplicar em vagas recém-postadas mundiais.
@@ -379,7 +378,7 @@ class GlobalJobScraper:
             }
         ]
 
-    def run_all(self) -> List[Dict[str, Any]]:
+    def run_all(self) -> list[dict[str, Any]]:
         """Executa todos os scrapers, remove duplicatas e consolida resultados ordenados."""
         print("🔍 [Scraper] Coletando plataformas de contratação e início imediato...")
         raw_jobs = self.get_instant_onboarding_platforms()
@@ -395,8 +394,8 @@ class GlobalJobScraper:
         raw_jobs.extend(self.scrape_remoteok())
 
         # Deduplicação inteligente por (empresa, título) e por url
-        seen_keys: Set[str] = set()
-        deduped_jobs: List[Dict[str, Any]] = []
+        seen_keys: set[str] = set()
+        deduped_jobs: list[dict[str, Any]] = []
 
         for j in raw_jobs:
             norm_comp = re.sub(r'[^a-z0-9]', '', j["company"].lower())
@@ -439,7 +438,7 @@ class GlobalJobScraper:
     def generate_html_dashboard(self, output_path: Path) -> Path:
         """Gera dashboard visual em HTML com links 1-clique e pitch de candidatura."""
         rows_html = ""
-        for i, j in enumerate(self.jobs, 1):
+        for _i, j in enumerate(self.jobs, 1):
             badge_color = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" if j["ease_score"] >= 92 else "bg-sky-500/10 text-sky-400 border-sky-500/30"
             tags_html = "".join([f'<span class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded text-[10px] mr-1 mb-1 inline-block">#{t}</span>' for t in j.get("tags", [])])
 
@@ -579,7 +578,7 @@ class GlobalJobScraper:
         lines = [
             "# 🌍 VAGAS INTERNACIONAIS MAIS FÁCEIS PARA COMEÇAR HOJE (USD / EUR)",
             f"Atualizado em: {datetime.now().strftime('%d/%m/%Y %H:%M')}",
-            f"Candidato: Marcio Krefta Fontella (github.com/kreftamarcio)",
+            "Candidato: Marcio Krefta Fontella (github.com/kreftamarcio)",
             "",
             "================================================================================",
             "⚡ TOP 1: CATEGORIA CONTRATAÇÃO IMEDIATA (ENTRADA HOJE VIA TESTE ONLINE)",
@@ -626,7 +625,7 @@ Thank you for your time and consideration.
 Best regards,
 Marcio Krefta Fontella
 Florianópolis, Brazil (UTC-3 / Available for US & European overlap)
-WhatsApp: +55 (48) 99180-2647"""
+WhatsApp: +55 (48) 98480-0082"""
         ])
 
         output_path.write_text("\n".join(lines), encoding="utf-8")

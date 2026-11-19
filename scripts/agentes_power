@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# ⚡ AGENTES POWER CLI WRAPPER (2026 SOTA ORCHESTRATOR)
+# Mixture-of-Agents: DeepSeek-R1 + Qwen 3.8 + xAI Grok + OpenRouter + Claude Opus
+# ==============================================================================
+set -euo pipefail
+
+HUB_DIR="/home/doido/05_meu_hub_privado/ai-engineer-skills-hub"
+PYTHON_BIN="$HUB_DIR/.venv/bin/python"
+SCRIPT="$HUB_DIR/src/agentes_power.py"
+
+export PYTHONPATH="$HUB_DIR:${PYTHONPATH:-}"
+
+if [ $# -eq 0 ]; then
+    echo "⚡ Uso: agentes_power \"<sua pergunta ou instrucao de engenharia>\" [opcoes]"
+    echo "   Modos Diretos:"
+    echo "     agentes_power chat                   -> Inicia chat interativo terminal"
+    echo "     agentes_power \"<texto>\" --chinese    -> Invocacao direta IAs Chinesas (DeepSeek-R1 / Qwen)"
+    echo "     agentes_power \"<texto>\" --grok       -> Invocacao direta xAI Grok 4.5"
+    echo "     agentes_power \"<texto>\" --openrouter -> Invocacao direta OpenRouter Universal"
+    echo "     agentes_power \"<texto>\" --opus       -> Invocacao direta Claude 3 Opus (:8123)"
+    echo "     agentes_power \"<texto>\" --gemini     -> Invocacao direta Google Gemini 2.5 Pro"
+    echo "     agentes_power \"<texto>\" --qwen       -> Invocacao direta Alibaba Qwen 3.8 (Groq)"
+    echo "     agentes_power \"<texto>\" --kbench     -> Invocacao Kaggle Benchmarks SOTA Fleet (\$300 Pool)"
+    echo "     agentes_power \"<texto>\" --modelscope -> Invocacao direta Alibaba ModelScope SOTA Fleet"
+    echo "     agentes_power \"<texto>\" --diretor    -> Invocacao Diretor Geral Supremo (Code Review & Auditoria L9)"
+    echo "     agentes_power \"<texto>\" --web        -> MoA Concatenado com Grounding Web (Tavily)"
+    exit 0
+fi
+
+exec "$PYTHON_BIN" "$SCRIPT" "$@"

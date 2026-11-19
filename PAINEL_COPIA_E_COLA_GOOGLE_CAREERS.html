@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚡ Aba Copia e Cola — Google Careers (Marcio Krefta Fontella)</title>
+  <style>
+    :root {
+      --bg: #0F172A;
+      --card-bg: #1E293B;
+      --border: #334155;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary: #1A73E8;
+      --primary-hover: #1557B0;
+      --success: #10B981;
+      --accent: #38BDF8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 16px;
+    }
+    h1 {
+      font-size: 1.7rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    h1 span {
+      color: var(--accent);
+    }
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+    .section-title {
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin: 24px 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s;
+    }
+    .card:hover {
+      border-color: var(--accent);
+    }
+    .card-info {
+      flex: 1;
+      overflow: hidden;
+    }
+    .card-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .card-value {
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: all;
+    }
+    .card-full {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .card-full .card-header-full {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .text-area-box {
+      width: 100%;
+      height: 140px;
+      background: #0B1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #E2E8F0;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      resize: vertical;
+      line-height: 1.4;
+      user-select: all;
+    }
+    button.btn-copy {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    button.btn-copy:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+    button.btn-copy:active {
+      transform: translateY(1px);
+    }
+    button.btn-large {
+      padding: 12px 24px;
+      font-size: 1rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: #059669;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 9999;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background-color: #0369A1;
+      color: #E0F2FE;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>⚡ Painel Copia e Cola <span>Google Careers</span></h1>
+      <p class="subtitle">Basta clicar em <b>"COPIAR"</b> em qualquer campo e colar (Ctrl + V ou botão direito > Colar) no formulário do Google!</p>
+    </header>
+
+    <!-- SEÇÃO 1: LOCAIS GOOGLE CAREERS -->
+    <h2 class="section-title">📍 1. Locais de Preferência (1 a 5 Locais no Google Careers)</h2>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Local 1 — Polo de Engenharia & P&D Brasil <span class="badge">Prioridade 1</span></div>
+        <div class="card-value" id="loc-bh">Belo Horizonte, State of Minas Gerais, Brazil</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('loc-bh', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Local 1 (Termo Curto para Busca)</div>
+        <div class="card-value" id="loc-bh-short">Belo Horizonte</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('loc-bh-short', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Local 2 — Sede Corporativa & Google Cloud Brasil <span class="badge">Prioridade 2</span></div>
+        <div class="card-value" id="loc-sp">São Paulo, State of São Paulo, Brazil</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('loc-sp', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Local 2 (Termo Curto para Busca)</div>
+        <div class="card-value" id="loc-sp-short">São Paulo</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('loc-sp-short', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Local 3 — Opção Remota no Brasil <span class="badge">PcD Home Office</span></div>
+        <div class="card-value" id="loc-remoto">Remote, Brazil</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('loc-remoto', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Local 3 (Termo Curto para Busca)</div>
+        <div class="card-value" id="loc-remoto-short">Remote</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('loc-remoto-short', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Local 4 — Quartel-General Google Cloud (EUA)</div>
+        <div class="card-value" id="loc-sunnyvale">Sunnyvale, CA, USA</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('loc-sunnyvale', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Local 5 — Sede Global Googleplex (EUA)</div>
+        <div class="card-value" id="loc-mv">Mountain View, CA, USA</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('loc-mv', this)">📋 Copiar</button>
+    </div>
+
+    <!-- SEÇÃO 2: DADOS PESSOAIS & CONTATOS -->
+    <h2 class="section-title">👤 2. Dados Pessoais & Contatos</h2>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Nome Completo</div>
+        <div class="card-value" id="cad-nome">Marcio Krefta Fontella</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('cad-nome', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">E-mail</div>
+        <div class="card-value" id="cad-email">kreftamarcio1@gmail.com</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('cad-email', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Telefone com DDI e DDD</div>
+        <div class="card-value" id="cad-tel">+55 (48) 98480-0082</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('cad-tel', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Telefone (Somente Números)</div>
+        <div class="card-value" id="cad-tel-num">+5548984800082</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('cad-tel-num', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Cidade / Estado / País</div>
+        <div class="card-value" id="cad-cidade">Florianópolis, Santa Catarina, Brazil</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('cad-cidade', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Perfil do LinkedIn</div>
+        <div class="card-value" id="cad-linkedin">https://linkedin.com/in/marcio-krefta-fontella-184a4b2b6</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('cad-linkedin', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Perfil do GitHub</div>
+        <div class="card-value" id="cad-github">https://github.com/kreftamarcio</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('cad-github', this)">📋 Copiar</button>
+    </div>
+
+    <!-- SEÇÃO 3: EDUCAÇÃO / FORMAÇÃO -->
+    <h2 class="section-title">🎓 3. Formação Acadêmica & Estudo Autodidata (Education)</h2>
+
+    <div style="background: rgba(56, 189, 248, 0.1); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.9rem; color: #E2E8F0;">
+      💡 <strong>Dica Google Careers para ADS e Autodidata:</strong> O Google utiliza o padrão dos EUA (onde o tecnólogo ADS equivale a <em>Associate Degree</em> ou é classificado como <em>Computer Science</em>). O Google exige explicitamente <em>"ou experiência prática equivalente"</em>, valorizando desenvolvedores autodidatas com histórico comprovado no GitHub.
+    </div>
+
+    <!-- FIELD OF STUDY / CURSO NO GOOGLE -->
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Campo de Estudo Recomendado no Google (Field of Study / Major) — RECOMENDADO #1</div>
+        <div class="card-value" id="edu-major-cs">Computer Science</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-major-cs', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Opção Alternativa de Curso (Field of Study) — Engenharia de Software</div>
+        <div class="card-value" id="edu-major-se">Software Engineering</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-major-se', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Opção Alternativa de Curso (Field of Study) — Tecnologia da Informação</div>
+        <div class="card-value" id="edu-major-it">Information Technology</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-major-it', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Curso por Extenso (se aceitar digitação livre)</div>
+        <div class="card-value" id="edu-curso-full">Systems Analysis and Development (ADS)</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-curso-full', this)">📋 Copiar</button>
+    </div>
+
+    <!-- DEGREE LEVEL / NÍVEL DE GRAU -->
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Grau Acadêmico (Degree) — Tecnólogo nos EUA equivale a:</div>
+        <div class="card-value" id="edu-degree-assoc">Associate Degree</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-degree-assoc', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Grau Acadêmico Alternativo (se não tiver Associate no menu)</div>
+        <div class="card-value" id="edu-degree-bach">Bachelor's Degree</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-degree-bach', this)">📋 Copiar</button>
+    </div>
+
+    <!-- STATUS DO CURSO -->
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Status do Curso (Cursando / Em Andamento)</div>
+        <div class="card-value" id="edu-status">In progress</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-status', this)">📋 Copiar</button>
+    </div>
+
+    <!-- INSTITUIÇÃO -->
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Instituição de Ensino (School / University)</div>
+        <div class="card-value" id="edu-inst">Centro Universitário ETEP</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-inst', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Instituição Simplificada (caso busque no autocomplete)</div>
+        <div class="card-value" id="edu-inst-short">ETEP</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('edu-inst-short', this)">📋 Copiar</button>
+    </div>
+
+    <!-- TÍTULO DE ARQUITETO DE IA AUTODIDATA PARA EXPERIÊNCIA / BIO -->
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Título Profissional Autodidata (Para Título / Experiência / Bio)</div>
+        <div class="card-value" id="exp-title-ai">Self-Directed AI Systems Architect & Open-Source Engineer</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('exp-title-ai', this)">📋 Copiar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-label">Fórmula Prática do Google (Equivalência Prática)</div>
+        <div class="card-value" id="exp-equiv">Equivalent Practical Experience in AI Engineering (1,661+ Merged PRs)</div>
+      </div>
+      <button class="btn-copy" onclick="copyItem('exp-equiv', this)">📋 Copiar</button>
+    </div>
+
+    <!-- SEÇÃO 4: CARTAS DE APRESENTAÇÃO COMPLETAS -->
+    <h2 class="section-title">✉️ 4. Carta de Apresentação (Cover Letter)</h2>
+
+    <!-- CARTA EM INGLÊS -->
+    <div class="card card-full">
+      <div class="card-header-full">
+        <div>
+          <div class="card-label">Campo "Cover letter (optional)" — Versão Oficial em Inglês</div>
+          <div style="font-size:0.95rem; font-weight:600; color:var(--text);">Cover Letter (English — Google Careers)</div>
+        </div>
+        <button class="btn-copy btn-large" onclick="copyItem('letter-en', this)">📋 COPIAR CARTA EM INGLÊS</button>
+      </div>
+      <textarea class="text-area-box" id="letter-en" readonly>Dear Google Hiring Team,
+
+I am writing to express my enthusiastic interest in joining Google as an Associate AI Systems Engineer through Google’s Neurodiversity and Disability Affirmative Program. As an aspiring software engineer on the neurodivergent spectrum, I have channeled my natural cognitive hyperfocus, pattern recognition, and architectural curiosity into building production-grade AI agentic systems.
+
+My journey as a software developer began decisively on April 30th of this year, when I acquired my first dedicated development workstation. While early in my professional software career, my commitment has been intense and deliberate: over the past six months of full-time immersion, I have designed, tested, and merged over 1,661 atomic pull requests on GitHub (earning the GitHub Pull Shark Gold x4 distinction, placing my delivery velocity in the top 1% globally), with 100% cryptographically signed commits (SSH-ED25519) and automated CI/CD pipelines.
+
+My hands-on technical work is deeply aligned with the Google Cloud and Google Gemini ecosystem:
+
+• Google Gemini & Multi-Agent Orchestration: Prototyped and deployed hierarchical supervisor systems using the Google Gemini API (Pro and Flash) via Google AI Studio. Leveraging dynamic Context Caching alongside Cloudflare R2 zero-egress object storage, I cut Time-To-First-Token (TTFT) latency by 73.2% and reduced recurring token overhead by over 80%.
+
+• Tooling Interoperability (Model Context Protocol): Engineered standard Model Context Protocol (MCP JSON-RPC 2.0 stdio/SSE) transport layers connecting Gemini models to Linux system tools, cloud execution sandboxes (E2B), and DuckDB analytical storage with zero socket leakage.
+
+• Defensive Architecture & Data Pipelines: Built high-concurrency FastAPI microservices with constant-time single-key slot authentication (compare_digest), OWASP Top 10 for LLMs prompt-injection containment, and automated dataset pipelines integrating the Kaggle Datasets API with interactive prototype deployments on Hugging Face Spaces.
+
+My neurodivergence is my operational superpower: it grants me the ability to immerse deeply into complex systems, identify subtle boundary edge cases, and maintain uncompromising code quality and documentation hygiene. I thrive in structured, asynchronous, and documentation-driven environments where clear technical goals, rigorous testing, and continuous feedback drive high-impact results. Following my prior service as a state public servant (2013–2020), this engineering journey represents my true calling, driven by discipline, resilience, and an eagerness to learn from world-class peers.
+
+Google’s culture of psychological safety, cognitive diversity, and solving planetary-scale challenges resonates profoundly with my aspirations. I would be honored to bring my work ethic, architectural curiosity, and rapid assimilation capacity to your engineering teams.
+
+Thank you for your consideration, and I look forward to the opportunity to discuss how my technical projects and background can support Google’s innovative products.
+
+Sincerely,
+
+Marcio Krefta Fontella
+B.S. Candidate in Systems Analysis & Development (ADS) — ETEP University Center
+Florianópolis, SC, Brazil</textarea>
+    </div>
+
+    <!-- CARTA EM PORTUGUÊS -->
+    <div class="card card-full" style="margin-top: 14px;">
+      <div class="card-header-full">
+        <div>
+          <div class="card-label">Versão em Português (Para Leitura ou Vagas Locais)</div>
+          <div style="font-size:0.95rem; font-weight:600; color:var(--text);">Carta de Apresentação (Português)</div>
+        </div>
+        <button class="btn-copy btn-large" onclick="copyItem('letter-pt', this)">📋 COPIAR CARTA EM PORTUGUÊS</button>
+      </div>
+      <textarea class="text-area-box" id="letter-pt" readonly>Prezada Equipe de Seleção do Google,
+
+Apresento minha candidatura à vaga de Desenvolvedor de Sistemas de IA Júnior / Associado no Google através do Programa Afirmativo de Neurodiversidade e PcD. Como desenvolvedor no espectro neurodivergente, canalizei minha capacidade natural de hiperfoco, reconhecimento de padrões complexos e paixão por arquitetura de software para projetar e implementar sistemas práticos de IA generativa e agentes autônomos.
+
+Minha trajetória como desenvolvedor iniciou-se decisivamente em 30 de abril deste ano, quando adquiri meu primeiro computador dedicado à engenharia de software. Embora esteja no início formal de minha carreira na área, minha dedicação tem sido plena e disciplinada: nos últimos seis meses de imersão contínua, projetei, testei e realizei o merge de mais de 1.661 pull requests atômicos no GitHub (alcançando o reconhecimento máximo GitHub Pull Shark Gold x4, situando-me no top 1% global de velocidade de entrega), com commits 100% assinados criptograficamente via SSH-ED25519 e esteiras automatizadas de CI/CD.
+
+Minha atuação prática converge diretamente com o ecossistema do Google Cloud e Google Gemini:
+
+• Google Gemini & Arquitetura Multi-Agente: Prototipei e implementei orquestradores hierárquicos multi-agente baseados na API do Google Gemini (Pro e Flash) via Google AI Studio. Aplicando Context Caching dinâmico e armazenamento Cloudflare R2 zero-egress, reduzi o tempo de resposta (TTFT) em 73,2% e cortei o custo recorrente de tokens em mais de 80%.
+
+• Integração de Ferramentas (Model Context Protocol): Desenvolvi barramentos de comunicação Model Context Protocol (MCP JSON-RPC 2.0 stdio/SSE) conectando modelos Gemini a ferramentas nativas de sistema, sandboxes isoladas de execução (E2B) e banco analítico DuckDB, sem vazamento de sockets.
+
+• Cibersegurança Defensiva & Pipelines: Projetei microsserviços defensivos em FastAPI com autenticação por chave única em tempo constante (compare_digest), mitigação ativa a injeções de prompt segundo o OWASP Top 10 para LLMs, e automação de ingestão via Kaggle Datasets API com deploy de interfaces avaliativas no Hugging Face Spaces.
+
+Minha neurodiversidade é meu principal diferencial de engenharia: ela se expressa em uma capacidade singular de imersão analítica em sistemas complexos, atenção a detalhes de conformidade e segurança, e rigor extremo na escrita de código limpo e documentado. Produzo meus melhores resultados em ambientes estruturados, orientados a documentação e comunicação assíncrona, onde metas claras, testes rigorosos e feedback construtivo orientam o impacto técnico. Após um ciclo prévio no serviço público estadual (2013–2020), encontrei na engenharia de IA minha vocação definitiva, sustentada por disciplina, resiliência e constante vontade de evoluir.
+
+A cultura do Google de segurança psicológica, valorização de diferentes estilos cognitivos e solução de desafios planetários alinha-se profundamente com meus valores. Será uma honra imensa integrar minha ética de trabalho, curiosidade arquitetural e velocidade de aprendizado aos times de engenharia do Google.
+
+Agradeço imensamente pela consideração e coloco-me à disposição para detalhar meus projetos práticos e código-fonte.
+
+Atenciosamente,
+
+Marcio Krefta Fontella
+Graduando em Análise e Desenvolvimento de Sistemas (ADS) — Centro Universitário ETEP
+Florianópolis, SC, Brasil</textarea>
+    </div>
+
+    <!-- SEÇÃO 5: RESUMO PROFISSIONAL -->
+    <h2 class="section-title">📝 5. Resumo Profissional (Professional Summary)</h2>
+
+    <div class="card card-full">
+      <div class="card-header-full">
+        <div class="card-label">Summary em Inglês (Para bio ou campos curtos)</div>
+        <button class="btn-copy" onclick="copyItem('sum-en', this)">📋 Copiar Resumo (Inglês)</button>
+      </div>
+      <textarea class="text-area-box" id="sum-en" style="height: 90px;" readonly>Dedicated AI Systems Developer who started an intensive full-time engineering journey in April 2026, leveraging cognitive focus and disciplined daily development to merge over 1,661 atomic pull requests on GitHub (GitHub Pull Shark x4 — Top 1% velocity). Hands-on experience with the Google Gemini & Cloud Ecosystem (Google AI Studio, Gemini API with Context Caching, Cloud Run), Defensive Cybersecurity Hub (OWASP Top 10 for LLMs, ASVS 5.0, FastAPI single-key slot authentication & rotation), Cloudflare R2 zero-egress storage, Hugging Face Spaces & Kaggle Datasets, and Hierarchical Multi-Agent Orchestration (Supervisor pattern, Model Context Protocol MCP JSON-RPC 2.0). Enrolled in Systems Analysis & Development (ADS at ETEP), seeking an entry-level / associate engineering opportunity.</textarea>
+    </div>
+
+    <div class="card card-full" style="margin-top: 14px;">
+      <div class="card-header-full">
+        <div class="card-label">Resumo em Português</div>
+        <button class="btn-copy" onclick="copyItem('sum-pt', this)">📋 Copiar Resumo (Português)</button>
+      </div>
+      <textarea class="text-area-box" id="sum-pt" style="height: 90px;" readonly>Desenvolvedor de Sistemas de IA em transição e imersão iniciada em abril de 2026, aliando dedicação integral e rotina de desenvolvimento contínuo que resultou em mais de 1.661 pull requests mergeados no GitHub (reconhecimento máximo Pull Shark x4 — Top 1% global). Domínio prático de código no Ecossistema Google Gemini e Google Cloud (Google AI Studio, Context Caching, Cloud Run), Hub de Cibersegurança Defensiva (OWASP Top 10 para LLMs, ASVS 5.0, FastAPI com autenticação de uma chave por vez), Cloudflare R2 para armazenamento zero-egress, Hugging Face Spaces e Kaggle Datasets, e Orquestração Hierárquica Multi-Agente (Padrão Supervisor, Model Context Protocol MCP stdio/SSE). Graduando em ADS pela ETEP, em busca da primeira oportunidade profissional formal.</textarea>
+    </div>
+
+  </div>
+
+  <div id="toast" class="toast">
+    <span>✅</span> <span id="toast-msg">Texto copiado para a área de transferência!</span>
+  </div>
+
+  <script>
+    function copyItem(elementId, btnElement) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.value || el.innerText;
+
+      // 1. Tentar Clipboard API moderna
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          triggerSuccess(btnElement);
+        }).catch(err => {
+          fallbackCopy(text, btnElement);
+        });
+      } else {
+        fallbackCopy(text, btnElement);
+      }
+    }
+
+    function fallbackCopy(text, btnElement) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      textarea.style.top = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        triggerSuccess(btnElement);
+      } catch (err) {
+        alert("Erro ao copiar. Selecione o texto manualmente e aperte Ctrl+C.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function triggerSuccess(btnElement) {
+      const originalText = btnElement.innerHTML;
+      btnElement.innerHTML = "✅ Copiado!";
+      btnElement.style.backgroundColor = "#10B981";
+
+      const toast = document.getElementById("toast");
+      toast.style.display = "flex";
+
+      setTimeout(() => {
+        btnElement.innerHTML = originalText;
+        btnElement.style.backgroundColor = "";
+      }, 1800);
+
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
+

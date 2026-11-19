@@ -208,3 +208,4 @@ def cravar_skills() -> dict:
 
 if __name__ == "__main__":
     cravar_skills()
+

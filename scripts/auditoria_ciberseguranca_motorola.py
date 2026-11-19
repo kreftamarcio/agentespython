@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 🛡️ AUDITORIA FORENSE DE CIBERSEGURANÇA & DETECÇÃO DE INVASORES — ANDROID SOTA
 Executa no Motorola Edge 60 Neo via ADB:
@@ -13,23 +12,24 @@ Executa no Motorola Edge 60 Neo via ADB:
 8. Varredura de Aplicativos de Terceiros e Sideloads
 """
 
-import subprocess
-import json
 import re
-import os
-import duckdb
+import sys
+import subprocess
+from pathlib import Path
 from datetime import datetime
 
-TARGET_DEVICE = '192.168.0.71:37387'
-DB_PATH = '/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/data/clickup_lightspeed.duckdb'
+import duckdb
+
+HUB_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HUB_ROOT))
+
+from src.adb_utils import get_active_device, run_adb
+
+TARGET_DEVICE = get_active_device()
+DB_PATH = str(HUB_ROOT / 'data/clickup_lightspeed.duckdb')
 
 def adb(cmd_str: str) -> str:
-    full_cmd = ['adb', '-s', TARGET_DEVICE, 'shell'] + cmd_str.split()
-    try:
-        res = subprocess.run(full_cmd, capture_output=True, text=True, timeout=15)
-        return res.stdout.strip()
-    except Exception as e:
-        return f"Erro: {e}"
+    return run_adb(cmd_str, device=TARGET_DEVICE, timeout=20)
 
 def main():
     print("=" * 80)
@@ -38,7 +38,6 @@ def main():
     print("=" * 80)
 
     findings = []
-    quarantined = []
 
     # 1. SELinux & Integridade do Kernel
     print("\n[1/8] Verificando Integridade do Kernel e SELinux...")

@@ -19,19 +19,28 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 # Carregar variáveis de ambiente locais com override forçado
 load_dotenv(override=True)
 
+
 # ==============================================================================
 # 1. Configurações & Validação Estrita (Settings)
 # ==============================================================================
 class TankSettings(BaseSettings):
-    gemini_api_key: str = Field(default_factory=lambda: os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "")
-    default_model: str = Field(default_factory=lambda: os.getenv("DEFAULT_GEMINI_MODEL") or "gemini-3-flash-preview")
-    enable_caching: bool = Field(default_factory=lambda: os.getenv("ENABLE_CONTEXT_CACHING", "true").lower() == "true")
+    gemini_api_key: str = Field(
+        default_factory=lambda: os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
+    )
+    default_model: str = Field(
+        default_factory=lambda: os.getenv("DEFAULT_GEMINI_MODEL") or "gemini-3-flash-preview"
+    )
+    enable_caching: bool = Field(
+        default_factory=lambda: os.getenv("ENABLE_CONTEXT_CACHING", "true").lower() == "true"
+    )
     log_level: str = "INFO"
 
     class Config:
         extra = "ignore"
 
+
 settings = TankSettings()
+
 
 # ==============================================================================
 # 2. Ferramentas Táticas do Tanque (War Tools)
@@ -52,7 +61,7 @@ def stealth_scrape(url: str) -> str:
             include_links=True,
             include_formatting=True,
             output_format="markdown",
-            favor_precision=True
+            favor_precision=True,
         )
         return extracted or res.text[:2000]
     except Exception as e:
@@ -64,6 +73,7 @@ def sql_analyze(query: str) -> str:
     """Executa consultas analíticas SQL ultra-rápidas em memória usando DuckDB."""
     try:
         import duckdb
+
         logger.info(f"⚡ [DuckDB SQL] Executando query: {query}")
         rel = duckdb.query(query)
         if rel is None:
@@ -79,6 +89,7 @@ def selectolax_extract(html: str, selector: str) -> list[str]:
     """Parsing C Modest ultra-veloz para extração de nós via seletores CSS."""
     try:
         from selectolax.lexbor import LexborHTMLParser
+
         tree = LexborHTMLParser(html)
         nodes = tree.css(selector)
         return [n.text(strip=True) for n in nodes]
@@ -86,17 +97,19 @@ def selectolax_extract(html: str, selector: str) -> list[str]:
         logger.error(f"Falha no selectolax: {e}")
         return [f"Erro CSS: {str(e)}"]
 
+
 # ==============================================================================
 # 3. Motor Gemini Antigravity (GeminiTankEngine)
 # ==============================================================================
 T = TypeVar("T", bound=BaseModel)
+
 
 class GeminiTankEngine:
     """Orquestrador do Gemini Pro / Flash com suporte a tools, saídas tipadas e pool resiliente de chaves."""
 
     def __init__(self, api_key: str | None = None, model: str | None = None):
         self.model = model or settings.default_model
-        
+
         # Coletar todas as chaves disponíveis para rotação automática
         all_keys: list[str | None] = [api_key, settings.gemini_api_key]
         raw_keys_env = os.getenv("GEMINI_API_KEYS", "")
@@ -105,10 +118,7 @@ class GeminiTankEngine:
                 all_keys.append(k_item.strip())
         for i in range(1, 15):
             all_keys.append(os.getenv(f"GEMINI_API_KEY_{i}"))
-        all_keys.extend([
-            os.getenv("GEMINI_API_KEY_PRO"),
-            os.getenv("GOOGLE_API_KEY")
-        ])
+        all_keys.extend([os.getenv("GEMINI_API_KEY_PRO"), os.getenv("GOOGLE_API_KEY")])
         # Deduplicar preservando ordem e descartando valores vazios
         self.api_keys: list[str] = []
         for k in all_keys:
@@ -124,26 +134,33 @@ class GeminiTankEngine:
             os.environ["GOOGLE_API_KEY"] = current_k
             os.environ["GEMINI_API_KEY"] = current_k
         from google import genai
+
         self.client = genai.Client(api_key=current_k)
-        logger.success(f"🚀 GeminiTankEngine inicializado com pool de {len(self.api_keys)} chaves | Modelo: {self.model}")
+        logger.success(
+            f"🚀 GeminiTankEngine inicializado com pool de {len(self.api_keys)} chaves | Modelo: {self.model}"
+        )
 
     def _rotate_client(self):
         """Rotaciona para a próxima chave saudável no pool."""
         from google import genai
+
         if len(self.api_keys) > 1:
             self.current_key_idx = (self.current_key_idx + 1) % len(self.api_keys)
             next_key = self.api_keys[self.current_key_idx]
             os.environ["GOOGLE_API_KEY"] = next_key
             os.environ["GEMINI_API_KEY"] = next_key
             self.client = genai.Client(api_key=next_key)
-            logger.info(f"🔄 [Key Pool Failover] Rotacionando para chave index {self.current_key_idx} ({next_key[:12]}...)")
+            logger.info(
+                f"🔄 [Key Pool Failover] Rotacionando para chave index {self.current_key_idx} ({next_key[:12]}...)"
+            )
 
     def ask(self, prompt: str, system_instruction: str | None = None) -> str:
         """Gera resposta rápida com streaming e resiliência via rotação multi-chave."""
         from google.genai import types
 
         config = types.GenerateContentConfig(
-            system_instruction=system_instruction or "Você é um assistente sênior de engenharia de software e IA. Responda em Português Brasileiro (PT-BR) com alta densidade técnica.",
+            system_instruction=system_instruction
+            or "Você é um assistente sênior de engenharia de software e IA. Responda em Português Brasileiro (PT-BR) com alta densidade técnica.",
             temperature=0.2,
         )
 
@@ -158,21 +175,18 @@ class GeminiTankEngine:
                 return response.text or ""
             except Exception as e:
                 last_err = e
-                logger.warning(f"⚠️ Tentativa {attempt + 1} falhou com a chave atual: {e}. Acionando failover...")
+                logger.warning(
+                    f"⚠️ Tentativa {attempt + 1} falhou com a chave atual: {e}. Acionando failover..."
+                )
                 self._rotate_client()
 
         raise RuntimeError(f"Todas as chaves do pool falharam: {last_err}")
 
     @retry(
-        stop=stop_after_attempt(3),
-        wait=wait_exponential(multiplier=1, min=2, max=10),
-        reraise=True
+        stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10), reraise=True
     )
     def ask_structured(
-        self,
-        prompt: str,
-        schema: type[T],
-        system_instruction: str | None = None
+        self, prompt: str, schema: type[T], system_instruction: str | None = None
     ) -> T:
         """Retorna saídas estruturadas garantidas via Pydantic Schema."""
         from google.genai import types
@@ -209,4 +223,3 @@ class GeminiTankEngine:
             config=config,
         )
         return response.text or ""
-

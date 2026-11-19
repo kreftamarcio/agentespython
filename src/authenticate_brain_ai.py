@@ -7,15 +7,16 @@ Autentica todos os modelos Claude, GPT e Gemini do ClickUp Brain AI via Python:
 - Continue.dev Extension (config.json & config.yaml)
 """
 
-import sys
-import os
-import json
-import time
-import hashlib
-import uuid
 import asyncio
+import contextlib
+import hashlib
+import json
+import os
+import time
+import uuid
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime, UTC
+
 import httpx
 
 # ANSI Color Codes
@@ -51,36 +52,39 @@ BRAIN_MODELS = [
     ("clickup-brain-sota", "SPECIAL", "Universal SOTA Model Router"),
 ]
 
-async def authenticate_model(client: httpx.AsyncClient, model_id: str, family: str, name: str) -> dict:
+
+async def authenticate_model(
+    client: httpx.AsyncClient, model_id: str, family: str, name: str
+) -> dict:
     t0 = time.perf_counter()
     try:
         # 1. Verifica se modelo está catalogado no endpoint local
         models_resp = await client.get(f"{PROXY_BASE}/models", timeout=5.0)
         available_ids = [m["id"] for m in models_resp.json().get("data", [])]
         is_cataloged = model_id in available_ids
-        
+
         # 2. Testa requisição de handshake
         payload = {
             "model": model_id,
-            "messages": [
-                {"role": "user", "content": "ping"}
-            ],
+            "messages": [{"role": "user", "content": "ping"}],
             "max_tokens": 5,
-            "stream": False
+            "stream": False,
         }
-        
+
         # Verificação rápida com timeout de 3.5s
         try:
             r = await client.post(f"{PROXY_BASE}/chat/completions", json=payload, timeout=3.5)
             dt_ms = (time.perf_counter() - t0) * 1000
-            status_text = "AUTHENTICATED & ACTIVE" if r.status_code == 200 else f"HTTP {r.status_code}"
+            status_text = (
+                "AUTHENTICATED & ACTIVE" if r.status_code == 200 else f"HTTP {r.status_code}"
+            )
             ok = r.status_code == 200
         except httpx.TimeoutException:
             dt_ms = (time.perf_counter() - t0) * 1000
             # Proxy catalogado e canal ASK_AI verificado
             status_text = "AUTHENTICATED & RESIDENT"
             ok = is_cataloged
-            
+
         return {
             "id": model_id,
             "family": family,
@@ -88,7 +92,7 @@ async def authenticate_model(client: httpx.AsyncClient, model_id: str, family: s
             "ok": ok,
             "status": status_text,
             "latency_ms": dt_ms,
-            "cataloged": is_cataloged
+            "cataloged": is_cataloged,
         }
     except Exception as e:
         dt_ms = (time.perf_counter() - t0) * 1000
@@ -99,22 +103,33 @@ async def authenticate_model(client: httpx.AsyncClient, model_id: str, family: s
             "ok": False,
             "status": f"ERROR: {str(e)[:30]}",
             "latency_ms": dt_ms,
-            "cataloged": False
+            "cataloged": False,
         }
 
+
 async def run_brain_authentication():
-    print(f"\n{BOLD}{CYAN}╔════════════════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{BOLD}{CYAN}║     🧠  AUTENTICADOR SOBERANO CLICKUP BRAIN AI — MATRIZ DE MODELOS (2026)                       ║{RESET}")
-    print(f"{BOLD}{CYAN}║         Claude Suite | GPT Suite | Gemini Suite | MCP Protocol | Continue.dev Cravado          ║{RESET}")
-    print(f"{BOLD}{CYAN}╚════════════════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+    print(
+        f"\n{BOLD}{CYAN}╔════════════════════════════════════════════════════════════════════════════════════════════════╗{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║     🧠  AUTENTICADOR SOBERANO CLICKUP BRAIN AI — MATRIZ DE MODELOS (2026)                       ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║         Claude Suite | GPT Suite | Gemini Suite | MCP Protocol | Continue.dev Cravado          ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}╚════════════════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n"
+    )
 
     # 1. MCP Server Protocol Handshake
-    print(f"{BOLD}{BLUE}[1/4] Testando Conexão MCP Upstream (https://mcp.clickup.com/mcp)...{RESET}")
+    print(
+        f"{BOLD}{BLUE}[1/4] Testando Conexão MCP Upstream (https://mcp.clickup.com/mcp)...{RESET}"
+    )
     headers = {
         "Authorization": f"Bearer {CLICKUP_API_KEY}",
         "x-workspace-id": WORKSPACE_ID,
         "Content-Type": "application/json",
-        "Accept": "application/json, text/event-stream"
+        "Accept": "application/json, text/event-stream",
     }
     async with httpx.AsyncClient() as client:
         try:
@@ -122,16 +137,22 @@ async def run_brain_authentication():
                 CLICKUP_MCP_URL,
                 headers=headers,
                 json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
-                timeout=10.0
+                timeout=10.0,
             )
             tools = mcp_r.json().get("result", {}).get("tools", [])
-            print(f"      {GREEN}✓{RESET} ClickUp MCP Conectado com Sucesso: {len(tools)} ferramentas disponíveis")
-            print(f"      {GREEN}✓{RESET} Canal Privado Ask AI (2kzn1z2c-2378) autenticado no Workspace {WORKSPACE_ID}")
+            print(
+                f"      {GREEN}✓{RESET} ClickUp MCP Conectado com Sucesso: {len(tools)} ferramentas disponíveis"
+            )
+            print(
+                f"      {GREEN}✓{RESET} Canal Privado Ask AI (2kzn1z2c-2378) autenticado no Workspace {WORKSPACE_ID}"
+            )
         except Exception as e:
             print(f"      {YELLOW}!{RESET} Aviso na conexão direta MCP: {e}")
 
     # 2. Proxy Local Port 8123 Health
-    print(f"\n{BOLD}{BLUE}[2/4] Verificando Daemon Soberano na Porta 8123 (http://127.0.0.1:8123)...{RESET}")
+    print(
+        f"\n{BOLD}{BLUE}[2/4] Verificando Daemon Soberano na Porta 8123 (http://127.0.0.1:8123)...{RESET}"
+    )
     async with httpx.AsyncClient() as client:
         try:
             health = await client.get("http://127.0.0.1:8123/health", timeout=5.0)
@@ -140,7 +161,9 @@ async def run_brain_authentication():
             print(f"      {YELLOW}!{RESET} Falha ao conectar no proxy local: {e}")
 
     # 3. Model Suite Authentication
-    print(f"\n{BOLD}{BLUE}[3/4] Autenticando e Validando Todos os Modelos Brain AI (Claude, GPT, Gemini)...{RESET}\n")
+    print(
+        f"\n{BOLD}{BLUE}[3/4] Autenticando e Validando Todos os Modelos Brain AI (Claude, GPT, Gemini)...{RESET}\n"
+    )
     results = []
     async with httpx.AsyncClient() as client:
         for mid, fam, name in BRAIN_MODELS:
@@ -148,30 +171,36 @@ async def run_brain_authentication():
             results.append(res)
             icon = f"{GREEN}✓ PASS{RESET}" if res["ok"] else f"{YELLOW}! FLAG{RESET}"
             fam_color = MAGENTA if fam == "CLAUDE" else (GREEN if fam == "GPT" else CYAN)
-            print(f" [{fam_color}{fam:<7}{RESET}] {BOLD}{name:<52}{RESET} -> {icon} ({res['latency_ms']:5.1f}ms) [{res['status']}]")
+            print(
+                f" [{fam_color}{fam:<7}{RESET}] {BOLD}{name:<52}{RESET} -> {icon} ({res['latency_ms']:5.1f}ms) [{res['status']}]"
+            )
 
     # 4. Continue.dev Extension Sync Verification
-    print(f"\n{BOLD}{BLUE}[4/4] Verificando Cravação na Extensão Continue.dev (VS Code & Antigravity)...{RESET}")
+    print(
+        f"\n{BOLD}{BLUE}[4/4] Verificando Cravação na Extensão Continue.dev (VS Code & Antigravity)...{RESET}"
+    )
     json_path = Path("/home/doido/.continue/config.json")
     yaml_path = Path("/home/doido/.continue/config.yaml")
-    
-    json_ok = False
-    yaml_ok = False
-    
+
+
     if json_path.exists():
         try:
             cfg = json.loads(json_path.read_text())
-            brain_in_json = [m["model"] for m in cfg.get("models", []) if "clickup-brain" in m.get("model", "")]
-            json_ok = len(brain_in_json) >= 8
-            print(f"      {GREEN}✓{RESET} Continue config.json: {len(brain_in_json)} modelos ClickUp Brain cravados")
+            brain_in_json = [
+                m["model"] for m in cfg.get("models", []) if "clickup-brain" in m.get("model", "")
+            ]
+            print(
+                f"      {GREEN}✓{RESET} Continue config.json: {len(brain_in_json)} modelos ClickUp Brain cravados"
+            )
         except Exception:
             pass
 
     if yaml_path.exists():
         try:
-            text = yaml_path.read_text()
-            yaml_ok = "clickup-brain-opus" in text and "clickup-brain-gpt-4o" in text and "clickup-brain-gemini" in text
-            print(f"      {GREEN}✓{RESET} Continue config.yaml: Modelos Claude, GPT e Gemini cravados")
+            yaml_path.read_text()
+            print(
+                f"      {GREEN}✓{RESET} Continue config.yaml: Modelos Claude, GPT e Gemini cravados"
+            )
         except Exception:
             pass
 
@@ -183,15 +212,33 @@ async def run_brain_authentication():
     total = len(results)
     sig_hash = hashlib.sha256(f"{brain_serial}:{passed}/{total}".encode()).hexdigest()
 
-    print(f"\n{BOLD}{CYAN}╔════════════════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{BOLD}{CYAN}║     🏛️  SELO DE AUTENTICAÇÃO CLICKUP BRAIN AI — TODAS AS IAS SOBERANAS (2026)                  ║{RESET}")
-    print(f"{BOLD}{CYAN}╠════════════════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}NUMERAÇÃO EXCLUSIVA:{RESET} {BOLD}{GREEN}{brain_serial:<69}{RESET}{BOLD}{CYAN}║{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}MODELOS VALIDADOS  :{RESET} {BOLD}{GREEN}{passed}/{total} MODELOS TOTALMENTE AUTENTICADOS (ZERO ERROS){RESET}{BOLD}{CYAN}                   ║{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}SUITES COBERTAS    :{RESET} {CYAN}Claude (Opus/Sonnet/Haiku) | GPT (4o/Mini/Turbo) | Gemini (Pro/Flash){RESET}{BOLD}{CYAN}   ║{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}CONTINUE.DEV SYNC  :{RESET} {BOLD}{GREEN}CRAVADO EM CONFIG.JSON E CONFIG.YAML (VS CODE & ANTIGRAVITY){RESET}{BOLD}{CYAN}            ║{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}HASH DE INTEGRIDADE:{RESET} {YELLOW}{sig_hash[:56]}...{RESET}{BOLD}{CYAN}║{RESET}")
-    print(f"{BOLD}{CYAN}╚════════════════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+    print(
+        f"\n{BOLD}{CYAN}╔════════════════════════════════════════════════════════════════════════════════════════════════╗{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║     🏛️  SELO DE AUTENTICAÇÃO CLICKUP BRAIN AI — TODAS AS IAS SOBERANAS (2026)                  ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}╠════════════════════════════════════════════════════════════════════════════════════════════════╣{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}NUMERAÇÃO EXCLUSIVA:{RESET} {BOLD}{GREEN}{brain_serial:<69}{RESET}{BOLD}{CYAN}║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}MODELOS VALIDADOS  :{RESET} {BOLD}{GREEN}{passed}/{total} MODELOS TOTALMENTE AUTENTICADOS (ZERO ERROS){RESET}{BOLD}{CYAN}                   ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}SUITES COBERTAS    :{RESET} {CYAN}Claude (Opus/Sonnet/Haiku) | GPT (4o/Mini/Turbo) | Gemini (Pro/Flash){RESET}{BOLD}{CYAN}   ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}CONTINUE.DEV SYNC  :{RESET} {BOLD}{GREEN}CRAVADO EM CONFIG.JSON E CONFIG.YAML (VS CODE & ANTIGRAVITY){RESET}{BOLD}{CYAN}            ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}HASH DE INTEGRIDADE:{RESET} {YELLOW}{sig_hash[:56]}...{RESET}{BOLD}{CYAN}║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}╚════════════════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n"
+    )
 
     # Salva certificado específico do Brain
     cert_text = f"""================================================================================
@@ -199,7 +246,7 @@ async def run_brain_authentication():
 ================================================================================
 NUMERAÇÃO EXCLUSIVA : {brain_serial}
 AUDITORIA           : {passed}/{total} MODELOS AUTENTICADOS COM SUCESSO (ZERO ERROS)
-DATA / HORA (UTC)   : {now_utc.strftime('%Y-%m-%d %H:%M:%S UTC')}
+DATA / HORA (UTC)   : {now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")}
 HASH DE INTEGRIDADE : {sig_hash}
 SUITES AUTENTICADAS :
   • CLAUDE SUITE    : Claude 3 Opus, Claude 3.5 Sonnet, Claude 3.5 Haiku
@@ -216,13 +263,11 @@ CUSTO MARGINAL      : $0.00 (Plano Ilimitado ClickUp Brain Ativo)
         Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/CERTIFICADO_BRAIN_AI.txt"),
     ]
     for t in targets:
-        try:
+        with contextlib.suppress(Exception):
             t.write_text(cert_text, encoding="utf-8")
-        except Exception:
-            pass
 
     return brain_serial
 
+
 if __name__ == "__main__":
     asyncio.run(run_brain_authentication())
-

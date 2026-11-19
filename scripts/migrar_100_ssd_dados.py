@@ -28,7 +28,7 @@ DADOS_OFFLOAD = Path("/media/doido/DADOS/05_SSD_OFFLOAD")
 DADOS_BACKUPS = Path("/media/doido/DADOS/05_SSD_BACKUPS")
 
 
-def get_df_status() -> Dict[str, Any]:
+def get_df_status() -> dict[str, Any]:
     """Obtém estatísticas de espaço do SSD 120GB (/) e SSD 500GB (/media/doido/DADOS)."""
     res = {}
     for mount in ["/", "/media/doido/DADOS"]:
@@ -49,7 +49,7 @@ def get_df_status() -> Dict[str, Any]:
     return res
 
 
-def migrate_directory(src_path: Path, dst_path: Path, label: str) -> Dict[str, Any]:
+def migrate_directory(src_path: Path, dst_path: Path, label: str) -> dict[str, Any]:
     """Copia cirurgicamente src_path para dst_path via rsync, valida e cria link simbólico atômico."""
     result = {"label": label, "src": str(src_path), "dst": str(dst_path), "status": "UNKNOWN"}
 
@@ -86,7 +86,7 @@ def migrate_directory(src_path: Path, dst_path: Path, label: str) -> Dict[str, A
     # 2. Validar que o destino existe e tem conteúdo
     if not dst_path.exists() or not any(dst_path.iterdir()):
         result["status"] = "ERROR_DESTINATION_EMPTY"
-        print(f"    [!] Falha de validação: destino está vazio ou inexistente.")
+        print("    [!] Falha de validação: destino está vazio ou inexistente.")
         return result
 
     # 3. Mover o original para backup temporário e criar link simbólico
@@ -99,7 +99,7 @@ def migrate_directory(src_path: Path, dst_path: Path, label: str) -> Dict[str, A
         print(f"    -> Link simbólico criado: {src_path} -> {dst_path}")
 
         # 4. Remover o backup temporário do SSD 120GB para liberar espaço
-        print(f"    -> Purgando dados antigos no SSD 120GB...")
+        print("    -> Purgando dados antigos no SSD 120GB...")
         subprocess.run(["rm", "-rf", str(temp_backup)], check=True)
         result["status"] = "SUCCESS_MIGRATED_AND_LINKED"
         result["elapsed_s"] = elapsed

@@ -25,9 +25,9 @@ echo "⚡ [TURBO BASH] 2. Otimizando túnel e estação Cloudflare mais rápida.
 # Assegurar Cloudflare WARP conectado
 warp-cli connect 2>/dev/null || true
 
-# Injetar parâmetros de ultra-baixa latência no kernel
-if [[ -f "/etc/sysctl.d/99-hyper-turbo.conf" ]]; then
-    sudo sysctl -p /etc/sysctl.d/99-hyper-turbo.conf >/dev/null 2>&1 || true
+# Aplicar Autoridade Mestre Única (BBR+FQ+ECMP sem sobrescrever vm.swappiness=135)
+if [[ -f "/etc/sysctl.d/999-workstation-master.conf" ]]; then
+    sudo sysctl -p /etc/sysctl.d/999-workstation-master.conf >/dev/null 2>&1 || true
 fi
 
 # RPS nas 12 threads da CPU (mask fff) para Cabo e Wi-Fi
@@ -48,8 +48,7 @@ sudo ip route replace default scope global \
   nexthop via 192.168.0.1 dev wlan0 weight 1 2>/dev/null || true
 
 echo "⚡ [TURBO BASH] 3. Sincronizando autenticações nas 2 IDEs (VS Code & Antigravity)..."
-# Sincronizar VS Code (.vscode/mcp.json e Continue.dev)
-uv run python scripts/sync_continue_auth.py >/dev/null 2>&1 || true
+# Sincronizar VS Code (.vscode/mcp.json)
 
 # Sincronizar Antigravity IDE (mcp_config.json)
 python3 -c "
@@ -74,6 +73,9 @@ for path in ['/home/doido/.gemini/antigravity/mcp_config.json', '/home/doido/.ge
     except Exception:
         pass
 " 2>/dev/null || true
+
+echo "⚡ [TURBO BASH] 3.1. Validando e higienizando hub de IA /agentespython v3.0 (Diretor Geral L9 & 322 Skills)..."
+"$HUB_DIR/bin/agentespython" --sweep 2>/dev/null || true
 
 echo "⚡ [TURBO BASH] 4. Executando auditoria soberana dos 20 subsistemas e emitindo selo..."
 exec uv run python -m src.turbo_bash_engine "$@"

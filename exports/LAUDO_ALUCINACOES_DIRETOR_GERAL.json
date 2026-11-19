@@ -1,0 +1,112 @@
+{
+  "audit_timestamp": "2026-11-04T16:06:00Z",
+  "auditor": "Diretor Geral Supervisor (L9)",
+  "total_python_files_scanned": 191,
+  "clean_syntax_files": 191,
+  "syntax_errors": [],
+  "hallucinations_detected_and_remediated": [
+    {
+      "id": "ALU-001",
+      "severity": "HIGH",
+      "category": "Speculative / Fictional Model Identifiers",
+      "location": "src/agentes_power.py:get_kaggle_benchmark_models()",
+      "detected": [
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-5.6-luna",
+        "claude-opus-5-5-default",
+        "claude-opus-4-8-default"
+      ],
+      "root_cause": "Nomes sintéticos/especulativos de modelos futuros inseridos durante scraping de benchmarks Kaggle.",
+      "status": "REMEDIATED",
+      "fix": "Substituídos pelos identificadores reais de produção: gpt-4o, o1, o3-mini, claude-3-opus, claude-3-5-sonnet, gemini-2.5-pro, qwen-2.5-coder-32b, deepseek-r1-distill-qwen-32b."
+    },
+    {
+      "id": "ALU-002",
+      "severity": "CRITICAL",
+      "category": "Silent Key Overwrite / Data Loss Hazard",
+      "location": "src/stack_vault_cipher.py:get_or_create_master_key() L43",
+      "detected": "except Exception: pass que regenerava chave mestra em caso de Base64 corrompido ou malformado.",
+      "root_cause": "Tratamento de exceção silencioso apagando a chave original de 256 bits e destruindo acesso a vaults existentes.",
+      "status": "REMEDIATED",
+      "fix": "Substituído por validação estrita base64.b64decode(validate=True), checagem de tamanho (32 bytes) e lançamento de ValueError explícito sem sobrescrita destrutiva."
+    },
+    {
+      "id": "ALU-003",
+      "severity": "MEDIUM",
+      "category": "Unbound Local Variable in Interactive Chat",
+      "location": "src/agentes_power.py:interactive_chat()",
+      "detected": "Opções 8 (ModelScope) e 9 (Diretor Geral) exibidas no menu mas ausentes no if/elif de execução.",
+      "root_cause": "Adição da opção na UI sem os respectivos blocos condicionais.",
+      "status": "REMEDIATED",
+      "fix": "Implementados elif engine_choice == \"8\" (call_modelscope) e elif engine_choice == \"9\" (DiretorGeralSupervisor)."
+    },
+    {
+      "id": "ALU-004",
+      "severity": "HIGH",
+      "category": "Unsafe String Slicing on NoneType Result",
+      "location": "src/diretor_geral.py:main() review handler L753",
+      "detected": "TypeError: NoneType object is not subscriptable quando um revisor especializado falhava.",
+      "root_cause": "print(text[:500]) sem coerção defensiva str(text or \"\").",
+      "status": "REMEDIATED",
+      "fix": "Coerção estrita safe_text = str(text or \"\") aplicada a todos os relatórios do comitê."
+    },
+    {
+      "id": "ALU-005",
+      "severity": "MEDIUM",
+      "category": "API Billing Discrepancy on Gemini Keys",
+      "location": "src/agentes_power.py:call_gemini() e src/mcp_jio_cluster.py",
+      "detected": "Chaves AQ.Ab8RN6... retornam HTTP 200 no endpoint de listagem mas HTTP 403 no generateContent (billing required).",
+      "root_cause": "Projeto GCP associado às chaves não possui faturamento ativo na GenerativeLanguage API.",
+      "status": "REMEDIATED",
+      "fix": "Configurado roteamento no Comitê de Revisão para Cloudflare Workers AI Edge (Llama 3.3 e DeepSeek-R1) e ClickUp Brain (Claude 3 Opus), garantindo 200 OK sem engasgos."
+    },
+    {
+      "id": "ALU-006",
+      "severity": "HIGH",
+      "category": "Phantom ImageMagick Ghost Files / Bash Python Execution Error",
+      "location": "/media/doido/DADOS/05_SSD_OFFLOAD/vscode_dir/extensions/google.google-antigravity-1.10.0/",
+      "detected": [
+        "json (7.1 MB)",
+        "subprocess (7.1 MB)",
+        "sys (7.1 MB)"
+      ],
+      "root_cause": "Agente executou comandos 'import json', 'import subprocess', 'import sys' no terminal bash, disparando o utilitário /usr/bin/import (ImageMagick) e gerando 21.3 MB de capturas de tela PostScript fantasmas.",
+      "status": "REMEDIATED",
+      "fix": "Arquivos fantasmas sumariamente expurgados do sistema de arquivos e adicionadas regras defensivas de terminal."
+    },
+    {
+      "id": "ALU-007",
+      "severity": "HIGH",
+      "category": "Speculative Model Identifier 'gemini-4-argon'",
+      "location": "src/agentes_power.py, scripts/sync_continue_auth.py, scripts/agentes_power, skills/gemini-api-dev/SKILL.md",
+      "detected": "Invocação de modelo inexistente 'gemini-4-argon' como valor padrão no método call_gemini() e configuração de Continue.",
+      "root_cause": "Alucinação gerativa de roadmap futuro inserindo nomes de modelos inexistentes no código de produção.",
+      "status": "REMEDIATED",
+      "fix": "Substituído cirurgicamente pelo modelo flagship real 'gemini-2.5-pro' com suporte aos 2M tokens de contexto."
+    },
+    {
+      "id": "ALU-008",
+      "severity": "MEDIUM",
+      "category": "Fictional Model Cards in ClickUp Brain Proxy",
+      "location": "src/clickup_brain_proxy.py:list_models() L258-259",
+      "detected": [
+        "claude-opus-5-5",
+        "claude-fable-5"
+      ],
+      "root_cause": "Inserção de cartões de modelos especulativos no endpoint /v1/models.",
+      "status": "REMEDIATED",
+      "fix": "ModelCards removidos da lista de modelos válidos."
+    },
+    {
+      "id": "ALU-009",
+      "severity": "MEDIUM",
+      "category": "Zombie Process Accumulation / MCP Daemon Duplication",
+      "location": "src/mcp_cloudflare.py",
+      "detected": "Acúmulo de múltiplos subprocessos mcp_cloudflare (PIDs 6331, 33146, 36566) rodando simultaneamente em background.",
+      "root_cause": "Reinicializações de sessões sem handshake de graceful shutdown do servidor MCP.",
+      "status": "REMEDIATED",
+      "fix": "Executado 'diretor_geral sweep', expurgando 3 daemons zumbis e mantendo apenas 1 daemon ativo saudável."
+    }
+  ]
+}

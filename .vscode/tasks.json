@@ -44,6 +44,42 @@
         "reveal": "always",
         "panel": "new"
       }
+    },
+    {
+      "label": "⚡ agentespython: Telemetria & Status Global",
+      "type": "shell",
+      "command": "agentespython --stats",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "🛡️ agentespython: Auditoria em Tempo Real (200 OK)",
+      "type": "shell",
+      "command": "agentespython --audit",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "🔬 agentespython: Revisão AST L9 do Arquivo Ativo",
+      "type": "shell",
+      "command": "agentespython --review \"${file}\"",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "🎓 agentespython: Masterclass Copilot VS Code Custo R$ 0,00",
+      "type": "shell",
+      "command": "agentespython --masterclass copilot",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
     }
   ]
 }

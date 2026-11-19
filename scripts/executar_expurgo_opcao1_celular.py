@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 🧹 MOTOR DE EXPURGO SEGURO & DEDUPLICAÇÃO ATÔMICA — OPÇÃO 1
 Executa no Motorola Edge 60 Neo via ADB Wi-Fi:
@@ -7,17 +6,23 @@ Executa no Motorola Edge 60 Neo via ADB Wi-Fi:
 2. Deduplicação Cirúrgica de Arquivos Clonados em /sdcard/Download (mantendo originais)
 """
 
-import subprocess
-import time
-import sys
 import os
 import re
-import duckdb
+import sys
+import subprocess
+from pathlib import Path
 from collections import defaultdict
 from datetime import datetime
 
-TARGET_DEVICE = '192.168.0.71:37387'
-DB_PATH = '/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/data/clickup_lightspeed.duckdb'
+import duckdb
+
+HUB_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HUB_ROOT))
+
+from src.adb_utils import get_active_device, run_adb
+
+TARGET_DEVICE = get_active_device()
+DB_PATH = str(HUB_ROOT / 'data/clickup_lightspeed.duckdb')
 
 TARGET_PACKAGES = [
     ("Instagram", "com.instagram.android"),
@@ -37,12 +42,7 @@ TARGET_PACKAGES = [
 ]
 
 def adb_shell(cmd_str: str) -> str:
-    full_cmd = ['adb', '-s', TARGET_DEVICE, 'shell'] + cmd_str.split()
-    try:
-        res = subprocess.run(full_cmd, capture_output=True, text=True, timeout=20)
-        return res.stdout.strip()
-    except Exception as e:
-        return f"Erro: {e}"
+    return run_adb(cmd_str, device=TARGET_DEVICE, timeout=25)
 
 def get_diskstats_cache():
     out = adb_shell("dumpsys diskstats")
@@ -76,8 +76,8 @@ def main():
         print("✓ [LIMPO]")
         
     final_cache = get_diskstats_cache()
-    recovered_cache = max(0, initial_cache - final_cache)
-    print(f"[✓] Caches dos aplicativos liberados com sucesso!")
+    max(0, initial_cache - final_cache)
+    print("[✓] Caches dos aplicativos liberados com sucesso!")
 
     # --------------------------------------------------------------------------
     # 2. DEDUPLICAÇÃO CIRÚRGICA DE ARQUIVOS EM /sdcard/Download
@@ -129,8 +129,8 @@ def main():
             if original and clones:
                 for c in clones:
                     # Exclusão segura da cópia clonada via ADB
-                    escaped_c = c.replace('"', '\\"').replace('$', '\\$').replace(' ', '\\ ')
-                    del_res = adb_shell(f"rm -f \"{c}\"")
+                    c.replace('"', '\\"').replace('$', '\\$').replace(' ', '\\ ')
+                    adb_shell(f"rm -f \"{c}\"")
                     deleted_duplicates.append((c, size, original))
                     total_bytes_dedup += size
                     print(f"  [-] Clone Removido: {os.path.basename(c)} ({size / (1024**2):.2f} MB)")

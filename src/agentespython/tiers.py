@@ -11,10 +11,7 @@ Unifica as capacidades de:
 
 from __future__ import annotations
 
-import asyncio
-import os
 import time
-from typing import Any, Dict, List, Optional
 from dataclasses import dataclass
 
 
@@ -26,7 +23,7 @@ class TierResult:
     content: str
     latency_ms: float
     success: bool
-    error: Optional[str] = None
+    error: str | None = None
 
 
 class AgentesTier1:
@@ -35,7 +32,7 @@ class AgentesTier1:
     def __init__(self, timeout: float = 40.0) -> None:
         self.timeout = timeout
 
-    async def execute(self, prompt: str, system: Optional[str] = None, engine: str = "deepseek_r1") -> TierResult:
+    async def execute(self, prompt: str, system: str | None = None, engine: str = "deepseek_r1") -> TierResult:
         t0 = time.perf_counter()
         try:
             from agentes_power import AgentesPowerOrchestrator
@@ -80,7 +77,7 @@ class AgentesTier2:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
 
-    async def execute(self, prompt: str, system: Optional[str] = None, engine: str = "groq") -> TierResult:
+    async def execute(self, prompt: str, system: str | None = None, engine: str = "groq") -> TierResult:
         t0 = time.perf_counter()
         try:
             from agentes_power import AgentesPowerOrchestrator
@@ -125,7 +122,7 @@ class AgentesTier3:
     def __init__(self, timeout: float = 35.0) -> None:
         self.timeout = timeout
 
-    async def execute(self, prompt: str, system: Optional[str] = None, engine: str = "modelscope") -> TierResult:
+    async def execute(self, prompt: str, system: str | None = None, engine: str = "modelscope") -> TierResult:
         t0 = time.perf_counter()
         try:
             from agentes_power import AgentesPowerOrchestrator

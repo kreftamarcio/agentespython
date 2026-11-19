@@ -73,3 +73,4 @@
    - Garbage collection e wear-leveling de ambos os controladores restaurados para pico de throughput.
 7. **Homologação Integral de 100% dos Motores de IA**:
    - Executado `agentespython --audit`: todos os 18 endpoints ativos retornaram status **✅ 200 OK**.
+

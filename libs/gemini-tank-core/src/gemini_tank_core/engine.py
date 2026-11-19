@@ -6,6 +6,7 @@ from collections.abc import AsyncGenerator
 from typing import TypeVar
 
 from dotenv import load_dotenv
+
 load_dotenv(override=True)
 
 import httpx

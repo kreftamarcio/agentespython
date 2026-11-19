@@ -9,11 +9,12 @@ Direct access to RapidAPI endpoints powered by authenticated account:
 Communicates via standard JSON-RPC 2.0 over stdio.
 """
 
-import sys
 import json
-import urllib.request
+import os
+import sys
 import urllib.parse
-from typing import Any, Dict, Optional
+import urllib.request
+from typing import Any
 
 RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY", "")
 
@@ -21,10 +22,10 @@ def execute_rapidapi_request(
     host: str,
     path: str,
     method: str = "GET",
-    params: Optional[Dict[str, Any]] = None,
-    body: Optional[Dict[str, Any]] = None,
+    params: dict[str, Any] | None = None,
+    body: dict[str, Any] | None = None,
     timeout: float = 25.0
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     url = f"https://{host.strip()}{path.strip()}"
     if params:
         clean_params = {k: v for k, v in params.items() if v is not None}
@@ -56,7 +57,7 @@ def search_jobs(
     num_pages: int = 1,
     date_posted: str = "3days",
     country: str = "us",
-    cursor: Optional[str] = None
+    cursor: str | None = None
 ) -> str:
     params = {
         "query": query,
@@ -121,7 +122,7 @@ def estimated_salary(job_title: str, location: str = "United States") -> str:
     except Exception as e:
         return f"Erro ao estimar salário: {e}"
 
-def universal_call(host: str, path: str, method: str = "GET", params: Optional[Dict[str, Any]] = None, body: Optional[Dict[str, Any]] = None) -> str:
+def universal_call(host: str, path: str, method: str = "GET", params: dict[str, Any] | None = None, body: dict[str, Any] | None = None) -> str:
     try:
         res = execute_rapidapi_request(host=host, path=path, method=method, params=params, body=body)
         return json.dumps(res, indent=2, ensure_ascii=False)

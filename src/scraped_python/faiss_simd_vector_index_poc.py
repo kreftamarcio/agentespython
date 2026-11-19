@@ -11,7 +11,6 @@ from __future__ import annotations
 import math
 import random
 import time
-from typing import List, Tuple
 
 
 class DenseVectorIndexFlat:
@@ -19,15 +18,17 @@ class DenseVectorIndexFlat:
 
     def __init__(self, dimension: int):
         self.dimension = dimension
-        self.vectors: List[List[float]] = []
-        self.ids: List[int] = []
+        self.vectors: list[list[float]] = []
+        self.ids: list[int] = []
 
-    def add(self, vector_id: int, vector: List[float]):
-        assert len(vector) == self.dimension, f"Dimensão incompatível: {len(vector)} != {self.dimension}"
+    def add(self, vector_id: int, vector: list[float]):
+        assert len(vector) == self.dimension, (
+            f"Dimensão incompatível: {len(vector)} != {self.dimension}"
+        )
         self.vectors.append(vector)
         self.ids.append(vector_id)
 
-    def search_l2(self, query: List[float], top_k: int = 5) -> List[Tuple[int, float]]:
+    def search_l2(self, query: list[float], top_k: int = 5) -> list[tuple[int, float]]:
         """Busca exaustiva Flat L2 Distance."""
         distances = []
         q_len = len(query)
@@ -42,13 +43,13 @@ class DenseVectorIndexFlat:
         distances.sort(key=lambda x: x[1])
         return distances[:top_k]
 
-    def search_cosine(self, query: List[float], top_k: int = 5) -> List[Tuple[int, float]]:
+    def search_cosine(self, query: list[float], top_k: int = 5) -> list[tuple[int, float]]:
         """Busca por similaridade de cosseno."""
         q_norm = math.sqrt(sum(x * x for x in query)) or 1e-9
         similarities = []
 
         for idx, vec in enumerate(self.vectors):
-            dot = sum(a * b for a, b in zip(vec, query))
+            dot = sum(a * b for a, b in zip(vec, query, strict=False))
             v_norm = math.sqrt(sum(x * x for x in vec)) or 1e-9
             sim = dot / (v_norm * q_norm)
             similarities.append((self.ids[idx], sim))
@@ -75,7 +76,7 @@ def run_benchmark():
         vec = [random.gauss(0, 1) for _ in range(dim)]
         index.add(vector_id=100_000 + i, vector=vec)
     t1_add = time.perf_counter()
-    print(f"✓ Ingestão concluída em {(t1_add - t0_add)*1000:.2f}ms")
+    print(f"✓ Ingestão concluída em {(t1_add - t0_add) * 1000:.2f}ms")
 
     # Query
     query_vec = [random.gauss(0, 1) for _ in range(dim)]
@@ -91,8 +92,12 @@ def run_benchmark():
     dur_l2_ms = (t1_search - t0_search) * 1000
     dur_cos_ms = (t1_cos - t0_cos) * 1000
 
-    print(f"⚡ Busca L2 ({n_vectors:,} comparações): {dur_l2_ms:.2f}ms -> Top 1 ID: {l2_results[0][0]} (Dist: {l2_results[0][1]:.4f})")
-    print(f"⚡ Busca Cosine: {dur_cos_ms:.2f}ms -> Top 1 ID: {cos_results[0][0]} (Sim: {cos_results[0][1]:.4f})")
+    print(
+        f"⚡ Busca L2 ({n_vectors:,} comparações): {dur_l2_ms:.2f}ms -> Top 1 ID: {l2_results[0][0]} (Dist: {l2_results[0][1]:.4f})"
+    )
+    print(
+        f"⚡ Busca Cosine: {dur_cos_ms:.2f}ms -> Top 1 ID: {cos_results[0][0]} (Sim: {cos_results[0][1]:.4f})"
+    )
     print(f"⚡ Throughput de Varredura: {(n_vectors / (dur_l2_ms / 1000)):,.0f} vetores/segundo")
     print("=" * 70)
     print("🏆 POC FAISS DENSE VECTOR INDEX VALIDADA COM SUCESSO!")
@@ -101,4 +106,3 @@ def run_benchmark():
 
 if __name__ == "__main__":
     run_benchmark()
-

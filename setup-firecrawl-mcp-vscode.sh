@@ -25,7 +25,11 @@ EOF
 
   api-key)
     # Autenticação direta via Bearer token sem necessidade de login interativo no navegador
-    FIRECRAWL_KEY="${FIRECRAWL_API_KEY:-fc-bf2cb5e768e34b1088ba4edaf7144e76}"
+    FIRECRAWL_KEY="${FIRECRAWL_API_KEY:-}"
+    if [ -z "$FIRECRAWL_KEY" ]; then
+      echo "[-] Erro: Defina a variável FIRECRAWL_API_KEY antes de executar."
+      exit 1
+    fi
     mkdir -p "$ROOT/.vscode"
     cat > "$ROOT/.vscode/mcp.json" <<EOF
 {

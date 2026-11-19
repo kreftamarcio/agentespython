@@ -15,20 +15,18 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger("agentespython.zenmux")
 
 ZENMUX_BASE_URL = "https://zenmux.ai/api/v1"
-DEFAULT_KEY = (
-    "sk-payg-cezBgsXzgHihdnJg3M4v5PXcCWVkfx_AAzjhZoQY2pYREo_uli-k8pytTIW8IWIhnMGrW88Krzjidin7_y_Mg1EYwJdCpJ_pSG2aFfRnljqgSf9bk5fXLoLKjAym8VSj8rDfazJN6WyWPZi50P-Ub6KFKW7m"
-)
+DEFAULT_KEY = os.environ.get("ZENMUX_API_KEY", "")
 
 ZENMUX_FREE_WHITELIST = [
-    "z-ai/glm-4.7-flash-free",
-    "atria-asi/atria-dawn",
-    "z-ai/glm-4.6v-flash-free",
     "deepseek/deepseek-v4.1-flash",
+    "z-ai/glm-4.7-flash-free",
+    "z-ai/glm-4.6v-flash-free",
+    "minimax/minimax-m3.1-flash",
     "moonshotai/kimi-k3.1-pro-highspeed",
 ]
 
@@ -41,13 +39,13 @@ class ZenMuxResult:
     success: bool
     is_free: bool
     cost: str = "0.00"
-    error: Optional[str] = None
+    error: str | None = None
 
 
 class ZenMuxClient:
     """Cliente soberano para consumo e failover na malha ZenMux AI."""
 
-    def __init__(self, api_key: Optional[str] = None, timeout: float = 30.0):
+    def __init__(self, api_key: str | None = None, timeout: float = 12.0):
         self.api_key = api_key or os.environ.get("ZENMUX_API_KEY", DEFAULT_KEY)
         self.timeout = timeout
         self.base_url = ZENMUX_BASE_URL
@@ -63,7 +61,7 @@ class ZenMuxClient:
         self,
         prompt: str,
         model: str = "z-ai/glm-4.7-flash-free",
-        system: Optional[str] = None,
+        system: str | None = None,
         max_tokens: int = 2048,
         temperature: float = 0.2,
     ) -> ZenMuxResult:
@@ -136,8 +134,8 @@ class ZenMuxClient:
     def ask_free(
         self,
         prompt: str,
-        system: Optional[str] = None,
-        preferred_model: Optional[str] = None,
+        system: str | None = None,
+        preferred_model: str | None = None,
     ) -> ZenMuxResult:
         """
         Executa inferência com proteção estrita de custo zero ($0.00).
@@ -175,3 +173,4 @@ class ZenMuxClient:
         except Exception as e:
             logger.error("Erro ao listar modelos ZenMux: %s", e)
             return []
+

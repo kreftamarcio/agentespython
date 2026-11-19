@@ -123,3 +123,4 @@ Ao compilar extensões C++ e nanobind para o AMD Ryzen 5 1600:
 Para garantir que tarefas de fundo (scrapers de rede, compressão de logs) nunca roubem ciclos das threads do motor de inferência:
 - Processos de IA e IDEs: Prioridade elevada `nice -10` e escalonamento de I/O em tempo real `ionice -c 2 -n 0`.
 - Scrapers e daemons de coleta: `nice 19` e `ionice -c 3` (Idle).
+

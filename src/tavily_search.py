@@ -4,13 +4,14 @@ Integrated with Sovereign LLM Hub & Antigravity Ecosystem.
 """
 
 import os
-from typing import Dict, Any, List, Optional
+from typing import Any
+
 from tavily import TavilyClient
 
-TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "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")
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
 
 
-def get_tavily_client(api_key: Optional[str] = None) -> TavilyClient:
+def get_tavily_client(api_key: str | None = None) -> TavilyClient:
     """Returns an authenticated TavilyClient instance."""
     key = api_key or TAVILY_API_KEY
     return TavilyClient(api_key=key)
@@ -21,8 +22,8 @@ def search_web(
     search_depth: str = "advanced",
     include_answer: str = "advanced",
     max_results: int = 5,
-    **kwargs
-) -> Dict[str, Any]:
+    **kwargs,
+) -> dict[str, Any]:
     """
     Perform deep web search with AI synthesized answer.
     """
@@ -32,11 +33,11 @@ def search_web(
         search_depth=search_depth,
         include_answer=include_answer,
         max_results=max_results,
-        **kwargs
+        **kwargs,
     )
 
 
-def extract_urls(urls: List[str], **kwargs) -> Dict[str, Any]:
+def extract_urls(urls: list[str], **kwargs) -> dict[str, Any]:
     """
     Extract clean markdown/text content from a list of URLs.
     """
@@ -44,7 +45,7 @@ def extract_urls(urls: List[str], **kwargs) -> Dict[str, Any]:
     return client.extract(urls=urls, **kwargs)
 
 
-def crawl_site(url: str, extract_depth: str = "advanced", **kwargs) -> Dict[str, Any]:
+def crawl_site(url: str, extract_depth: str = "advanced", **kwargs) -> dict[str, Any]:
     """
     Crawl site and extract multi-page content.
     """
@@ -57,4 +58,3 @@ if __name__ == "__main__":
     res = search_web("Google Gemini Antigravity IDE", max_results=2)
     print("[Tavily] Answer:", res.get("answer"))
     print(f"[Tavily] Sources found: {len(res.get('results', []))}")
-

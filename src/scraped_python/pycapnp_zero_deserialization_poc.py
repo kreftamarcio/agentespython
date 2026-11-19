@@ -1,6 +1,7 @@
 import time
-import capnp
 import tracemalloc
+
+import capnp
 
 # Definição inline de esquema Cap'n Proto em memória
 schema_text = """

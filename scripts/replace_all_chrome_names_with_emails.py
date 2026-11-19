@@ -38,7 +38,7 @@ profile_map = {
 }
 
 # 2. Update Local State
-with open(local_state_path, "r", encoding="utf-8") as f:
+with open(local_state_path, encoding="utf-8") as f:
     ls = json.load(f)
 
 info_cache = ls.get("profile", {}).get("info_cache", {})
@@ -59,7 +59,7 @@ for prof_id, meta in profile_map.items():
     pref_path = os.path.join(chrome_dir, prof_id, "Preferences")
     if os.path.exists(pref_path):
         try:
-            with open(pref_path, "r", encoding="utf-8") as pf:
+            with open(pref_path, encoding="utf-8") as pf:
                 prefs = json.load(pf)
             
             # Update profile.name
@@ -78,7 +78,7 @@ for prof_id, meta in profile_map.items():
             if "account_tracker_service" in prefs:
                 ats = prefs["account_tracker_service"]
                 if "accounts" in ats and isinstance(ats["accounts"], dict):
-                    for a_id, a_data in ats["accounts"].items():
+                    for _a_id, a_data in ats["accounts"].items():
                         a_data["full_name"] = email
                         a_data["given_name"] = email
                         a_data["email"] = email

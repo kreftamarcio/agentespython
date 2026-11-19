@@ -1,0 +1,211 @@
+{
+  "qwen": [
+    {
+      "id": "Qwen/Qwen-Image-2.1-Turbo",
+      "name": "Qwen-Image-2.1-Turbo",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen3.8-Flash-Next",
+      "name": "Qwen3.8-Flash-Next",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen3.8-2.4T-A95B",
+      "name": "Qwen3.8-2.4T-A95B",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen-Image-2.1",
+      "name": "Qwen-Image-2.1",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen3.6-35B-A3B",
+      "name": "Qwen3.6-35B-A3B",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen3.8-27B",
+      "name": "Qwen3.8-27B",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen-Image-Edit-2511",
+      "name": "Qwen-Image-Edit-2511",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen3.5-397B-A17B",
+      "name": "Qwen3.5-397B-A17B",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen3.5-9B",
+      "name": "Qwen3.5-9B",
+      "task": null
+    },
+    {
+      "id": "Qwen/Qwen3.8-27B-FP8",
+      "name": "Qwen3.8-27B-FP8",
+      "task": null
+    }
+  ],
+  "deepseek-ai": [
+    {
+      "id": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "name": "DeepSeek-V4-Pro-0813",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4-Pro-DSpark",
+      "name": "DeepSeek-V4-Pro-DSpark",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "name": "DeepSeek-V4.1-Flash-1017",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4-Pro",
+      "name": "DeepSeek-V4-Pro",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "name": "DeepSeek-V4.1-Flash",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4-Flash",
+      "name": "DeepSeek-V4-Flash",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "name": "DeepSeek-V4-Flash-0731",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V3.2",
+      "name": "DeepSeek-V3.2",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V3.2-Speciale",
+      "name": "DeepSeek-V3.2-Speciale",
+      "task": null
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+      "name": "DeepSeek-R1-Distill-Llama-8B",
+      "task": null
+    }
+  ],
+  "damo": [],
+  "Wan-AI": [
+    {
+      "id": "Wan-AI/Wan2.2-Animate-2-14B",
+      "name": "Wan2.2-Animate-2-14B",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan-Dancer-14B",
+      "name": "Wan-Dancer-14B",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan2.1-T2V-1.3B",
+      "name": "Wan2.1-T2V-1.3B",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan2.2-I2V-A14B-BF16",
+      "name": "Wan2.2-I2V-A14B-BF16",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan2.1-I2V-14B-720P",
+      "name": "Wan2.1-I2V-14B-720P",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan2.2-Animate-14B",
+      "name": "Wan2.2-Animate-14B",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan2.2-T2V-A14B-BF16",
+      "name": "Wan2.2-T2V-A14B-BF16",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan2.2-TI2V-5B-BF16",
+      "name": "Wan2.2-TI2V-5B-BF16",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan2.1-I2V-14B-720P-Diffusers",
+      "name": "Wan2.1-I2V-14B-720P-Diffusers",
+      "task": null
+    },
+    {
+      "id": "Wan-AI/Wan2.2-I2V-A14B",
+      "name": "Wan2.2-I2V-A14B",
+      "task": null
+    }
+  ],
+  "iic": [
+    {
+      "id": "iic/Image-to-Video",
+      "name": "Image-to-Video",
+      "task": null
+    },
+    {
+      "id": "iic/text-to-video-synthesis",
+      "name": "text-to-video-synthesis",
+      "task": null
+    },
+    {
+      "id": "iic/speech_jaec_aec_16k",
+      "name": "speech_jaec_aec_16k",
+      "task": null
+    },
+    {
+      "id": "iic/speech_flatsepreformer_separation_temporal_8k_base_libri2mix100",
+      "name": "speech_flatsepreformer_separation_temporal_8k_base_libri2mix100",
+      "task": null
+    },
+    {
+      "id": "iic/CosyVoice2-0.5B",
+      "name": "CosyVoice2-0.5B",
+      "task": null
+    },
+    {
+      "id": "iic/SenseVoiceSmall",
+      "name": "SenseVoiceSmall",
+      "task": null
+    },
+    {
+      "id": "iic/GUI-Owl-1.5-2B-Instruct",
+      "name": "GUI-Owl-1.5-2B-Instruct",
+      "task": null
+    },
+    {
+      "id": "iic/Whisper-large-v3-turbo",
+      "name": "Whisper-large-v3-turbo",
+      "task": null
+    },
+    {
+      "id": "iic/speech_fsmn_vad_zh-cn-16k-common-pytorch",
+      "name": "speech_fsmn_vad_zh-cn-16k-common-pytorch",
+      "task": null
+    },
+    {
+      "id": "iic/PrismAudio",
+      "name": "PrismAudio",
+      "task": null
+    }
+  ]
+}

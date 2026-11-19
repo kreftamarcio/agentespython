@@ -18,12 +18,12 @@ import hashlib
 import json
 import os
 import random
-import sys
 import time
 import uuid
+from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Coroutine
+from typing import Any
 
 import duckdb
 import httpx
@@ -86,7 +86,7 @@ async def main():
     hf_token = os.getenv("HF_TOKEN") or ""
     github_token = os.getenv("GITHUB_TOKEN") or ""
     e2b_key = os.getenv("E2B_API_KEY") or ""
-    hostinger_token = os.getenv("HOSTINGER_API_TOKEN") or ""
+    os.getenv("HOSTINGER_API_TOKEN") or ""
     clickup_key = os.getenv("CLICKUP_API_KEY") or ""
     linear_key = os.getenv("LINEAR_API_KEY") or ""
     context7_key = os.getenv("CONTEXT7_API_KEY") or ""
@@ -144,7 +144,7 @@ async def main():
 
     async def test_firecrawl():
         async with httpx.AsyncClient(timeout=8.0) as client:
-            resp = await client.get(
+            await client.get(
                 "https://api.firecrawl.dev/v1/scrape",
                 headers={"Authorization": f"Bearer {firecrawl_key}"},
             )
@@ -300,7 +300,7 @@ async def main():
         last_detail = ""
 
         # Executando 10 rodadas consecutivas com resiliência de até 10 retries cada
-        for round_num in range(1, 11):
+        for _round_num in range(1, 11):
             ok, detail, el_ms, attempts = await run_with_10x_retry(name, fn, max_retries=10)
             total_executions += 1
             if ok:

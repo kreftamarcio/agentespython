@@ -7,7 +7,6 @@ do histórico da conversa no ai-engineer-skills-hub.
 
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 import time
@@ -44,6 +43,9 @@ def main():
     print("================================================================================\n")
 
     results = []
+    py_exec = HUB_ROOT / ".venv" / "bin" / "python"
+    if not py_exec.exists():
+        py_exec = Path(sys.executable)
 
     for name, script_name in POCS:
         script_path = SCRAPED_DIR / script_name
@@ -55,7 +57,7 @@ def main():
         print(f"▶️  Executando {name:<38} [{script_name}]...")
         t0 = time.perf_counter()
         proc = subprocess.run(
-            [sys.executable, str(script_path)],
+            [str(py_exec), str(script_path)],
             capture_output=True,
             text=True,
             timeout=30

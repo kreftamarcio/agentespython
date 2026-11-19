@@ -4,17 +4,23 @@ Expurgo da Opção 2: Poda de 1.3 GB de arquivos enviados no WhatsApp (WhatsApp 
 Motorola Edge 60 Neo via ADB.
 """
 
-import subprocess
-import duckdb
 import os
 import sys
+import subprocess
+from pathlib import Path
 
-ADB_TARGET = "192.168.0.71:37387"
-DB_PATH = "data/clickup_lightspeed.duckdb"
+import duckdb
+
+HUB_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HUB_ROOT))
+
+from src.adb_utils import get_active_device, run_adb as safe_run_adb
+
+ADB_TARGET = get_active_device()
+DB_PATH = str(HUB_ROOT / "data/clickup_lightspeed.duckdb")
 
 def run_adb(cmd: str) -> str:
-    full_cmd = f"adb -s {ADB_TARGET} shell \"{cmd}\""
-    return subprocess.check_output(full_cmd, shell=True, text=True, errors="replace").strip()
+    return safe_run_adb(cmd, device=ADB_TARGET, timeout=30)
 
 def main():
     print("=" * 80)
@@ -47,7 +53,6 @@ def main():
     print(f"\n📊 Total de arquivos enviados a expurgar: {total_files}")
 
     # 2. Executa a deleção preservando as pastas
-    deleted_count = 0
     for d in sent_dirs:
         try:
             run_adb(f"find '{d}' -type f ! -name '.nomedia' -delete 2>/dev/null")

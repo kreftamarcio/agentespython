@@ -4,11 +4,11 @@
 Conecta Continue.dev, Antigravity e agentes ao ClickUp Brain AI via Model Context Protocol.
 """
 
-import sys
 import json
-import urllib.request
+import os
+import sys
 import urllib.error
-import time
+import urllib.request
 
 PROXY_URL = "http://127.0.0.1:8123/v1/chat/completions"
 
@@ -20,10 +20,13 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "prompt": {"type": "string", "description": "A pergunta ou instrução arquitetural complexa."}
+                "prompt": {
+                    "type": "string",
+                    "description": "A pergunta ou instrução arquitetural complexa.",
+                }
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "brain_ask_sonnet",
@@ -33,19 +36,17 @@ TOOLS = [
             "properties": {
                 "prompt": {"type": "string", "description": "Instrução técnica de programação."}
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "brain_ask_haiku",
         "description": "Consulta o modelo Claude 3.5 Haiku via ClickUp Brain para respostas ultrarrápidas e micro-ajustes.",
         "inputSchema": {
             "type": "object",
-            "properties": {
-                "prompt": {"type": "string", "description": "Prompt conciso."}
-            },
-            "required": ["prompt"]
-        }
+            "properties": {"prompt": {"type": "string", "description": "Prompt conciso."}},
+            "required": ["prompt"],
+        },
     },
     # --- GPT SUITE (BRAIN AI) ---
     {
@@ -56,8 +57,8 @@ TOOLS = [
             "properties": {
                 "prompt": {"type": "string", "description": "Instrução técnica ou analítica."}
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "brain_ask_gpt_mini",
@@ -67,19 +68,17 @@ TOOLS = [
             "properties": {
                 "prompt": {"type": "string", "description": "Prompt para síntese rápida."}
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "brain_ask_gpt_turbo",
         "description": "Consulta o modelo GPT-4 Turbo via ClickUp Brain para raciocínio algorítmico rigoroso.",
         "inputSchema": {
             "type": "object",
-            "properties": {
-                "prompt": {"type": "string", "description": "Prompt para GPT-4 Turbo."}
-            },
-            "required": ["prompt"]
-        }
+            "properties": {"prompt": {"type": "string", "description": "Prompt para GPT-4 Turbo."}},
+            "required": ["prompt"],
+        },
     },
     # --- GEMINI SUITE (BRAIN AI) ---
     {
@@ -88,10 +87,13 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "prompt": {"type": "string", "description": "Prompt para análise multimodal ou contexto longo."}
+                "prompt": {
+                    "type": "string",
+                    "description": "Prompt para análise multimodal ou contexto longo.",
+                }
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "brain_ask_gemini_flash",
@@ -101,8 +103,8 @@ TOOLS = [
             "properties": {
                 "prompt": {"type": "string", "description": "Prompt para execução ágil."}
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "brain_ask_gemini_3_flash",
@@ -110,10 +112,13 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "prompt": {"type": "string", "description": "Prompt de alta performance para o Gemini 3 Flash."}
+                "prompt": {
+                    "type": "string",
+                    "description": "Prompt de alta performance para o Gemini 3 Flash.",
+                }
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     # --- SPECIALIZED ENGINES ---
     {
@@ -122,10 +127,13 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "prompt": {"type": "string", "description": "Desafio de engenharia de software ou refatoração."}
+                "prompt": {
+                    "type": "string",
+                    "description": "Desafio de engenharia de software ou refatoração.",
+                }
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "brain_workspace_search",
@@ -133,10 +141,13 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Termo de busca ou pergunta sobre projetos/tarefas."}
+                "query": {
+                    "type": "string",
+                    "description": "Termo de busca ou pergunta sobre projetos/tarefas.",
+                }
             },
-            "required": ["query"]
-        }
+            "required": ["query"],
+        },
     },
     {
         "name": "brain_query_universal",
@@ -148,16 +159,24 @@ TOOLS = [
                 "model": {
                     "type": "string",
                     "enum": [
-                        "clickup-brain-opus", "clickup-brain-sonnet", "clickup-brain-haiku",
-                        "clickup-brain-gpt-4o", "clickup-brain-gpt-4o-mini", "clickup-brain-gpt-4-turbo",
-                        "clickup-brain-gemini-1-5-pro", "clickup-brain-gemini-1-5-flash", "clickup-brain-gemini-3-flash",
-                        "clickup-brain-coder", "clickup-brain-workspace", "clickup-brain-sota"
+                        "clickup-brain-opus",
+                        "clickup-brain-sonnet",
+                        "clickup-brain-haiku",
+                        "clickup-brain-gpt-4o",
+                        "clickup-brain-gpt-4o-mini",
+                        "clickup-brain-gpt-4-turbo",
+                        "clickup-brain-gemini-1-5-pro",
+                        "clickup-brain-gemini-1-5-flash",
+                        "clickup-brain-gemini-3-flash",
+                        "clickup-brain-coder",
+                        "clickup-brain-workspace",
+                        "clickup-brain-sota",
                     ],
-                    "default": "clickup-brain-sota"
-                }
+                    "default": "clickup-brain-sota",
+                },
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "cloudflare_ask_deepseek_r1",
@@ -165,10 +184,13 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "prompt": {"type": "string", "description": "Prompt ou problema complexo de raciocínio lógico/matemático/algorítmico."}
+                "prompt": {
+                    "type": "string",
+                    "description": "Prompt ou problema complexo de raciocínio lógico/matemático/algorítmico.",
+                }
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "cloudflare_ask_llama33_70b",
@@ -178,8 +200,8 @@ TOOLS = [
             "properties": {
                 "prompt": {"type": "string", "description": "Prompt ou instrução técnica."}
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "cloudflare_r2_list_objects",
@@ -187,23 +209,24 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "prefix": {"type": "string", "description": "Prefixo de pasta/arquivo (opcional)", "default": ""}
-            }
-        }
-    }
+                "prefix": {
+                    "type": "string",
+                    "description": "Prefixo de pasta/arquivo (opcional)",
+                    "default": "",
+                }
+            },
+        },
+    },
 ]
 
+
 def query_proxy(model: str, prompt: str) -> str:
-    payload = json.dumps({
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "stream": False
-    }).encode("utf-8")
-    
+    payload = json.dumps(
+        {"model": model, "messages": [{"role": "user", "content": prompt}], "stream": False}
+    ).encode("utf-8")
+
     req = urllib.request.Request(
-        PROXY_URL,
-        data=payload,
-        headers={"Content-Type": "application/json"}
+        PROXY_URL, data=payload, headers={"Content-Type": "application/json"}
     )
     try:
         with urllib.request.urlopen(req, timeout=45) as resp:
@@ -212,40 +235,61 @@ def query_proxy(model: str, prompt: str) -> str:
     except Exception as e:
         return f"Erro ao consultar ClickUp Brain Proxy (Porta 8123): {e}"
 
+
 def query_cloudflare_ai(model_alias: str, prompt: str) -> str:
     """Invoca Cloudflare Workers AI diretamente com credenciais soberanas."""
     cf_account = "58b6fc72dfa3a2056aa772f81e31f871"
     cf_token = os.getenv("CLOUDFLARE_API_TOKEN", "")
-    
-    model_name = "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b" if model_alias == "deepseek-r1" else "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+    model_name = (
+        "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b"
+        if model_alias == "deepseek-r1"
+        else "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    )
     url = f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/run/{model_name}"
-    
+
     headers = {
         "Authorization": f"Bearer {cf_token}",
         "Content-Type": "application/json",
-        "User-Agent": "ClickUpBrainMCP/1.0"
+        "User-Agent": "ClickUpBrainMCP/1.0",
     }
-    
+
     payload = json.dumps({"messages": [{"role": "user", "content": prompt}]}).encode("utf-8")
     req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=35) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             res = data.get("result", {})
-            return res.get("response") or res.get("choices", [{}])[0].get("message", {}).get("content", str(res))
+            return res.get("response") or res.get("choices", [{}])[0].get("message", {}).get(
+                "content", str(res)
+            )
     except Exception as e:
         return f"Erro ao comunicar com Cloudflare Workers AI: {e}"
+
 
 def query_cloudflare_r2(prefix: str = "") -> str:
     """Lista objetos no bucket Cloudflare R2 soberano."""
     try:
-        import sys, os
+        import os
+        import sys
+
         sys.path.insert(0, os.path.dirname(__file__))
         from r2_storage import list_objects
+
         objects = list_objects("sovereign-hub-files", prefix=prefix)
-        return json.dumps({"bucket": "sovereign-hub-files", "prefix": prefix, "total": len(objects), "objects": objects}, indent=2, ensure_ascii=False)
+        return json.dumps(
+            {
+                "bucket": "sovereign-hub-files",
+                "prefix": prefix,
+                "total": len(objects),
+                "objects": objects,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
     except Exception as e:
         return f"Erro ao consultar Cloudflare R2: {e}"
+
 
 def handle_rpc(msg: dict) -> dict | None:
     method = msg.get("method")
@@ -257,31 +301,19 @@ def handle_rpc(msg: dict) -> dict | None:
             "id": req_id,
             "result": {
                 "protocolVersion": "2024-11-05",
-                "capabilities": {
-                    "tools": {"listChanged": False}
-                },
-                "serverInfo": {
-                    "name": "clickup-brain-ai-mcp",
-                    "version": "1.0.0"
-                }
-            }
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {"name": "clickup-brain-ai-mcp", "version": "1.0.0"},
+            },
         }
     elif method == "notifications/initialized":
         return None
     elif method == "tools/list":
-        return {
-            "jsonrpc": "2.0",
-            "id": req_id,
-            "result": {
-                "tools": TOOLS
-            }
-        }
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
     elif method == "tools/call":
         params = msg.get("params", {})
         tool_name = params.get("name")
         args = params.get("arguments", {})
 
-        model = "clickup-brain-sota"
         prompt = args.get("prompt", "")
 
         if tool_name == "brain_ask_opus":
@@ -306,11 +338,7 @@ def handle_rpc(msg: dict) -> dict | None:
         return {
             "jsonrpc": "2.0",
             "id": req_id,
-            "result": {
-                "content": [
-                    {"type": "text", "text": ans}
-                ]
-            }
+            "result": {"content": [{"type": "text", "text": ans}]},
         }
     elif method == "ping":
         return {"jsonrpc": "2.0", "id": req_id, "result": {}}
@@ -318,8 +346,9 @@ def handle_rpc(msg: dict) -> dict | None:
         return {
             "jsonrpc": "2.0",
             "id": req_id,
-            "error": {"code": -32601, "message": f"Método não encontrado: {method}"}
+            "error": {"code": -32601, "message": f"Método não encontrado: {method}"},
         }
+
 
 def main():
     for line in sys.stdin:
@@ -336,10 +365,11 @@ def main():
             err_res = {
                 "jsonrpc": "2.0",
                 "id": None,
-                "error": {"code": -32700, "message": f"Erro de parsing JSON-RPC: {e}"}
+                "error": {"code": -32700, "message": f"Erro de parsing JSON-RPC: {e}"},
             }
             sys.stdout.write(json.dumps(err_res) + "\n")
             sys.stdout.flush()
+
 
 if __name__ == "__main__":
     main()

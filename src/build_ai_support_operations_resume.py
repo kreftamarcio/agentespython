@@ -9,14 +9,13 @@ Em estrita conformidade com a regra de identidade legal (Especialista em Operaç
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
-from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
+from reportlab.lib.enums import TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 OUTPUT_PDF_PATH_1 = Path("/home/doido/Área de trabalho/CURRICULO_AI_SUPPORT_OPERATIONS_MATCH95.pdf")
 OUTPUT_PDF_PATH_2 = Path(
@@ -188,8 +187,8 @@ def generate_pdf():
         )
 
         contacts = (
-            "Florianópolis, SC (100% Remoto Global) • Tel/WhatsApp: (48) 99180-2647 • "
-            "Email: contato@q1digital.com.br / kreftamarcio1@gmail.com • "
+            "Florianópolis, SC (100% Remoto Global) • Tel/WhatsApp: (48) 98480-0082 • "
+            "Email: kreftamarcio1@gmail.com • "
             "GitHub: github.com/kreftamarcio • LinkedIn: linkedin.com/in/marcio-krefta-fontella-184a4b2b6"
         )
         elements.append(Paragraph(contacts, styles["ResumeContact"]))

@@ -8,16 +8,17 @@ Provides real-time job scraping and market intelligence:
 Communicates via standard JSON-RPC 2.0 over stdio.
 """
 
-import sys
 import json
-import urllib.request
+import os
+import sys
 import urllib.parse
-from typing import Any, Dict, Optional
+import urllib.request
+from typing import Any
 
 RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY", "")
 RAPIDAPI_HOST = "jsearch.p.rapidapi.com"
 
-def make_request(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
+def make_request(path: str, params: dict[str, Any]) -> dict[str, Any]:
     query_str = urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
     url = f"https://{RAPIDAPI_HOST}{path}?{query_str}"
     req = urllib.request.Request(url, headers={
@@ -34,7 +35,7 @@ def search_jobs(
     date_posted: str = "3days",
     remote_jobs_only: bool = True,
     country: str = "us",
-    cursor: Optional[str] = None
+    cursor: str | None = None
 ) -> str:
     params = {
         "query": query,

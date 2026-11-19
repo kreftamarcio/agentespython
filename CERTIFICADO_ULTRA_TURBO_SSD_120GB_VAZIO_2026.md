@@ -61,3 +61,4 @@ Todos os arquivos pessoais, binários pesados, downloads e desktops foram transf
    - `fs.inotify.max_user_watches = 1048576`: Monitoramento contínuo de mais de 1 milhão de arquivos sem congelamentos.
 4. **SATA TRIM em Ambos os Discos**:
    - **25,2 GiB** descartados no SSD de 120 GB e **502 MiB** no SSD de 500 GB, limpando blocos SLC para máxima velocidade de burst.
+

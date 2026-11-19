@@ -1,0 +1,56 @@
+{
+  "audited_at": "2026-11-12T08:04:58.977729+00:00",
+  "modelscope_tokens_active": 4,
+  "openrouter_keys_active": 3,
+  "anti_phishing_checks": [
+    {
+      "allowed": true,
+      "detail": "VERIFIED_OFFICIAL_HOST: api-inference.modelscope.ai"
+    },
+    {
+      "allowed": false,
+      "detail": "BLOCKED_UNTRUSTED_HOST_PHISHING_RISK: deepseec-login-free.xyz"
+    },
+    {
+      "allowed": false,
+      "detail": "BLOCKED_INSECURE_SCHEME: http"
+    }
+  ],
+  "live_probes": [
+    {
+      "provider": "ModelScope (Alibaba): DeepSeek-V4.1-Flash",
+      "ok": false,
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "status": 401,
+      "error": "{\"error\":{\"message\":\"Please bind your Alibaba Cloud account before use. You can bind it at: https://modelscope.ai/my/settings/account\",\"request_id\":\"99410d59-0235-4d63-a431-484367652855\"}}"
+    },
+    {
+      "provider": "ModelScope (Alibaba): Kimi-K3.1-Pro",
+      "ok": false,
+      "model": "moonshotai/Kimi-K3.1-Pro",
+      "status": 401,
+      "error": "{\"error\":{\"message\":\"Please bind your Alibaba Cloud account before use. You can bind it at: https://modelscope.ai/my/settings/account\",\"request_id\":\"0acd0ad7-8b33-403d-9ad8-1aef6c6c0e76\"}}"
+    },
+    {
+      "provider": "OpenRouter Free: Baidu ERNIE-5.5-Flash",
+      "ok": true,
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "status": 200,
+      "response": "OPENROUTER_ERNIE_OK"
+    },
+    {
+      "provider": "ZenMux Free Whitelist: DeepSeek-V4.1-Flash",
+      "ok": true,
+      "model": "deepseek/deepseek-v4.1-flash",
+      "status": 200,
+      "response": "ZENMUX_DEEPSEEK_OK"
+    },
+    {
+      "provider": "Local Chinese Vault (:8124): Qwen-3.8-27B",
+      "ok": true,
+      "model": "qwen-3.8-27b",
+      "status": 200,
+      "response": "LOCAL_VAULT_QWEN_OK"
+    }
+  ]
+}

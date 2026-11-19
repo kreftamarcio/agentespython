@@ -1,9 +1,12 @@
 {
-  "python.defaultInterpreterPath": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.venv/bin/python",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
   "python.analysis.extraPaths": [
     "${workspaceFolder}/src",
-    "${workspaceFolder}/libs/sorcerer-core/src"
+    "${workspaceFolder}/libs/sorcerer-core/src",
+    "${workspaceFolder}/scripts"
   ],
+  "python.analysis.diagnosticMode": "openFilesOnly",
+  "python.analysis.typeCheckingMode": "basic",
   "python.terminal.activateEnvironment": true,
   "python.testing.pytestEnabled": false,
   "python.testing.unittestEnabled": false,
@@ -17,7 +20,7 @@
     "editor.formatOnSave": true,
     "editor.tabSize": 4
   },
-  "files.autoSave": "afterDelay",
+  "files.autoSave": "onFocusChange",
   "files.autoSaveDelay": 1000,
   "terminal.integrated.env.linux": {
     "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/libs/sorcerer-core/src",
@@ -59,26 +62,37 @@
     "**/.git/subtree-cache/**": true,
     "**/node_modules/**": true,
     "**/.venv/**": true,
-    "**/__pycache__/**": true,
-    "**/.cache/**": true,
+    "**/.mypy_cache/**": true,
+    "**/.pytest_cache/**": true,
+    "**/.ruff_cache/**": true,
+    "**/*.parquet": true,
+    "**/*.duckdb*": true,
+    "**/*.safetensors": true,
+    "**/router_telemetry.duckdb*": true,
+    "**/.next/**": true,
     "**/dist/**": true,
     "**/build/**": true,
-    "**/data/**": true,
-    "**/exports/**": true,
-    "**/.gemini/antigravity-ide/**": true
+    "**/tmpfs/**": true
   },
+  "python.analysis.memory.keepLibraryAst": false,
+  "python.analysis.memory.keepLibraryLocalVariables": false,
+  "python.analysis.userFileIndexingLimit": 2000,
+  "typescript.validate.enable": false,
+  "javascript.validate.enable": false,
+  "git.autofetch": false,
+  "git.decorations.enabled": false,
+  "extensions.autoUpdate": false,
+  "extensions.autoCheckUpdates": false,
   "search.exclude": {
-    "**/node_modules": true,
-    "**/bower_components": true,
-    "**/*.code-search": true,
     "**/.venv": true,
     "**/__pycache__": true,
-    "**/dist": true,
-    "**/build": true,
-    "**/exports/clickup_migration_mkfgemini/arquivos_binarios": true
+    "**/*.parquet": true,
+    "**/*.duckdb*": true,
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/*.safetensors": true,
+    "**/.mypy_cache": true
   },
-  "python.analysis.diagnosticMode": "openFilesOnly",
-  "python.analysis.typeCheckingMode": "basic",
   "python.analysis.indexing": false,
   "python.analysis.exclude": [
     "**/node_modules",
@@ -92,6 +106,13 @@
   ],
   "git.autorefresh": false,
   "gitlens.ai.enabled": true,
+  "gitlens.codeLens.enabled": false,
+  "gitlens.currentLine.enabled": false,
+  "gitlens.hovers.enabled": false,
+  "gitlens.statusBar.enabled": false,
+  "gitlens.graph.searchLimit": 100,
+  "gitlens.telemetry.enabled": false,
+  "gitlens.plusFeatures.enabled": true,
   "gitlens.ai.model": "gemini:gemini-3.8-flash",
   "gitlens.ai.gitkraken.model": "gemini:gemini-3.8-flash",
   "gitlens.ai.experimental.generateCommitMessage.enabled": true,
@@ -107,5 +128,35 @@
       "includeAllSymbols": false
     }
   ],
-  "window.autoDetectColorScheme": false
+  "window.autoDetectColorScheme": false,
+  "workbench.enableExperiments": false,
+  "workbench.settings.enableNaturalLanguageSearch": false,
+  "npm.fetchOnlinePackageInfo": false,
+  "update.mode": "manual",
+  "terminal.integrated.gpuAcceleration": "on",
+  "workbench.reduceMotion": "on",
+  "typescript.tsserver.maxTsServerMemory": 4096,
+  "typescript.disableAutomaticTypeAcquisition": true,
+  "python.analysis.memory": 1024,
+  "github.copilot.chat.codeGeneration.instructions": [
+    {
+      "file": ".github/copilot-instructions.md"
+    },
+    {
+      "text": "Você é o Orquestrador Soberano /agentespython v3.0 operando sob governança do Coronel Revisor L9. Todo código Python gerado DEVE ser 100% executável, tipado (PEP 484/526), sem placeholders (# TODO, pass), validado por AST (ast.parse) e hiper-otimizado com uvloop, orjson, pyarrow e duckdb a custo R$ 0,00."
+    }
+  ],
+  "github.copilot.chat.reviewSelection.instructions": [
+    {
+      "text": "Audite o código com o rigor do Coronel Revisor L9: validação sintática AST, linter Ruff, ausência de placeholders, contenção de vazamentos de secrets e zero alucinação de dependências."
+    }
+  ],
+  "github.copilot.chat.testGeneration.instructions": [
+    {
+      "text": "Gere testes determinísticos com pytest e pytest-asyncio, cobrindo cenários extremos, validações de schema Pydantic v2 e isolamento transacional DuckDB em memória (:memory:)."
+    }
+  ],
+  "github.copilot.chat.edits.codesearch.enabled": true,
+  "github.copilot.chat.cli.mcp.enabled": true,
+  "github.copilot.editor.enableCodeActions": true
 }

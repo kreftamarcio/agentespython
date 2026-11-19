@@ -7,16 +7,14 @@ Otimiza a aplicação Desktop do ClickUp e o Google Chrome (Profile 3 - Brain AI
 Metodologia: Evidence-First Verification, Anti-Hallucination Gate & Zero Drift
 """
 
-import os
-import sys
 import json
-import time
+import os
 import ssl
-import shutil
-import hashlib
 import subprocess
+import time
 import urllib.request
 from pathlib import Path
+
 import duckdb
 
 WORKSPACE_ROOT = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
@@ -93,141 +91,111 @@ def audit_clickup_mcp():
         "tasks": tasks
     }
 
+def _get_ram_profile() -> dict[str, int]:
+    """Calcula teto dinâmico seguro (8GB vs >=12GB RAM) para zero swap thrashing."""
+    mem_kb = 8_000_000
+    try:
+        for ln in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if ln.startswith("MemTotal:"):
+                mem_kb = int(ln.split()[1])
+                break
+    except Exception:
+        pass
+    if mem_kb >= 12_582_912:
+        return {"mem_cap_mb": 2048, "raster_threads": 3, "chrome_vram": 768}
+    return {"mem_cap_mb": 1536, "raster_threads": 2, "chrome_vram": 512}
+
+
+def _boost_pids_threads(pattern: str) -> tuple[int, int]:
+    """Eleva PIDs e todos os threads (/proc/*/task/*) para Nice -10 e ionice C2/0 via sudo -n."""
+    ps_out = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True).stdout
+    pids = [p.strip() for p in ps_out.splitlines() if p.strip() and p.strip() != str(os.getpid())]
+    tids: list[str] = []
+    for pid in pids:
+        task_dir = Path(f"/proc/{pid}/task")
+        if task_dir.exists():
+            tids.extend(tp.name for tp in task_dir.iterdir())
+        else:
+            tids.append(pid)
+    if not tids:
+        return 0, 0
+    sudo_ok = subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode == 0
+    prefix = ["sudo", "-n"] if sudo_ok else []
+    for i in range(0, len(tids), 100):
+        chunk = tids[i : i + 100]
+        subprocess.run(prefix + ["renice", "-n", "-10", "-p", *chunk], capture_output=True, check=False)
+        subprocess.run(prefix + ["ionice", "-t", "-c2", "-n0", "-p", *chunk], capture_output=True, check=False)
+    return len(pids), len(tids)
+
+
 def optimize_clickup_app():
-    print("\n==> [2/4] OTIMIZANDO CLICKUP DESKTOP APP (TURBO GOD MODE)...")
+    print("\n==> [2/4] AUDITANDO E OTIMIZANDO CLICKUP DESKTOP APP (PHD V2 SOTA - GTX 970)...")
     app_bin = Path.home() / ".local/opt/clickup/app/desktop"
     runner_script = Path.home() / ".local/bin/clickup"
-    
+    cfg_dir = Path.home() / ".config/ClickUp"
+    offload_cfg = Path("/media/doido/DADOS/05_SSD_OFFLOAD/clickup_config")
+    cache_offload = Path("/media/doido/DADOS/05_SSD_OFFLOAD/clickup_cache")
+
     assert app_bin.exists(), f"Binário do ClickUp não localizado em {app_bin}"
     print(f"  • Binário Encontrado     : {app_bin} ({app_bin.stat().st_size / (1024*1024):.1f} MB)")
-    
-    # Criar versão hiper-acelerada do runner
-    turbo_runner = """#!/usr/bin/env bash
-# ==============================================================================
-# 🚀 CLICKUP TURBO GOD MODE (SOTA 2026 - HARD DEV WORKSTATION)
-# Aceleração Total: NVIDIA Vulkan/GL, 8 Raster Threads, V8 Heap 4GB, Nice -10
-# ==============================================================================
-set -e
 
-# 1. Shaders NVIDIA GLCache
-mkdir -p "$HOME/.cache/nvidia/GLCache"
+    cache_offload.joinpath("http").mkdir(parents=True, exist_ok=True)
+    cache_offload.joinpath("media").mkdir(parents=True, exist_ok=True)
 
-# 2. Tratamento de Singleton Locks
-CLICKUP_CONFIG="$HOME/.config/ClickUp"
-if [ -L "$CLICKUP_CONFIG/SingletonLock" ]; then
-    target=$(readlink "$CLICKUP_CONFIG/SingletonLock" 2>/dev/null || true)
-    target_pid="${target##*-}"
-    if [ -n "$target_pid" ]; then
-        if ! kill -0 "$target_pid" 2>/dev/null; then
-            rm -f "$CLICKUP_CONFIG"/Singleton*
-        fi
-    else
-        rm -f "$CLICKUP_CONFIG"/Singleton*
-    fi
-fi
+    # Validar integridade PhD v2 do wrapper ~/.local/bin/clickup (jamais regredir para __GL_YIELD=NOTHING ou VRAM=4096)
+    runner_ok = False
+    if runner_script.exists():
+        rtxt = runner_script.read_text(encoding="utf-8", errors="replace")
+        runner_ok = (
+            '__GL_YIELD="USLEEP"' in rtxt
+            and "--force-gpu-mem-available-mb=512" in rtxt
+            and "--gpu-rasterization-msaa-sample-count=0" in rtxt
+            and "SkiaGraphite,RawDraw,DelegatedCompositing" in rtxt
+        )
+    print(f"  • Wrapper PhD v2         : {runner_script} ({'VERIFICADO OK' if runner_ok else 'REQUER CALIBRAÇÃO'})")
+    print(f"  • Offload Config HP SSD  : {cfg_dir} -> {cfg_dir.resolve()} ({'SYMLINK OK' if cfg_dir.is_symlink() else f'LOCAL ({offload_cfg})'})")
 
-# 3. Filtrar argumentos
-filtered_args=()
-for arg in "$@"; do
-    if [ "$arg" != "%U" ] && [ "$arg" != "%u" ] && [ -n "$arg" ]; then
-        filtered_args+=("$arg")
-    fi
-done
+    pids_n, tids_n = _boost_pids_threads("/home/doido/.local/opt/[c]lickup/app")
+    print(f"  • Kernel Boost ClickUp   : {pids_n} processos / {tids_n} threads em Nice -10 & ionice C2/0")
 
-# 4. Elevação Assíncrona de CPU e I/O Prioritários (Nice -10)
-(
-    sleep 1.5
-    for pid in $(pgrep -f "/home/doido/.local/opt/clickup/app/desktop"); do
-        renice -n -10 -p "$pid" >/dev/null 2>&1 || true
-        ionice -c 2 -n 0 -p "$pid" >/dev/null 2>&1 || true
-    done
-) & disown
-
-# 5. Execução em Modo Turbo Extremo com GPU NVIDIA
-exec env \\
-    GTK_THEME=Mint-Y-Dark-Aqua:dark \\
-    __GL_YIELD="NOTHING" \\
-    __GL_THREADED_OPTIMIZATIONS=1 \\
-    __GL_SHADER_DISK_CACHE=1 \\
-    __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1 \\
-    __GL_SHADER_DISK_CACHE_SIZE=10737418240 \\
-    __GL_SHADER_DISK_CACHE_PATH="$HOME/.cache/nvidia/GLCache" \\
-    __GL_MaxFramesAllowed=1 \\
-    nice -n -10 \\
-    "/home/doido/.local/opt/clickup/app/desktop" \\
-    --ignore-gpu-blocklist \\
-    --enable-gpu-rasterization \\
-    --enable-zero-copy \\
-    --enable-accelerated-2d-canvas \\
-    --enable-native-gpu-memory-buffers \\
-    --num-raster-threads=8 \\
-    --force-gpu-mem-available-mb=4096 \\
-    --force-dark-mode \\
-    --disable-renderer-backgrounding \\
-    --disable-background-timer-throttling \\
-    --disable-backgrounding-occluded-windows \\
-    --enable-quic \\
-    --enable-tcp-fast-open \\
-    --disk-cache-size=1073741824 \\
-    --js-flags="--max-old-space-size=4096 --expose-gc --turbo-fast-api-calls" \\
-    --enable-features=CanvasOopRasterization,UseSkiaRenderer,SkiaGraphite,ParallelDownloading,VaapiVideoDecoder,WebUIDarkMode,RawDraw,DelegatedCompositing \\
-    --password-store=basic \\
-    "${filtered_args[@]}"
-"""
-    runner_script.write_text(turbo_runner, encoding="utf-8")
-    runner_script.chmod(0o755)
-    print(f"  • Runner Atualizado      : {runner_script} (Nice -10, SkiaGraphite, 8 Threads)")
-    
-    # Criar atalhos na Área de Trabalho
     desktop_sh = DESKTOP_DIR / "CLICKUP_APP_TURBO.sh"
     desktop_sh.write_text(f"""#!/usr/bin/env bash\nexec "{runner_script}" "$@"\n""", encoding="utf-8")
     desktop_sh.chmod(0o755)
     print(f"  • Lançador Desktop (.sh) : {desktop_sh}")
 
+
 def optimize_chrome_brain_ai():
-    print("\n==> [3/4] OTIMIZANDO NAVEGADOR CHROME DA IA DO BRAIN (PROFILE 3)...")
-    
-    # 1. Configurar flags globais no chrome-flags.conf
-    flags_content = """--ignore-gpu-blocklist
+    print("\n==> [3/4] OTIMIZANDO NAVEGADOR CHROME DA IA DO BRAIN (PHD V2 GTX 970 SAFE)...")
+    prof = _get_ram_profile()
+
+    flags_content = f"""--ignore-gpu-blocklist
 --enable-gpu-rasterization
 --enable-zero-copy
 --enable-accelerated-2d-canvas
---enable-accelerated-video-decode
---num-raster-threads=8
---enable-features=WebUIDarkMode,ParallelDownloading,BackForwardCache,CanvasOopRasterization,UseSkiaRenderer,SkiaGraphite,AsyncDns,HighEfficiencyModeAvailable,VaapiVideoDecoder
---disable-features=CalculateNativeWinOcclusion,DesktopPWAsRunOnOsLogin,SmoothScrolling
+--num-raster-threads={prof['raster_threads']}
+--force-gpu-mem-available-mb={prof['chrome_vram']}
+--gpu-rasterization-msaa-sample-count=0
+--enable-features=WebUIDarkMode,ParallelDownloading,BackForwardCache,CanvasOopRasterization,UseSkiaRenderer,AsyncDns,HighEfficiencyModeAvailable
+--disable-features=SkiaGraphite,RawDraw,DelegatedCompositing,VaapiVideoDecoder,DesktopPWAsRunOnOsLogin,SmoothScrolling
 --enable-quic
 --enable-tcp-fast-open
---disk-cache-size=2147483648
---media-cache-size=536870912
+--disk-cache-size=536870912
+--media-cache-size=134217728
 --force-dark-mode
---disable-renderer-backgrounding
---js-flags=--max-old-space-size=4096 --turbo-fast-api-calls
+--js-flags=--max-old-space-size={prof['mem_cap_mb']}
 """
     flag_paths = [
         Path.home() / ".config/chrome-flags.conf",
-        Path.home() / ".var/app/com.google.Chrome/config/chrome-flags.conf"
+        Path.home() / ".var/app/com.google.Chrome/config/chrome-flags.conf",
     ]
     for fp in flag_paths:
         fp.parent.mkdir(parents=True, exist_ok=True)
         fp.write_text(flags_content, encoding="utf-8")
-        print(f"  • chrome-flags.conf      : {fp} (8 Raster Threads, SkiaGraphite, 4GB V8 Heap)")
-        
-    # 2. Elevar Nice e I/O de todos os processos Chrome ativos (de Nice 5/0 para -10)
-    elevated_count = 0
-    ps_out = subprocess.run(["pgrep", "-f", "chrome"], capture_output=True, text=True).stdout
-    pids = [p.strip() for p in ps_out.splitlines() if p.strip()]
-    for pid in pids:
-        try:
-            subprocess.run(["renice", "-n", "-10", "-p", pid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            subprocess.run(["ionice", "-c2", "-n0", "-p", pid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            elevated_count += 1
-        except Exception:
-            pass
-            
-    print(f"  • PIDs Chrome Elevados   : {elevated_count} processos reconfigurados para Nice -10 e I/O Realtime!")
-    
-    # 3. Compactar LevelDB da Extensão do Brain (Profile 3)
+        print(f"  • chrome-flags.conf      : {fp} ({prof['raster_threads']}T Raster, VRAM {prof['chrome_vram']}MB, Heap {prof['mem_cap_mb']}MB, USLEEP/WinOcclusion ON)")
+
+    pids_n, tids_n = _boost_pids_threads("[c]hrome")
+    print(f"  • Kernel Boost Chrome    : {pids_n} processos / {tids_n} threads em Nice -10 e I/O C2/0")
+
     p3_ext = Path.home() / ".config/google-chrome/Profile 3/Local Extension Settings/bpanegeigcjabmofichmidnfmfhomkgo"
     if p3_ext.exists():
         total_size = sum(f.stat().st_size for f in p3_ext.iterdir() if f.is_file())
@@ -253,7 +221,7 @@ def main():
     print("⚡ AUDITORIA FORENSE CLICKUP MCP & TURBO ENGINE (APP + CHROME BRAIN AI)")
     print("=" * 80)
     
-    mcp_data = audit_clickup_mcp()
+    audit_clickup_mcp()
     optimize_clickup_app()
     optimize_chrome_brain_ai()
     verify_and_benchmark()

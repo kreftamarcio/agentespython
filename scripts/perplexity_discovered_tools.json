@@ -1,0 +1,606 @@
+[
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "readOnlyHint": false,
+      "title": "Run Perplexity Computer task"
+    },
+    "description": "Send a message to Perplexity Computer to complete any task. Perplexity Computer is a general-purpose AI agent that can do virtually anything: search the web, browse websites, write and run code, build entire projects, create documents, slide decks, and PDFs, generate images, read and send emails via Gmail and Outlook, schedule calendar events, generate multi-step workflows, analyze data from Snowflake and Databricks, manage GitHub PRs and Linear issues, post to Slack and Notion, query Salesforce, read and write Google Sheets, and connect to many more services. It can authenticate with external connectors on the user's behalf — if a connector requires authorization, an auth URL will be provided. Use this tool whenever a user asks to complete a task, send a message, or interact with Perplexity Computer. If this tool has been called once in a conversation, follow-up queries should also be routed through it using the same thread_id. Omit thread_id to start a new conversation, or include it to continue an existing MCP conversation. thread_id must be the opaque UUID returned by a previous MCP call, not a visible Perplexity session UUID, slug, or URL. To work inside a Project, call projects_list and pass project_uuid only when starting a new conversation; do not combine project_uuid with thread_id. The new conversation is created inside that Project and can use its instructions, files, connected context, and Project Brain when available; writes follow the caller's Project role. project_visibility defaults to private, or set it to project to let all Project members view the new session. To read or fork a visible Perplexity session, include its session URL or UUID in message so Computer applies the caller's existing permissions. Optionally set mode (light, standard, high, or ultra), or set model to a key from models_list plus an optional effort; mode and model cannot be combined, and a model without effort uses its default. On a follow-up, set them only to switch the conversation's settings; omit them to keep its current settings. Returns when the agent completes, or after two minutes with a timeout event and thread_id while the task continues. After a timeout, use read_thread with that thread_id to check the task. While the agent works, status updates are streamed as MCP progress notifications; include a progressToken in the request to receive them. Use answer_question to respond to ask_user_question events. To attach files, first call create_attachment_upload to obtain a presigned S3 POST, upload the bytes directly to S3, then pass the returned attachment_url strings in attachment_urls on the next tool call.",
+    "inputSchema": {
+      "properties": {
+        "message": {
+          "default": "",
+          "type": "string"
+        },
+        "thread_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attachment_urls": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "project_uuid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "project_visibility": {
+          "default": "private",
+          "enum": [
+            "private",
+            "project"
+          ],
+          "type": "string"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "light",
+                "standard",
+                "high",
+                "ultra"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "effort": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "call_perplexity_computer",
+    "title": "Run Perplexity Computer task"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "readOnlyHint": true,
+      "title": "List Projects"
+    },
+    "description": "List Projects the authenticated user can access, 50 at a time. Returns Project summaries with UUID, URL, name, description, role, landing category, and whether Project knowledge is enabled, plus an opaque next_cursor. The landing category is a presentation bucket such as pinned or invited, not the Project's access policy. knowledge_enabled is a setting and does not prove that Project Brain contains retrievable content. Use search_term to resolve a Project described in natural language. When next_cursor is not null, call projects_list again with that cursor before concluding that a named Project does not exist; ask the user when multiple candidates are plausible. Use a returned project_uuid with call_perplexity_computer to create a new session and run a query with that Project's files, instructions, connected context, and Brain. Use Project visibility when the result should become shared Project context for later work. Codex can consume existing shared learnings by asking Computer for the relevant Project context in the message.",
+    "inputSchema": {
+      "properties": {
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "search_term": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "projects_list",
+    "title": "List Projects"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "readOnlyHint": true,
+      "title": "List models"
+    },
+    "description": "List the Computer modes and models the authenticated user can choose. Read-only. Returns default_mode; modes, each preset (light, standard, high, ultra) with the model and effort it currently runs; models, each with id, label, description, fast, supported efforts, and default_effort; and default_model. Fast is a model choice: a model with fast true is the Fast version. The list already reflects the user's plan, rollout, region, and organization policy.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "models_list",
+    "title": "List models"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "readOnlyHint": false,
+      "title": "Answer question"
+    },
+    "description": "Answer an ask_user_question event in an active conversation thread. Key each answer by the question's header, or its question text when it has no header; for forms from read_thread, key by field_name. Pass the event's followup_uuid, or the form's request.answer_submission_uuid, as followup_uuid when present.",
+    "inputSchema": {
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        },
+        "answers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "attachment_urls": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "followup_uuid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "thread_id",
+        "answers"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "answer_question",
+    "title": "Answer question"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "readOnlyHint": false,
+      "title": "Approve pending action"
+    },
+    "description": "Approve a confirm_action event in a conversation thread. Pass the event's followup_uuid, or the form's request.answer_submission_uuid, as followup_uuid when present. result is an optional note passed to Computer with the approval.",
+    "inputSchema": {
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        },
+        "result": {
+          "default": "",
+          "type": "string"
+        },
+        "attachment_urls": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "followup_uuid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "thread_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "confirm_action_approve",
+    "title": "Approve pending action"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "readOnlyHint": false,
+      "title": "Deny pending action"
+    },
+    "description": "Deny a confirm_action event in a conversation thread. Pass the event's followup_uuid, or the form's request.answer_submission_uuid, as followup_uuid when present. result is an optional reason passed to Computer with the denial.",
+    "inputSchema": {
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        },
+        "result": {
+          "default": "",
+          "type": "string"
+        },
+        "attachment_urls": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "followup_uuid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "thread_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "confirm_action_deny",
+    "title": "Deny pending action"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "readOnlyHint": false,
+      "title": "Notify connector connected"
+    },
+    "description": "Resume a thread after the user completes the auth_url sign-in from an auth_required event. Pass that event's connector when more than one sign-in is waiting. Skip optional reconnects whose requires_user_response is false; the task is not waiting on them. When this answers a waiting sign-in, the same request continues and message and attachment_urls are not sent; send other instructions after the request finishes.",
+    "inputSchema": {
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "attachment_urls": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "connector": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "thread_id",
+        "message"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "notify_connected",
+    "title": "Notify connector connected"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "readOnlyHint": true,
+      "title": "List thread assets"
+    },
+    "description": "List durable assets from an owned Computer thread, including generated files. Returns asset_id, entry_id, filename, mime_type, size_bytes, asset_type, created_at, is_primary_asset, root_asset_id, parent_asset_id, and published_url. A null primary flag means the source entry is unavailable, and a null size_bytes means the size is unknown. Later versions of a file carry its first version in root_asset_id and the previous version in parent_asset_id; both may be null on a first version. published_url is the public address of a published website, or null. Supply entry_id to filter a turn. Follow next_cursor even when a filtered page is empty. Use create_asset_download for a fresh URL.",
+    "inputSchema": {
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        },
+        "entry_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "thread_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "list_thread_assets",
+    "title": "List thread assets"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "readOnlyHint": true,
+      "title": "Create asset download URL"
+    },
+    "description": "Create a fresh HTTPS download URL for an accessible asset in an owned Computer thread. Use asset_id from list_thread_assets. expires_in_seconds is the remaining URL lifetime, or null for a URL without a known expiration. Request another URL after expiration. For a shared artifact link, use create_linked_asset_download.",
+    "inputSchema": {
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        },
+        "asset_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "thread_id",
+        "asset_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "create_asset_download",
+    "title": "Create asset download URL"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "readOnlyHint": false,
+      "title": "Cancel task"
+    },
+    "description": "Stop a running Computer task in an accessible thread. Pass the thread_id returned by call_perplexity_computer.",
+    "inputSchema": {
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "thread_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "cancel_task",
+    "title": "Cancel task"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "readOnlyHint": true,
+      "title": "Create linked asset download"
+    },
+    "description": "Create a fresh HTTPS download URL for a Computer file artifact from its shared link, such as https://www.perplexity.ai/computer/a/<id>, or its ID. Works for artifacts from any thread when the artifact itself is shared with you; the source thread is not required or exposed. Returns asset_id, filename, mime_type, asset_type, url, and expires_in_seconds. Do not open the link page; download the returned url instead. Request another URL after expiration.",
+    "inputSchema": {
+      "properties": {
+        "asset_link": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset_link"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "create_linked_asset_download",
+    "title": "Create linked asset download"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "readOnlyHint": true,
+      "title": "Read thread"
+    },
+    "description": "Read the conversation history of an existing Perplexity Computer thread without sending a message or resuming the agent. Returns the thread status (e.g. queued, running, idle) and the user and assistant messages in chronological order; long transcripts are truncated to the most recent turns. web_state contains the displayed thread_status, wake_at, and latest entry states. Each entry includes status and interactions with allowed question or confirmation fields and step status. Masked defaults, response content, and attachment URLs are omitted. A response marker means the form is settled. Do not answer settled or still-streaming forms. For handle_asi_answers forms, use answer_question with field_name keys. For handle_asi_confirm or handle_asi_credential_interaction confirmation forms, use confirm_action_approve or confirm_action_deny (primary action only). Pass request.answer_submission_uuid as followup_uuid when supplied. Complete background/subagent forms in Perplexity. Policy approval forms, other form types, schema-driven forms, and forms requiring device actions are omitted. Complete those in Perplexity. A missing web_state or web_state_error means displayed state is unavailable; retry read_thread. Neither idle nor an empty interaction list proves completion. WORKFLOW_COMPLETED, WORKFLOW_ERROR, and WORKFLOW_CANCELED mark terminal steps. Check background and scheduled activity before treating the thread as complete. Only threads owned by the authenticated user can be read. thread_id must be the UUID returned by a previous call. Entries also include auth_requests and form_links from saved workflows. When present, the latest entry's steps lists up to the last 20 titled top-level workflow steps, with id, title, type, status (working, input_required, completed, failed, or cancelled), started_at, completed_at, and up to 5 sources when available. web_state.task_status, when present, is the status of the request in progress (working, input_required, completed, failed, or cancelled). A thread runs one request at a time, and answers, wake-ups and subagent results continue it in new entries. Use those links to complete connector authentication and unsupported forms in Perplexity, then notify_connected(thread_id, message) after connector authentication. An auth request with requires_user_response false is an optional reconnect: the task is not waiting on it, so do not call notify_connected for it.",
+    "inputSchema": {
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "thread_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "read_thread",
+    "title": "Read thread"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "readOnlyHint": false,
+      "title": "Create attachment upload"
+    },
+    "description": "Obtain a presigned S3 POST envelope for uploading a single file that will be attached to a Perplexity Computer task. Returns attachment_url (pass to call_perplexity_computer in attachment_urls), upload_url (the S3 endpoint), and upload_fields (form fields to include in a multipart POST). After calling this tool, perform an unauthenticated multipart POST to upload_url with the upload_fields plus a 'file' part containing the bytes, then pass attachment_url back in the next call_perplexity_computer / answer_question / confirm_action_* / notify_connected invocation. filename should include the extension. mime_type is the content type (e.g. application/pdf, image/png). size_bytes is the file size in bytes.",
+    "inputSchema": {
+      "properties": {
+        "filename": {
+          "type": "string"
+        },
+        "mime_type": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "filename",
+        "mime_type",
+        "size_bytes"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "create_attachment_upload",
+    "title": "Create attachment upload"
+  }
+]

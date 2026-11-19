@@ -4,21 +4,20 @@ token_saver_pipeline.py
 Pipeline de Economia Extrema de Tokens para LLMs em Python.
 Combina LiteLLM Cache, AST Code Compression, Google Gemini Context Caching e Instructor Pydantic.
 """
+
 from __future__ import annotations
 
 import ast
-import hashlib
-import json
 import os
 import re
-import sys
-import time
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from typing import Any
 
 # Ativa cache global do LiteLLM
 import litellm
-litellm.enable_cache(type="local") # Cache em disco e memória
+from pydantic import BaseModel
+
+litellm.enable_cache(type="local")  # Cache em disco e memória
+
 
 # ==============================================================================
 # 1. COMPRESSOR SEMÂNTICO E AST DE CÓDIGO (ECONOMIA DE ATÉ 50% NO INPUT)
@@ -33,25 +32,29 @@ class PromptCompressor:
             parsed = ast.parse(code)
             for node in ast.walk(parsed):
                 # Remove docstrings de módulos, funções e classes
-                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Module)):
-                    if (node.body and isinstance(node.body[0], ast.Expr) and 
-                        isinstance(node.body[0].value, ast.Constant) and 
-                        isinstance(node.body[0].value.value, str)):
-                        node.body.pop(0)
+                if isinstance(
+                    node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Module)
+                ) and (
+                    node.body
+                    and isinstance(node.body[0], ast.Expr)
+                    and isinstance(node.body[0].value, ast.Constant)
+                    and isinstance(node.body[0].value.value, str)
+                ):
+                    node.body.pop(0)
             clean_code = ast.unparse(parsed)
             # Remove linhas em branco consecutivas
-            clean_code = re.sub(r'\n\s*\n', '\n', clean_code)
+            clean_code = re.sub(r"\n\s*\n", "\n", clean_code)
             return clean_code
         except Exception:
             # Fallback seguro com regex se o código tiver sintaxe parcial
-            lines = [l for l in code.splitlines() if not l.strip().startswith('#') and l.strip()]
-            return '\n'.join(lines)
+            lines = [l for l in code.splitlines() if not l.strip().startswith("#") and l.strip()]
+            return "\n".join(lines)
 
     @staticmethod
     def compress_prompt(text: str) -> str:
         """Remove espaços múltiplos, preâmbulos e formatações duplicadas."""
-        text = re.sub(r'[ \t]+', ' ', text)
-        text = re.sub(r'\n\s*\n', '\n', text)
+        text = re.sub(r"[ \t]+", " ", text)
+        text = re.sub(r"\n\s*\n", "\n", text)
         return text.strip()
 
 
@@ -62,7 +65,7 @@ class TokenSaverLiteLLM:
     """Executa chamadas com cache automático para zero consumo de tokens em repetições."""
 
     @staticmethod
-    def completion(model: str, messages: List[Dict[str, str]], **kwargs) -> Any:
+    def completion(model: str, messages: list[dict[str, str]], **kwargs) -> Any:
         # Comprime mensagens do usuário antes de enviar
         compressed_messages = []
         for m in messages:
@@ -72,10 +75,7 @@ class TokenSaverLiteLLM:
 
         # Chamada com cache ativado nativo do LiteLLM
         response = litellm.completion(
-            model=model,
-            messages=compressed_messages,
-            caching=True,
-            **kwargs
+            model=model, messages=compressed_messages, caching=True, **kwargs
         )
         return response
 
@@ -87,7 +87,9 @@ class GeminiContextCacher:
     """Cria e consome caches pesados no Google AI com desconto de 75% em tokens."""
 
     @staticmethod
-    def create_and_query(large_context: str, prompt: str, model_id: str = "gemini-2.5-flash", ttl: str = "1800s") -> str:
+    def create_and_query(
+        large_context: str, prompt: str, model_id: str = "gemini-2.5-flash", ttl: str = "1800s"
+    ) -> str:
         from google import genai
         from google.genai import types
 
@@ -102,24 +104,18 @@ class GeminiContextCacher:
             model=model_id,
             config={
                 "contents": [
-                    types.Content(
-                        role="user",
-                        parts=[types.Part.from_text(text=large_context)]
-                    )
+                    types.Content(role="user", parts=[types.Part.from_text(text=large_context)])
                 ],
                 "system_instruction": "Você é um arquiteto de software sênior. Responda com densidade máxima.",
-                "ttl": ttl
-            }
+                "ttl": ttl,
+            },
         )
 
         # 2. Consulta referenciando o cache
         response = client.models.generate_content(
             model=model_id,
             contents=prompt,
-            config=types.GenerateContentConfig(
-                cached_content=cache.name,
-                temperature=0.2
-            )
+            config=types.GenerateContentConfig(cached_content=cache.name, temperature=0.2),
         )
 
         return response.text
@@ -132,19 +128,23 @@ class StrictTokenOutput:
     """Obriga o LLM a cuspir apenas o JSON estrito exigido pelo schema, eliminando 'olá', 'aqui está', etc."""
 
     @staticmethod
-    def extract(model_class: type[BaseModel], prompt: str, base_url: str, api_key: str, model: str = "gpt-4o-mini") -> BaseModel:
+    def extract(
+        model_class: type[BaseModel],
+        prompt: str,
+        base_url: str,
+        api_key: str,
+        model: str = "gpt-4o-mini",
+    ) -> BaseModel:
         import instructor
         from openai import OpenAI
 
-        client = instructor.from_openai(
-            OpenAI(base_url=base_url, api_key=api_key)
-        )
+        client = instructor.from_openai(OpenAI(base_url=base_url, api_key=api_key))
 
         # Extração direta no schema Pydantic com 0 tokens desperdiçados em prosa
         structured_data = client.chat.completions.create(
             model=model,
             response_model=model_class,
-            messages=[{"role": "user", "content": PromptCompressor.compress_prompt(prompt)}]
+            messages=[{"role": "user", "content": PromptCompressor.compress_prompt(prompt)}],
         )
         return structured_data
 
@@ -177,13 +177,13 @@ if __name__ == "__main__":
     tamanho_depois = len(codigo_limpo)
     economia = (1 - (tamanho_depois / tamanho_antes)) * 100
 
-    print(f"\n[1] Compressão AST de Código:")
+    print("\n[1] Compressão AST de Código:")
     print(f"    Bytes Antes:  {tamanho_antes} bytes")
     print(f"    Bytes Depois: {tamanho_depois} bytes")
     print(f"    ⚡ Economia Direta de Tokens: {economia:.1f}%")
 
     # Teste 2: Cache Inteligente LiteLLM
-    print(f"\n[2] LiteLLM Cache Ativado: 'local' (Memória & Disco)")
+    print("\n[2] LiteLLM Cache Ativado: 'local' (Memória & Disco)")
     print("    Chamadas idênticas subsequentes gastam: 0 TOKENS (100% de desconto)")
 
     print("\n=" * 70)

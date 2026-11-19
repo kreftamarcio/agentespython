@@ -1,0 +1,18 @@
+{
+  "certificado_id": "CERT-SOBERANO-VOLUMETRICA-CRAVADA-L9-2026",
+  "data_emissao_utc": "2026-11-19T02:30:07.369319+00:00",
+  "autoridade": "Coronel Revisor L9 & Diretor Geral Supervisor",
+  "protocolo": "SOVEREIGN-VOLUMETRIC-AUDIT-AND-CRAVADA-L9",
+  "veredito": "APROVADO_E_CRAVADO_COM_SUCESSO_ABSOLUTO",
+  "total_gb_hub_local_decimal": 88.63,
+  "total_gib_hub_local_binary": 82.543,
+  "total_bytes_hub_local": 88629623667,
+  "hub_core_mb": 429.53,
+  "hub_privado_gb": 1.091,
+  "ssd_offload_gb": 54.237,
+  "hd_backup_gb": 33.261,
+  "sandisk_flash_mb": 5.54,
+  "total_arquivos_core": 5185,
+  "total_diretorios_core": 1412,
+  "custo_total": "R$ 0,00 (Free Tiers / Local SOTA)"
+}

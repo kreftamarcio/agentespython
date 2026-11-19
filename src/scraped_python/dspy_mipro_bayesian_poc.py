@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import random
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, List, Tuple
 
 
 @dataclass
@@ -22,7 +22,7 @@ class Example:
 @dataclass
 class CompiledProgram:
     system_instruction: str
-    demonstrations: List[Example]
+    demonstrations: list[Example]
     validation_score: float
 
 
@@ -38,10 +38,10 @@ class BayesianTeleprompter:
             "Diretriz SOTA: Analise a entrada e forneça a classificação e confiança calibrada.",
         ]
 
-    def compile(self, trainset: List[Example], max_trials: int = 5) -> CompiledProgram:
+    def compile(self, trainset: list[Example], max_trials: int = 5) -> CompiledProgram:
         best_score = -1.0
         best_instruction = ""
-        best_demos: List[Example] = []
+        best_demos: list[Example] = []
 
         print(f"⚡ [MIPROv2] Iniciando compilação declarativa sobre {len(trainset)} exemplos...")
 
@@ -54,12 +54,16 @@ class BayesianTeleprompter:
             total_score = 0.0
             for ex in trainset:
                 # Simula a resposta do LLM com base na qualidade do prompt candidato
-                simulated_output = ex.expected_output if random.random() > 0.15 else "Resposta imperfeita"
+                simulated_output = (
+                    ex.expected_output if random.random() > 0.15 else "Resposta imperfeita"
+                )
                 score = self.metric_fn(simulated_output, ex.expected_output)
                 total_score += score
 
             avg_score = total_score / len(trainset)
-            print(f"   [Trial {trial + 1}/{max_trials}] Candidato avaliado -> Métrica: {avg_score:.2%}")
+            print(
+                f"   [Trial {trial + 1}/{max_trials}] Candidato avaliado -> Métrica: {avg_score:.2%}"
+            )
 
             if avg_score > best_score:
                 best_score = avg_score
@@ -83,10 +87,20 @@ def run_benchmark():
     print("=" * 70)
 
     dataset = [
-        Example(input_text="Classifique: Sistema em pane crítica", expected_output="CRITICAL_FAILURE"),
-        Example(input_text="Classifique: Resposta normal de telemetria", expected_output="NOMINAL_OK"),
-        Example(input_text="Classifique: Anomalia de temperatura no motor", expected_output="WARNING_ANOMALY"),
-        Example(input_text="Classifique: Comunicação com a Terra restabelecida", expected_output="NOMINAL_OK"),
+        Example(
+            input_text="Classifique: Sistema em pane crítica", expected_output="CRITICAL_FAILURE"
+        ),
+        Example(
+            input_text="Classifique: Resposta normal de telemetria", expected_output="NOMINAL_OK"
+        ),
+        Example(
+            input_text="Classifique: Anomalia de temperatura no motor",
+            expected_output="WARNING_ANOMALY",
+        ),
+        Example(
+            input_text="Classifique: Comunicação com a Terra restabelecida",
+            expected_output="NOMINAL_OK",
+        ),
     ]
 
     t0 = time.perf_counter()
@@ -94,8 +108,8 @@ def run_benchmark():
     compiled = optimizer.compile(dataset, max_trials=5)
     t1 = time.perf_counter()
 
-    print(f"\n✓ Compilação concluída em {(t1 - t0)*1000:.2f}ms")
-    print(f"🏆 Melhor Instrução Compilada:\n   \"{compiled.system_instruction}\"")
+    print(f"\n✓ Compilação concluída em {(t1 - t0) * 1000:.2f}ms")
+    print(f'🏆 Melhor Instrução Compilada:\n   "{compiled.system_instruction}"')
     print(f"📊 Acurácia Calibrada: {compiled.validation_score:.2%}")
     print(f"⚡ Exemplos Few-Shot Injetados no Artefato: {len(compiled.demonstrations)}")
     print("=" * 70)
@@ -105,4 +119,3 @@ def run_benchmark():
 
 if __name__ == "__main__":
     run_benchmark()
-

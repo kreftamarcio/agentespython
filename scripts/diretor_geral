@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.venv/bin/python /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/src/diretor_geral.py "$@"

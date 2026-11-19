@@ -36,3 +36,4 @@ Skill de engenharia de segurança avançada cobrindo desenvolvimento seguro em C
    - **Llama 3.3 70B (Cloudflare Workers AI):** Síntese de playbooks SOAR e relatórios executivos NIST CSF.
    - **Mistral NeMo 128k (Mistral Free API):** Correlação e análise de anomalias em streams massivos de logs.
    - **AgentGG & Garak:** Scanners abertos de SAST agêntico e red-teaming de modelos de IA.
+

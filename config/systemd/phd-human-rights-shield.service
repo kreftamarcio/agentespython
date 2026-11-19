@@ -1,0 +1,25 @@
+[Unit]
+Description=Sentinela Cientifico PhD - Extrator de Vagas Reais e Tutela Legal PcD/Neurodivergente (LBI/LGPD)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/doido/05_meu_hub_privado/ai-engineer-skills-hub
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.venv/bin/python3 /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/scripts/phd_human_rights_shield.py --keyword "Python" --limit 15
+
+# Hardening e Isolamento de Recursos no Kernel Linux (cgroups v2)
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+MemoryMax=1G
+CPUQuota=40%
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=phd-human-rights-shield
+

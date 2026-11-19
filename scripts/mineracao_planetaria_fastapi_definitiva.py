@@ -4,11 +4,9 @@ Executa a extração em alta fidelidade dos melhores projetos, templates e arqui
 de produção do mundo usando FastAPI.
 """
 import asyncio
-import json
 import os
-import sys
-import time
 from pathlib import Path
+
 import duckdb
 import httpx
 from dotenv import load_dotenv

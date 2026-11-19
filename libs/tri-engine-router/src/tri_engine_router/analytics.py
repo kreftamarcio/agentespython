@@ -19,7 +19,8 @@ class RouterTelemetryRecorder:
 
     def _init_db(self):
         try:
-            with duckdb.connect(self.db_path) as con:
+            con = duckdb.connect(self.db_path)
+            try:
                 con.execute("""
                     CREATE TABLE IF NOT EXISTS llm_requests (
                         id VARCHAR,
@@ -32,6 +33,8 @@ class RouterTelemetryRecorder:
                         status VARCHAR
                     )
                 """)
+            finally:
+                con.close()
         except Exception as e:
             logger.error(f"[TelemetryRecorder] Failed to initialize DB: {e}")
 
@@ -46,7 +49,8 @@ class RouterTelemetryRecorder:
         status: str = "SUCCESS",
     ):
         try:
-            with duckdb.connect(self.db_path) as con:
+            con = duckdb.connect(self.db_path)
+            try:
                 con.execute(
                     "INSERT INTO llm_requests VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                     [
@@ -60,12 +64,15 @@ class RouterTelemetryRecorder:
                         status,
                     ],
                 )
+            finally:
+                con.close()
         except Exception as e:
             logger.warning(f"[TelemetryRecorder] Failed to record call: {e}")
 
     def get_summary_polars(self) -> pl.DataFrame:
-        with duckdb.connect(self.db_path) as con:
-            return con.sql("""
+        con = duckdb.connect(self.db_path)
+        try:
+            rel = con.sql("""
                 SELECT 
                     provider, 
                     model, 
@@ -76,4 +83,7 @@ class RouterTelemetryRecorder:
                 FROM llm_requests
                 GROUP BY provider, model
                 ORDER BY avg_latency_ms ASC
-            """).pl()
+            """)
+            return rel.pl()
+        finally:
+            con.close()

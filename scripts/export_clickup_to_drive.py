@@ -11,11 +11,10 @@ Estrutura:
 Gera pacote pronto para upload no Google Drive mkfgemini
 """
 
-import os
-import sys
 import json
-import time
+import os
 import ssl
+import time
 import urllib.request
 from pathlib import Path
 
@@ -133,7 +132,7 @@ def main():
         c_user = c.get("user", {}).get("username", "Q1 Digital")
         c_text = c.get("comment_text", "")
         c_replies = c.get("reply_count", 0)
-        c_date = c.get("date")
+        c.get("date")
         
         brain_md.append(f"## Mensagem `{cid}` ({c_user}) — Respostas: {c_replies}")
         brain_md.append(f"```\n{c_text.strip()}\n```\n")

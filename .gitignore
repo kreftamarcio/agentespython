@@ -73,3 +73,8 @@ service_account*.json
 router_telemetry.duckdb
 scraping_mesh_audit.json
 
+hf_spaces/
+*.ovpn
+*.bak
+*.bak_*
+

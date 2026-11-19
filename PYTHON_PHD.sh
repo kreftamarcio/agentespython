@@ -74,10 +74,6 @@ setup_env() {
     export SOVEREIGN_HUB="$HUB_DIR"
     export PYTHONOPTIMIZE="1"
 
-    # Sincronizar credenciais no Continue.dev
-    if [ -f "$HUB_DIR/scripts/sync_continue_auth.py" ]; then
-        python3 "$HUB_DIR/scripts/sync_continue_auth.py" >/dev/null 2>&1 || true
-    fi
 }
 
 # ------------------------------------------------------------------------------
@@ -92,7 +88,7 @@ launch_two_ides() {
 
     # 1. VS Code com Workspace Soberano
     if command -v code >/dev/null 2>&1; then
-        echo -e "${CYAN}⚡ [1/2] Disparando VS Code com Workspace Soberano e Continue.dev...${NC}"
+        echo -e "${CYAN}⚡ [1/2] Disparando VS Code com Workspace Soberano...${NC}"
         nohup code "$WORKSPACE_FILE" >/dev/null 2>&1 &
         echo -e "${GREEN}  ✓ VS Code disparado com sucesso no workspace: sovereign-ai-hub.code-workspace${NC}"
         launched=$((launched + 1))

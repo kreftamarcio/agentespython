@@ -13,6 +13,7 @@ import os
 import sys
 import time
 from pathlib import Path
+
 from pydantic import BaseModel, Field
 
 HUB_ROOT = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
@@ -20,6 +21,7 @@ sys.path.insert(0, str(HUB_ROOT))
 sys.path.insert(0, str(HUB_ROOT / "libs" / "gemini-tank-core" / "src"))
 
 from dotenv import load_dotenv
+
 load_dotenv(HUB_ROOT / ".env", override=True)
 
 class HealthMetrics(BaseModel):

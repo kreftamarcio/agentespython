@@ -1,23 +1,21 @@
 import os
 import shutil
 import time
+
 import lance
-import pyarrow as pa
 import numpy as np
+import pyarrow as pa
 
 # Criação de tabela Arrow com 50.000 vetores de embedding (dimensão 128)
 dim = 128
 n_rows = 50_000
 vectors = np.random.randn(n_rows, dim).astype(np.float32)
 
-schema = pa.schema([
-    pa.field("id", pa.int64()),
-    pa.field("vector", pa.list_(pa.float32(), dim))
-])
+schema = pa.schema([pa.field("id", pa.int64()), pa.field("vector", pa.list_(pa.float32(), dim))])
 
 table = pa.Table.from_arrays(
     [pa.array(range(n_rows)), pa.FixedSizeListArray.from_arrays(vectors.flatten(), dim)],
-    schema=schema
+    schema=schema,
 )
 
 dataset_dir = "/tmp/forensic_lance_dataset"

@@ -20,12 +20,11 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
 import time
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any
 
 import duckdb
 import httpx
@@ -93,13 +92,13 @@ class WorldRepoIntel:
     forks: int
     description: str
     primary_language: str
-    languages: List[str]
+    languages: list[str]
     has_native_acceleration: bool
     license: str
     architectural_dna: str
     world_impact: str
 
-async def fetch_repo(item: dict[str, str], client: httpx.AsyncClient, sem: asyncio.Semaphore) -> Optional[WorldRepoIntel]:
+async def fetch_repo(item: dict[str, str], client: httpx.AsyncClient, sem: asyncio.Semaphore) -> WorldRepoIntel | None:
     repo = item["repo"]
     url = f"https://api.github.com/repos/{repo}"
     headers = {"Accept": "application/vnd.github+json"}
@@ -178,7 +177,7 @@ async def fetch_repo(item: dict[str, str], client: httpx.AsyncClient, sem: async
             print(f"❌ Erro ao inspecionar {repo}: {e}")
             return None
 
-async def query_exa(client: httpx.AsyncClient) -> List[dict[str, Any]]:
+async def query_exa(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     if not EXA_API_KEY:
         return []
     try:
@@ -198,7 +197,7 @@ async def query_exa(client: httpx.AsyncClient) -> List[dict[str, Any]]:
         print(f"⚠️ Exa search erro: {e}")
     return []
 
-async def query_tavily(client: httpx.AsyncClient) -> List[dict[str, Any]]:
+async def query_tavily(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     if not TAVILY_API_KEY:
         return []
     try:
@@ -218,7 +217,7 @@ async def query_tavily(client: httpx.AsyncClient) -> List[dict[str, Any]]:
         print(f"⚠️ Tavily search erro: {e}")
     return []
 
-def persist_to_duckdb(intel_list: List[WorldRepoIntel], exa_res: List[dict], tavily_res: List[dict]):
+def persist_to_duckdb(intel_list: list[WorldRepoIntel], exa_res: list[dict], tavily_res: list[dict]):
     con = duckdb.connect(str(DB_PATH))
     con.execute("""
     CREATE TABLE IF NOT EXISTS planetary_python_world_tier (
@@ -249,7 +248,7 @@ def persist_to_duckdb(intel_list: List[WorldRepoIntel], exa_res: List[dict], tav
     )
     """)
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     for item in intel_list:
         langs_str = ", ".join(item.languages)
@@ -288,7 +287,7 @@ def persist_to_duckdb(intel_list: List[WorldRepoIntel], exa_res: List[dict], tav
     con.close()
     print(f"✓ DuckDB atualizado com {total} bibliotecas de classe mundial!")
 
-def generate_markdown_dossier(intel_list: List[WorldRepoIntel]):
+def generate_markdown_dossier(intel_list: list[WorldRepoIntel]):
     by_cat: dict[str, list[WorldRepoIntel]] = {}
     for i in intel_list:
         by_cat.setdefault(i.category, []).append(i)
@@ -296,7 +295,7 @@ def generate_markdown_dossier(intel_list: List[WorldRepoIntel]):
     md = []
     md.append("# 🌍 DOSSIÊ PLANETÁRIO: AS MELHORES BIBLIOTECAS PYTHON DO MUNDO (2026)")
     md.append("**Engenharia Soberana, Computação Interplanetária, Compiladores & Alta Performance**")
-    md.append(f"**Data de Execução:** {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M:%S UTC')} | **Workstation:** doido")
+    md.append(f"**Data de Execução:** {datetime.now(UTC).strftime('%d/%m/%Y %H:%M:%S UTC')} | **Workstation:** doido")
     md.append(f"**Hub Central:** `05_meu_hub_privado/ai-engineer-skills-hub` | **Total Rastreado:** {len(intel_list)} Repositórios de Elite\n")
 
     md.append("## 1. INTRODUÇÃO: O PYTHON QUE DOMINA O PLANETA E O COSMOS")

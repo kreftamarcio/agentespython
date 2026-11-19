@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 ⚡ MOTOROLA EDGE 60 NEO — MOTOR DE FORÇAMENTO E DEPURAÇÃO USB SOBERANO
 Monitora em loop contínuo a conexão USB, reseta a porta se necessário,
 captura o handshake do ADB e exibe a autorização em tempo real na tela.
 """
 
-import subprocess
-import time
-import sys
+import contextlib
 import os
-import duckdb
+import subprocess
+import sys
+import time
 from datetime import datetime
+
+import duckdb
 
 TARGET_VENDOR = "22b8"
 TARGET_PRODUCT = "2e82"
@@ -28,10 +29,8 @@ def run_cmd(cmd_list):
 
 def reset_usb_port():
     if os.path.exists(PORT_DISABLE_PATH):
-        try:
+        with contextlib.suppress(Exception):
             subprocess.run(["sudo", "bash", "-c", f"echo 1 > {PORT_DISABLE_PATH}; sleep 0.5; echo 0 > {PORT_DISABLE_PATH}"], check=False)
-        except Exception:
-            pass
 
 def check_adb_devices():
     rc, out, _ = run_cmd(["adb", "devices", "-l"])
@@ -76,7 +75,7 @@ def main():
                 
                 if status == "device":
                     print("\n" + "=" * 70)
-                    print(f"🎉 DISPOSITIVO AUTORIZADO E CONECTADO COM SUCESSO!")
+                    print("🎉 DISPOSITIVO AUTORIZADO E CONECTADO COM SUCESSO!")
                     print(f"Serial: {serial} | Status: {status}")
                     print("=" * 70)
                     
@@ -102,7 +101,7 @@ def main():
                         """, (serial, info.get('model'), info.get('android_ver')))
                         conn.close()
                         print("[✓] Dispositivo registrado com sucesso no DuckDB local.")
-                    except Exception as e:
+                    except Exception:
                         pass
                     return 0
                     

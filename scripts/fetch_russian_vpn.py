@@ -3,9 +3,7 @@
 Módulo de Busca & Atualização de Servidores OpenVPN Russos Gratuitos (VPN Gate / Academic Project)
 """
 import base64
-import json
 import os
-import sys
 import urllib.request
 
 CONFIG_DIR = "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/config/vpn"

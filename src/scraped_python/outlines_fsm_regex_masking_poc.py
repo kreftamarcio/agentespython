@@ -8,15 +8,13 @@ expressões regulares e esquemas JSON sem falhas sintáticas.
 
 from __future__ import annotations
 
-import re
 import time
-from typing import Dict, List, Set
 
 
 class FiniteStateMachineLogitMasker:
     """Simulador de máscara de logits em nível de FSM/DFA para JSON."""
 
-    def __init__(self, vocabulary: Dict[str, int]):
+    def __init__(self, vocabulary: dict[str, int]):
         self.vocab = vocabulary
         self.id_to_token = {v: k for k, v in vocabulary.items()}
         # Estados: 0=Start, 1=InObject, 2=InKey, 3=ColonExpected, 4=InValue, 5=End
@@ -29,7 +27,7 @@ class FiniteStateMachineLogitMasker:
             5: {},
         }
 
-    def get_allowed_tokens(self, current_state: int) -> Set[int]:
+    def get_allowed_tokens(self, current_state: int) -> set[int]:
         allowed_chars = self.transitions.get(current_state, {})
         allowed_token_ids = set()
         for tok_str in allowed_chars:
@@ -42,7 +40,9 @@ class FiniteStateMachineLogitMasker:
         allowed = self.transitions.get(current_state, {})
         if tok_str in allowed:
             return allowed[tok_str]
-        raise ValueError(f"Violação de Gramática: token '{tok_str}' inválido no estado {current_state}")
+        raise ValueError(
+            f"Violação de Gramática: token '{tok_str}' inválido no estado {current_state}"
+        )
 
 
 def run_benchmark():
@@ -81,7 +81,9 @@ def run_benchmark():
     final_json = " ".join(generated_sequence)
     print(f"✓ Sequência Gerada via FSM Masking: {final_json}")
     print(f"✓ Estado Final Atingido: {state} (Estado de Aceitação FSM)")
-    print(f"⚡ Tempo de Verificação por Token: {((t1 - t0) / len(tokens_to_emit)) * 1_000_000:.2f} ns/token")
+    print(
+        f"⚡ Tempo de Verificação por Token: {((t1 - t0) / len(tokens_to_emit)) * 1_000_000:.2f} ns/token"
+    )
     print("=" * 70)
     print("🏆 POC OUTLINES FSM MASKING VALIDADA COM 100% SUCESSO!")
     print("=" * 70)
@@ -89,4 +91,3 @@ def run_benchmark():
 
 if __name__ == "__main__":
     run_benchmark()
-

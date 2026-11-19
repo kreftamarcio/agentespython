@@ -65,3 +65,4 @@
    - `fs.inotify.max_user_watches = 1048576`: Monitoramento contínuo de 1 milhão de arquivos sem quedas de FPS no editor.
 4. **SATA TRIM Executado**:
    - 17,2 GiB descartados no SSD 120 GB e 3,4 GiB no SSD 500 GB, limpando as páginas flash para máxima velocidade de escrita burst.
+

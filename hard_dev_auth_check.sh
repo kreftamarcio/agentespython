@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BASH HARD DEV AUTHENTICATION CHECKER & PROMPT RUNNER (2026)
-# Sovereign Tri-Engine, Scraping APIs, Continue.dev & Anti-Hallucination Suite
+# Sovereign Tri-Engine, Scraping APIs & Anti-Hallucination Suite
 # ==============================================================================
 set -euo pipefail
 
@@ -14,8 +14,6 @@ fi
 
 cd "$HUB_DIR"
 
-# Sincronizar credenciais com o Continue.dev
-uv run python scripts/sync_continue_auth.py >/dev/null 2>&1 || true
 
 # Executar CLI Hard-Dev soberano com argumentos
 exec uv run python -m src.hard_dev_cli "$@"

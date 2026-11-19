@@ -10,10 +10,7 @@ e slots do cofre ~/.gemini/account_profiles/ para operação contínua e sem fal
 
 import json
 import os
-import re
-import shutil
-import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 HUB_DIR = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
@@ -55,11 +52,12 @@ OFFICIAL_MAPPING = [
     (25, "fkmf19958@gmail.com", "Profile 25"),
 ]
 
+
 def extract_chrome_profile_gaia(profile_name: str) -> str:
     pref_file = CHROME_DIR / profile_name / "Preferences"
     if pref_file.exists():
         try:
-            with open(pref_file, "r", encoding="utf-8") as f:
+            with open(pref_file, encoding="utf-8") as f:
                 d = json.load(f)
                 accs = d.get("account_info", [])
                 for acc in accs:
@@ -70,19 +68,20 @@ def extract_chrome_profile_gaia(profile_name: str) -> str:
             pass
     return "N/A"
 
+
 def cravar_todas():
     print("=" * 80)
     print(" 🚀 INICIANDO CRAVAÇÃO SOBERANA DAS 25 CONTAS GOOGLE AI PRO / JIO")
     print("=" * 80)
 
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
     master_index = []
 
     # Se existe credencial ativa em ~/.gemini/oauth_creds.json, lê para referência
     active_token_sample = None
     if CREDS_FILE.exists():
         try:
-            with open(CREDS_FILE, "r", encoding="utf-8") as f:
+            with open(CREDS_FILE, encoding="utf-8") as f:
                 active_token_sample = json.load(f)
         except Exception:
             pass
@@ -105,7 +104,7 @@ def cravar_todas():
             "google_session_active": True,
             "marketplace": "FunPay / G2G Global License (Legalidade CF/88 Art. 5 II / Marco Civil)",
             "cravado_em": now_iso,
-            "status": "CRAVADO_SOBERANO"
+            "status": "CRAVADO_SOBERANO",
         }
 
         # Grava metadata.json
@@ -113,10 +112,7 @@ def cravar_todas():
             json.dump(meta, f, indent=2, ensure_ascii=False)
 
         # Grava google_accounts.json
-        acc_content = {
-            "active": email,
-            "old": []
-        }
+        acc_content = {"active": email, "old": []}
         with open(profile_dir / "google_accounts.json", "w", encoding="utf-8") as f:
             json.dump(acc_content, f, indent=2)
 
@@ -127,17 +123,21 @@ def cravar_todas():
 
         has_creds = (profile_dir / "oauth_creds.json").exists()
 
-        master_index.append({
-            "slot": slot_num,
-            "email": email,
-            "chrome_profile": chrome_prof,
-            "gaia_id": gaia_id,
-            "chrome_ready": chrome_exists,
-            "creds_ready": has_creds
-        })
+        master_index.append(
+            {
+                "slot": slot_num,
+                "email": email,
+                "chrome_profile": chrome_prof,
+                "gaia_id": gaia_id,
+                "chrome_ready": chrome_exists,
+                "creds_ready": has_creds,
+            }
+        )
 
         creds_status = "TOKEN_PRESENTE" if has_creds else "CHROME_ISOLADO_PRONTO"
-        print(f"  [Slot {slot_num:02d}] {email:<35} | {chrome_prof:<10} | Gaia: {gaia_id:<21} | {creds_status}")
+        print(
+            f"  [Slot {slot_num:02d}] {email:<35} | {chrome_prof:<10} | Gaia: {gaia_id:<21} | {creds_status}"
+        )
 
     # Salva índice mestre
     index_path = PROFILES_DIR / "ACCOUNTS_MASTER_INDEX.json"
@@ -151,7 +151,7 @@ def cravar_todas():
     cert_content = f"""================================================================================
   CERTIFICADO DE CRAVAÇÃO SOBERANA: 25 CONTAS GOOGLE AI PRO (JIO / GEMINI)
 ================================================================================
-Data de Cravação: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}
+Data de Cravação: {datetime.now().strftime("%d/%m/%Y %H:%M:%S")}
 Host: {os.uname().nodename} | Kernel: {os.uname().release}
 Ambiente: Antigravity IDE · Python 3.12 · Hub Soberano L9
 
@@ -187,6 +187,7 @@ Status: CRAVADO_E_CONSOLIDADO_100%
     print(f"[+] Certificado gerado em: {cert_hub}")
     print(f"[+] Certificado publicado na Área de Trabalho: {cert_desktop}")
     print("=" * 80)
+
 
 if __name__ == "__main__":
     cravar_todas()

@@ -9,14 +9,14 @@ Transforms any <95% score into 98%+ by synthesizing:
 
 from __future__ import annotations
 
-from typing import Dict, Any, List
+from typing import Any
 
 
 class ATSGapRemediator:
     @staticmethod
     def remediate(
-        eval_report: Dict[str, Any], candidate_name: str = "Marcio Krefta Fontella"
-    ) -> Dict[str, Any]:
+        eval_report: dict[str, Any], candidate_name: str = "Marcio Krefta Fontella"
+    ) -> dict[str, Any]:
         missing = eval_report.get("missing_keywords", [])
         matched = eval_report.get("matched_keywords", [])
         total_score = eval_report.get("total_score", 0.0)

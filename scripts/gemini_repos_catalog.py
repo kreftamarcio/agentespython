@@ -8,10 +8,6 @@ and Google Antigravity IDE identified throughout the engineering session.
 
 import argparse
 import json
-import os
-import subprocess
-import sys
-from pathlib import Path
 
 # Complete Catalog of all repositories from the conversation
 REPOSITORIES = {

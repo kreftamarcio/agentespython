@@ -3,11 +3,13 @@
 Google Gemini CLI Turbo — Antigravity Suite
 Suporta prompt direto, pipes stdin, seleção de modelos e streaming em tempo real.
 """
-import sys
 import os
+import sys
 import warnings
+
 warnings.filterwarnings('ignore')
 import logging
+
 logging.getLogger().setLevel(logging.ERROR)
 
 
@@ -16,17 +18,19 @@ def main():
     if not api_key:
         env_file = os.path.expanduser("~/.env")
         if os.path.isfile(env_file):
-            for line in open(env_file):
-                line = line.strip()
-                if line.startswith("GEMINI_API_KEY=") or line.startswith("GOOGLE_API_KEY="):
-                    api_key = line.split("=", 1)[1].strip("'\"")
-                    break
+            with open(env_file) as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("GEMINI_API_KEY=") or line.startswith("GOOGLE_API_KEY="):
+                        api_key = line.split("=", 1)[1].strip("'\"")
+                        break
 
     if not api_key:
         print("[-] Erro: GEMINI_API_KEY ou GOOGLE_API_KEY não configurada.", file=sys.stderr)
         sys.exit(1)
 
     import argparse
+
     from google import genai
 
     parser = argparse.ArgumentParser(
@@ -73,7 +77,7 @@ def main():
                 sys.stdout.write(chunk.text)
                 sys.stdout.flush()
         print()
-    except Exception as e:
+    except Exception:
         try:
             resp = client.models.generate_content(
                 model=args.model,

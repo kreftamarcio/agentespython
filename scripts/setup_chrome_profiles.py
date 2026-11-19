@@ -32,7 +32,7 @@ profile_map = {
     "Profile 8":  {"name": "marcinholindinhu@gmail.com",     "email": "marcinholindinhu@gmail.com",     "color": -9920712},
 }
 
-with open(local_state_path, "r", encoding="utf-8") as f:
+with open(local_state_path, encoding="utf-8") as f:
     ls = json.load(f)
 
 info_cache = ls.get("profile", {}).get("info_cache", {})
@@ -46,7 +46,7 @@ for prof_id, meta in profile_map.items():
     pref_path = os.path.join(chrome_dir, prof_id, "Preferences")
     if os.path.exists(pref_path):
         try:
-            with open(pref_path, "r", encoding="utf-8") as pf:
+            with open(pref_path, encoding="utf-8") as pf:
                 prefs = json.load(pf)
             
             if "profile" not in prefs:

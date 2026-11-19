@@ -8,19 +8,19 @@ com 100% de compatibilidade ATS e customização cirúrgica para cada vaga em US
 
 from __future__ import annotations
 
-import os
-import sys
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any
 
-from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
-from reportlab.lib.units import inch
+from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, KeepTogether
+    HRFlowable,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = WORKSPACE_ROOT / "data" / "resumes_pdf"
@@ -31,103 +31,121 @@ def build_styles():
     styles = getSampleStyleSheet()
 
     # Cores do Sistema de Design Suíço
-    COLOR_PRIMARY = colors.HexColor("#0f172a")     # Slate 900
-    COLOR_ACCENT = colors.HexColor("#1d4ed8")      # Royal Blue 700
-    COLOR_TEXT = colors.HexColor("#334155")        # Slate 700
-    COLOR_MUTED = colors.HexColor("#64748b")       # Slate 500
+    COLOR_PRIMARY = colors.HexColor("#0f172a")  # Slate 900
+    COLOR_ACCENT = colors.HexColor("#1d4ed8")  # Royal Blue 700
+    COLOR_TEXT = colors.HexColor("#334155")  # Slate 700
+    COLOR_MUTED = colors.HexColor("#64748b")  # Slate 500
 
-    styles.add(ParagraphStyle(
-        name="ResumeName",
-        fontName="Helvetica-Bold",
-        fontSize=20,
-        leading=22,
-        textColor=COLOR_PRIMARY,
-        alignment=TA_LEFT,
-        spaceAfter=3
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="ResumeName",
+            fontName="Helvetica-Bold",
+            fontSize=20,
+            leading=22,
+            textColor=COLOR_PRIMARY,
+            alignment=TA_LEFT,
+            spaceAfter=3,
+        )
+    )
 
-    styles.add(ParagraphStyle(
-        name="ResumeTitle",
-        fontName="Helvetica-Bold",
-        fontSize=11,
-        leading=14,
-        textColor=COLOR_ACCENT,
-        alignment=TA_LEFT,
-        spaceAfter=6
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="ResumeTitle",
+            fontName="Helvetica-Bold",
+            fontSize=11,
+            leading=14,
+            textColor=COLOR_ACCENT,
+            alignment=TA_LEFT,
+            spaceAfter=6,
+        )
+    )
 
-    styles.add(ParagraphStyle(
-        name="ResumeContact",
-        fontName="Helvetica",
-        fontSize=8.5,
-        leading=11,
-        textColor=COLOR_MUTED,
-        alignment=TA_LEFT,
-        spaceAfter=8
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="ResumeContact",
+            fontName="Helvetica",
+            fontSize=8.5,
+            leading=11,
+            textColor=COLOR_MUTED,
+            alignment=TA_LEFT,
+            spaceAfter=8,
+        )
+    )
 
-    styles.add(ParagraphStyle(
-        name="SectionHeading",
-        fontName="Helvetica-Bold",
-        fontSize=11,
-        leading=14,
-        textColor=COLOR_PRIMARY,
-        spaceBefore=7,
-        spaceAfter=3,
-        textTransform="uppercase"
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="SectionHeading",
+            fontName="Helvetica-Bold",
+            fontSize=11,
+            leading=14,
+            textColor=COLOR_PRIMARY,
+            spaceBefore=7,
+            spaceAfter=3,
+            textTransform="uppercase",
+        )
+    )
 
-    styles.add(ParagraphStyle(
-        name="JobTitle",
-        fontName="Helvetica-Bold",
-        fontSize=9.5,
-        leading=12,
-        textColor=COLOR_PRIMARY,
-        spaceAfter=1
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="JobTitle",
+            fontName="Helvetica-Bold",
+            fontSize=9.5,
+            leading=12,
+            textColor=COLOR_PRIMARY,
+            spaceAfter=1,
+        )
+    )
 
-    styles.add(ParagraphStyle(
-        name="JobMeta",
-        fontName="Helvetica-Oblique",
-        fontSize=8,
-        leading=10,
-        textColor=COLOR_MUTED,
-        spaceAfter=3
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="JobMeta",
+            fontName="Helvetica-Oblique",
+            fontSize=8,
+            leading=10,
+            textColor=COLOR_MUTED,
+            spaceAfter=3,
+        )
+    )
 
-    styles.add(ParagraphStyle(
-        name="ResumeBody",
-        fontName="Helvetica",
-        fontSize=8.5,
-        leading=11.5,
-        textColor=COLOR_TEXT,
-        alignment=TA_LEFT,
-        spaceAfter=3
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="ResumeBody",
+            fontName="Helvetica",
+            fontSize=8.5,
+            leading=11.5,
+            textColor=COLOR_TEXT,
+            alignment=TA_LEFT,
+            spaceAfter=3,
+        )
+    )
 
-    styles.add(ParagraphStyle(
-        name="BulletPoint",
-        fontName="Helvetica",
-        fontSize=8.5,
-        leading=11.5,
-        textColor=COLOR_TEXT,
-        leftIndent=12,
-        firstLineIndent=-8,
-        spaceAfter=2
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="BulletPoint",
+            fontName="Helvetica",
+            fontSize=8.5,
+            leading=11.5,
+            textColor=COLOR_TEXT,
+            leftIndent=12,
+            firstLineIndent=-8,
+            spaceAfter=2,
+        )
+    )
 
-    styles.add(ParagraphStyle(
-        name="BadgeText",
-        fontName="Helvetica-Bold",
-        fontSize=8,
-        leading=10,
-        textColor=COLOR_ACCENT
-    ))
+    styles.add(
+        ParagraphStyle(
+            name="BadgeText",
+            fontName="Helvetica-Bold",
+            fontSize=8,
+            leading=10,
+            textColor=COLOR_ACCENT,
+        )
+    )
 
     return styles
 
 
-def create_resume_pdf(target_key: str, data: Dict[str, Any], output_filename: str) -> str:
+def create_resume_pdf(target_key: str, data: dict[str, Any], output_filename: str) -> str:
     styles = build_styles()
     output_path = OUTPUT_DIR / output_filename
 
@@ -137,7 +155,7 @@ def create_resume_pdf(target_key: str, data: Dict[str, Any], output_filename: st
         leftMargin=36,
         rightMargin=36,
         topMargin=32,
-        bottomMargin=32
+        bottomMargin=32,
     )
 
     story = []
@@ -146,7 +164,9 @@ def create_resume_pdf(target_key: str, data: Dict[str, Any], output_filename: st
     story.append(Paragraph(data["name"], styles["ResumeName"]))
     story.append(Paragraph(data["title"], styles["ResumeTitle"]))
     story.append(Paragraph(data["contacts"], styles["ResumeContact"]))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1"), spaceAfter=6))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1"), spaceAfter=6)
+    )
 
     # 2. Resumo Profissional focado em Match 95+
     story.append(Paragraph("Executive Summary", styles["SectionHeading"]))
@@ -154,7 +174,9 @@ def create_resume_pdf(target_key: str, data: Dict[str, Any], output_filename: st
     story.append(Spacer(1, 4))
 
     # 3. Stack Anti-Alucinação & Ferramentas Python
-    story.append(Paragraph("Anti-Hallucination & Core Python Engineering Stack", styles["SectionHeading"]))
+    story.append(
+        Paragraph("Anti-Hallucination & Core Python Engineering Stack", styles["SectionHeading"])
+    )
     for cat, tools in data["tech_stack"].items():
         text = f"<b>{cat}:</b> {tools}"
         story.append(Paragraph(f"• {text}", styles["BulletPoint"]))
@@ -163,7 +185,12 @@ def create_resume_pdf(target_key: str, data: Dict[str, Any], output_filename: st
     # 4. Experiência de Engenharia / Marcos Chave
     story.append(Paragraph("Key Engineering Deployments & Achievements", styles["SectionHeading"]))
     for exp in data["experiences"]:
-        story.append(Paragraph(f"<b>{exp['role']}</b> | <font color='#1d4ed8'><b>{exp['company']}</b></font>", styles["JobTitle"]))
+        story.append(
+            Paragraph(
+                f"<b>{exp['role']}</b> | <font color='#1d4ed8'><b>{exp['company']}</b></font>",
+                styles["JobTitle"],
+            )
+        )
         story.append(Paragraph(f"{exp['period']} • {exp['location']}", styles["JobMeta"]))
         for b in exp["bullets"]:
             story.append(Paragraph(f"• {b}", styles["BulletPoint"]))
@@ -206,7 +233,7 @@ def generate_all_resumes():
             "Code Execution & Sandboxing": "E2B Cloud Code Interpreter, Docker isolation, Deterministic Regression Test Runners, AST Inspection",
             "High-Throughput Python": "AsyncIO, FastAPI, DuckDB, Polars, PyO3/C-Extensions, curl_cffi, WebSockets",
             "LLM Orchestration & APIs": "Google Gemini (Context Caching), Claude 3.5 Sonnet, Mistral Codestral, Groq LPUs, LiteLLM Gateway",
-            "Data & Cloud Storage": "Cloudflare R2 (Zero-Egress S3), PostgreSQL / pgvector, Parquet columnar stores"
+            "Data & Cloud Storage": "Cloudflare R2 (Zero-Egress S3), PostgreSQL / pgvector, Parquet columnar stores",
         },
         "experiences": [
             {
@@ -217,8 +244,8 @@ def generate_all_resumes():
                 "bullets": [
                     "Engineered sovereign multi-model AI routing infrastructure, slashing API inference costs by >72% via Gemini Context Caching and Groq sub-300ms LPU execution.",
                     "Implemented rigorous anti-hallucination verification loops requiring terminal/unit-test evidence receipts before accepting agent outputs, achieving 99.4% factual consistency.",
-                    "Built secure code execution pipelines leveraging E2B sandboxes for autonomous Python script validation, static linting, and memory profiling."
-                ]
+                    "Built secure code execution pipelines leveraging E2B sandboxes for autonomous Python script validation, static linting, and memory profiling.",
+                ],
             },
             {
                 "role": "Lead Full-Stack & Python Engineer",
@@ -227,15 +254,15 @@ def generate_all_resumes():
                 "location": "Remote",
                 "bullets": [
                     "Maintained exceptional delivery throughput with 1,661 merged pull requests with Ed25519 signing and strict CI/CD linting standards.",
-                    "Architected high-speed web scraping and real-time analytical data engines processing millions of records via Polars and DuckDB."
-                ]
-            }
+                    "Architected high-speed web scraping and real-time analytical data engines processing millions of records via Polars and DuckDB.",
+                ],
+            },
         ],
         "credentials": [
             "<b>English Proficiency:</b> Advanced / Full Professional Working Proficiency for AI & Systems Architecture.",
             "<b>GitHub Pull Shark (x4 — Maximum Tier):</b> Recognized for top 1% global delivery velocity on GitHub (github.com/kreftamarcio).",
-            "<b>Deterministic Verification:</b> Pioneer in evidence-first automated testing and zero-epistemic-drift LLM agent architectures."
-        ]
+            "<b>Deterministic Verification:</b> Pioneer in evidence-first automated testing and zero-epistemic-drift LLM agent architectures.",
+        ],
     }
 
     # --------------------------------------------------------------------------
@@ -255,7 +282,7 @@ def generate_all_resumes():
             "Anti-Hallucination Guardrails": "Outlines, Pydantic v2 strict models, JSON Schema grounding, Counterfactual perturbation tests",
             "Core Data & Performance": "DuckDB, Polars, NumPy, Vector Embeddings (BGE/HuggingFace), Parquet serialization",
             "Tooling & Agent Sandboxes": "E2B Code Interpreter, Model Context Protocol (MCP), LiteLLM, Async workers, Linux Cgroups/Docker",
-            "Foundational LLMs": "Gemini 1.5/3 Pro/Flash (Context Caching), Llama 3.3 70B, Codestral, DeepSeek R1"
+            "Foundational LLMs": "Gemini 1.5/3 Pro/Flash (Context Caching), Llama 3.3 70B, Codestral, DeepSeek R1",
         },
         "experiences": [
             {
@@ -266,8 +293,8 @@ def generate_all_resumes():
                 "bullets": [
                     "Designed end-to-end evaluation harnesses evaluating LLM factuality and adherence across thousands of automated test cases.",
                     "Optimized token budget windows and introduced context caching, cutting input costs by 75% on multi-million token benchmark datasets.",
-                    "Engineered deterministic data curation pipelines converting unstructured web datasets into high-density training corpuses."
-                ]
+                    "Engineered deterministic data curation pipelines converting unstructured web datasets into high-density training corpuses.",
+                ],
             },
             {
                 "role": "Senior Python Systems Engineer",
@@ -276,14 +303,14 @@ def generate_all_resumes():
                 "location": "Remote",
                 "bullets": [
                     "Authored automated CI/CD benchmark suites executing parallel test matrices across isolated Git worktrees and containers.",
-                    "Delivered 1,600+ verified production pull requests conforming to Conventional Commits and zero-regression policies."
-                ]
-            }
+                    "Delivered 1,600+ verified production pull requests conforming to Conventional Commits and zero-regression policies.",
+                ],
+            },
         ],
         "credentials": [
             "<b>Top 1% Global Git Velocity:</b> GitHub Pull Shark (x4 — Maximum Tier) at github.com/kreftamarcio.",
-            "<b>Advanced Evaluation Protocols:</b> Expertise in LLM-as-a-judge calibrators and DAG groundedness entailment verification."
-        ]
+            "<b>Advanced Evaluation Protocols:</b> Expertise in LLM-as-a-judge calibrators and DAG groundedness entailment verification.",
+        ],
     }
 
     # --------------------------------------------------------------------------
@@ -303,7 +330,7 @@ def generate_all_resumes():
             "Anti-Hallucination Frameworks": "Outlines, Pydantic v2 validation, Evidence-First Verification Gates, Groundedness NLI Classifiers",
             "Search, RAG & Vector Stores": "Cross-Encoder Rerankers (BGE-Reranker), pgvector, Hybrid BM25/Dense retrieval, Tavily AI, Exa Neural Search",
             "Enterprise Backends": "FastAPI, AsyncIO, Cloudflare R2 (S3-compatible), DuckDB, PostgreSQL, Redis",
-            "Models & Inference": "Gemini 3 Pro/Flash, Claude 3.5 Sonnet, Codestral 256k, Groq LPUs, Cloudflare Workers AI"
+            "Models & Inference": "Gemini 3 Pro/Flash, Claude 3.5 Sonnet, Codestral 256k, Groq LPUs, Cloudflare Workers AI",
         },
         "experiences": [
             {
@@ -314,8 +341,8 @@ def generate_all_resumes():
                 "bullets": [
                     "Built enterprise Model Context Protocol (MCP) servers enabling LLM agents to securely interact with databases, APIs, and cloud file systems.",
                     "Implemented cross-encoder neural reranking over bi-encoder vector candidates, raising context precision by 38% and eliminating hallucinated citations.",
-                    "Structured multi-model consensus voting algorithms ensuring zero ungrounded mutations in production client systems."
-                ]
+                    "Structured multi-model consensus voting algorithms ensuring zero ungrounded mutations in production client systems.",
+                ],
             },
             {
                 "role": "Senior Backend & Integration Engineer",
@@ -324,14 +351,14 @@ def generate_all_resumes():
                 "location": "Remote",
                 "bullets": [
                     "Delivered robust enterprise integrations with sub-50ms latency using async Python and edge CDN caching.",
-                    "Maintained active B2B corporate billing entity for compliant cross-border invoicing in EUR, GBP, and USD."
-                ]
-            }
+                    "Maintained active B2B corporate billing entity for compliant cross-border invoicing in EUR, GBP, and USD.",
+                ],
+            },
         ],
         "credentials": [
             "<b>Global Engineering Velocity:</b> GitHub Pull Shark (x4 — Maximum Tier • 1,661 merged PRs) on github.com/kreftamarcio.",
-            "<b>Contract Readiness:</b> Active Brazilian B2B entity enabled for instant international invoicing (EUR/USD/GBP)."
-        ]
+            "<b>Contract Readiness:</b> Active Brazilian B2B entity enabled for instant international invoicing (EUR/USD/GBP).",
+        ],
     }
 
     # --------------------------------------------------------------------------
@@ -351,7 +378,7 @@ def generate_all_resumes():
             "Anti-Hallucination & Reliability": "Outlines, Instructor, Pydantic v2, Strict Schema Grounding, Anti-Epistemic Drift Guards",
             "Python Architecture": "FastAPI, Pydantic Settings, AsyncIO, Pytest, DuckDB, Polars, Tenacity Retries",
             "Inference Engines": "Google Gemini 3.8 Pro/Flash, Claude 3.5 Sonnet, Mistral Codestral, Groq LPUs, Ollama",
-            "Cloud & Storage": "Cloudflare R2, pgvector, Docker, GitHub Actions CI/CD"
+            "Cloud & Storage": "Cloudflare R2, pgvector, Docker, GitHub Actions CI/CD",
         },
         "experiences": [
             {
@@ -362,8 +389,8 @@ def generate_all_resumes():
                 "bullets": [
                     "Architected cyclic graph workflows with LangGraph and native state management, ensuring deterministic step recovery and zero runaway loops.",
                     "Deployed advanced semantic chunking and neural reranking pipelines achieving sub-second query latency and verified factual citations.",
-                    "Configured Google Gemini Context Caching pipelines for multi-megabyte codebase comprehension at a fraction of standard token expenditure."
-                ]
+                    "Configured Google Gemini Context Caching pipelines for multi-megabyte codebase comprehension at a fraction of standard token expenditure.",
+                ],
             },
             {
                 "role": "Senior Software Engineer",
@@ -372,14 +399,14 @@ def generate_all_resumes():
                 "location": "Remote",
                 "bullets": [
                     "Engineered mission-critical web platforms and APIs with 99.9% uptime and microsecond edge performance.",
-                    "Achieved GitHub Pull Shark (x4 — Maximum Tier) recognition through disciplined, automated and cryptographically signed pull requests."
-                ]
-            }
+                    "Achieved GitHub Pull Shark (x4 — Maximum Tier) recognition through disciplined, automated and cryptographically signed pull requests.",
+                ],
+            },
         ],
         "credentials": [
             "<b>GitHub Pull Shark (x4 — Maximum Tier):</b> Demonstrating top 1% engineering speed and delivery consistency.",
-            "<b>Zero-Hallucination Architecture:</b> Proven implementation of Logit Masking and Evidence-First Gates."
-        ]
+            "<b>Zero-Hallucination Architecture:</b> Proven implementation of Logit Masking and Evidence-First Gates.",
+        ],
     }
 
     # --------------------------------------------------------------------------
@@ -399,7 +426,7 @@ def generate_all_resumes():
             "Agents & Orchestration": "Model Context Protocol (MCP), LangGraph, Multi-Model Consensus Voting, E2B Cloud Sandboxes",
             "Python High-Performance": "AsyncIO, FastAPI, DuckDB, Polars, curl_cffi, Parquet, PyO3, Memory Profiling",
             "Frontier Models": "Google Gemini 3.8 Pro/Flash (Context Caching), Claude 3.5 Sonnet, Mistral Codestral, Groq LPUs, DeepSeek R1",
-            "Cloud, Storage & DevOps": "Cloudflare R2 (S3 API), PostgreSQL/pgvector, Docker, Linux Kernel Tuning, Ed25519 Signed Git Commits"
+            "Cloud, Storage & DevOps": "Cloudflare R2 (S3 API), PostgreSQL/pgvector, Docker, Linux Kernel Tuning, Ed25519 Signed Git Commits",
         },
         "experiences": [
             {
@@ -410,8 +437,8 @@ def generate_all_resumes():
                 "bullets": [
                     "Architected unified multi-provider AI gateway integrating 7 major LLM backends with automated load shedding, circuit breakers, and zero-egress R2 caching.",
                     "Designed deterministic evaluation harnesses scoring hallucination indices across complex generative completions before deployment.",
-                    "Spearheaded MCP (Model Context Protocol) tool integration for real-time market reconnaissance and sandboxed code execution."
-                ]
+                    "Spearheaded MCP (Model Context Protocol) tool integration for real-time market reconnaissance and sandboxed code execution.",
+                ],
             },
             {
                 "role": "Lead Systems & Python Engineer",
@@ -420,23 +447,39 @@ def generate_all_resumes():
                 "location": "Remote",
                 "bullets": [
                     "Engineered ultra-fast scraping and ingestion pipelines handling millions of data points with DuckDB and Polars.",
-                    "Established rigorous CI/CD workflows and automated Git worktrees, achieving top 1% global pull request velocity on GitHub."
-                ]
-            }
+                    "Established rigorous CI/CD workflows and automated Git worktrees, achieving top 1% global pull request velocity on GitHub.",
+                ],
+            },
         ],
         "credentials": [
             "<b>English Proficiency:</b> Advanced / Full Professional Working Proficiency for AI Systems & Software Engineering.",
             "<b>GitHub Pull Shark (x4 — Maximum Tier):</b> Top 1% developer velocity on GitHub (github.com/kreftamarcio).",
-            "<b>Production Ready:</b> B2B legal entity established for frictionless contractor/freelance invoicing in USD, EUR, and GBP."
-        ]
+            "<b>Production Ready:</b> B2B legal entity established for frictionless contractor/freelance invoicing in USD, EUR, and GBP.",
+        ],
     }
 
     files = []
     files.append(create_resume_pdf("turing", turing_data, "Resume_Marcio_Krefta_Turing_USD.pdf"))
-    files.append(create_resume_pdf("alignerr", alignerr_data, "Resume_Marcio_Krefta_Alignerr_Labelbox_USD.pdf"))
-    files.append(create_resume_pdf("cognitive", cognitive_data, "Resume_Marcio_Krefta_Cognitive_UMATR_EUR.pdf"))
-    files.append(create_resume_pdf("intecfy", intecfy_data, "Resume_Marcio_Krefta_Intecfy_Miratech_USD_EUR.pdf"))
-    files.append(create_resume_pdf("master", master_data, "Resume_Marcio_Krefta_Master_AntiHallucination.pdf"))
+    files.append(
+        create_resume_pdf(
+            "alignerr", alignerr_data, "Resume_Marcio_Krefta_Alignerr_Labelbox_USD.pdf"
+        )
+    )
+    files.append(
+        create_resume_pdf(
+            "cognitive", cognitive_data, "Resume_Marcio_Krefta_Cognitive_UMATR_EUR.pdf"
+        )
+    )
+    files.append(
+        create_resume_pdf(
+            "intecfy", intecfy_data, "Resume_Marcio_Krefta_Intecfy_Miratech_USD_EUR.pdf"
+        )
+    )
+    files.append(
+        create_resume_pdf(
+            "master", master_data, "Resume_Marcio_Krefta_Master_AntiHallucination.pdf"
+        )
+    )
 
     print(f"\n🎉 Total de {len(files)} currículos em PDF gerados com sucesso na pasta:")
     print(f"👉 {OUTPUT_DIR}")

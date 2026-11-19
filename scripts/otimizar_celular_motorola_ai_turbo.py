@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 🚀 OTIMIZADOR SUPREMO PARA MOTOROLA EDGE 60 NEO (ANDROID 16 / MEDIA TEK DIMENSITY 7300)
 Aplica compilação AOT (ART Dexopt), otimização de fluidez de animações (0.5x),
 eliminação de JIT bloat nas IAs e cópia do Prompt PhD diretamente para o armazenamento.
 """
 
-import subprocess
-import time
-import sys
 import os
-import duckdb
+import sys
+import subprocess
+from pathlib import Path
 from datetime import datetime
 
-TARGET_DEVICE = '192.168.0.71:37387'
-DB_PATH = '/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/data/clickup_lightspeed.duckdb'
+import duckdb
+
+HUB_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HUB_ROOT))
+
+from src.adb_utils import get_active_device, run_adb, adb_push
+
+TARGET_DEVICE = get_active_device()
+DB_PATH = str(HUB_ROOT / 'data/clickup_lightspeed.duckdb')
 
 AI_PACKAGES = [
     ("ClickUp Brain MAX", "com.clickup.max"),
@@ -28,17 +33,7 @@ AI_PACKAGES = [
 ]
 
 def adb_shell(cmd: str) -> str:
-    full_cmd = ['adb', '-s', TARGET_DEVICE, 'shell'] + cmd.split()
-    try:
-        res = subprocess.run(full_cmd, capture_output=True, text=True, timeout=30)
-        return res.stdout.strip()
-    except Exception as e:
-        return f"Erro: {e}"
-
-def adb_push(local_file: str, remote_path: str):
-    cmd = ['adb', '-s', TARGET_DEVICE, 'push', local_file, remote_path]
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
-    return res.returncode == 0
+    return run_adb(cmd, device=TARGET_DEVICE, timeout=30)
 
 def main():
     print("=" * 75)

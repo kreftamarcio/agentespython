@@ -10,14 +10,13 @@ import json
 import math
 import os
 import re
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from datetime import UTC, datetime
 
 import httpx
+import polars as pl
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from selectolax.lexbor import LexborHTMLParser
-import polars as pl
 
 load_dotenv()
 
@@ -27,17 +26,17 @@ load_dotenv()
 class PyPITelemetry(BaseModel):
     package_name: str
     version: str
-    requires_python: Optional[str] = None
-    classifiers: List[str] = Field(default_factory=list)
+    requires_python: str | None = None
+    classifiers: list[str] = Field(default_factory=list)
     has_rust: bool = False
     has_cpp_c: bool = False
     has_manylinux: bool = False
     has_wheel: bool = False
     total_releases: int = 0
-    last_release_date: Optional[str] = None
-    license: Optional[str] = None
-    home_page: Optional[str] = None
-    summary: Optional[str] = None
+    last_release_date: str | None = None
+    license: str | None = None
+    home_page: str | None = None
+    summary: str | None = None
 
 class GitHubTelemetry(BaseModel):
     repo_full_name: str
@@ -55,8 +54,8 @@ class RawCandidate(BaseModel):
     package_name: str
     repo_name: str
     category: str
-    pypi: Optional[PyPITelemetry] = None
-    github: Optional[GitHubTelemetry] = None
+    pypi: PyPITelemetry | None = None
+    github: GitHubTelemetry | None = None
     hn_mentions: int = 0
     trending_daily: bool = False
     trending_weekly: bool = False
@@ -110,10 +109,10 @@ class TelemetryCollector:
         if self.gh_token:
             self.headers_gh["Authorization"] = f"Bearer {self.gh_token}"
 
-        self.client: Optional[httpx.AsyncClient] = None
+        self.client: httpx.AsyncClient | None = None
         self.trending_daily_repos: set[str] = set()
         self.trending_weekly_repos: set[str] = set()
-        self.hn_mention_counts: Dict[str, int] = {}
+        self.hn_mention_counts: dict[str, int] = {}
 
     async def __aenter__(self):
         limits = httpx.Limits(max_keepalive_connections=20, max_connections=40)
@@ -168,7 +167,7 @@ class TelemetryCollector:
         except Exception as e:
             print(f"⚠️ [HN Warning] Erro coletando Algolia HN: {e}")
 
-    async def fetch_pypi_telemetry(self, package_name: str) -> Optional[PyPITelemetry]:
+    async def fetch_pypi_telemetry(self, package_name: str) -> PyPITelemetry | None:
         """Fetches and audits PyPI package JSON telemetry."""
         url = f"https://pypi.org/pypi/{package_name}/json"
         try:
@@ -211,7 +210,7 @@ class TelemetryCollector:
             print(f"⚠️ [PyPI Error] {package_name}: {e}")
         return None
 
-    async def fetch_github_telemetry(self, repo_full_name: str) -> Optional[GitHubTelemetry]:
+    async def fetch_github_telemetry(self, repo_full_name: str) -> GitHubTelemetry | None:
         """Fetches GitHub repository telemetry using GitHub REST API v3."""
         url = f"https://api.github.com/repos/{repo_full_name}"
         try:
@@ -220,7 +219,7 @@ class TelemetryCollector:
                 data = res.json()
                 created_dt = datetime.fromisoformat(data["created_at"].replace("Z", "+00:00"))
                 pushed_dt = datetime.fromisoformat(data["pushed_at"].replace("Z", "+00:00"))
-                now = datetime.now(timezone.utc)
+                now = datetime.now(UTC)
 
                 age_days = max(1.0, (now - created_dt).total_seconds() / 86400.0)
                 days_since_push = max(0.0, (now - pushed_dt).total_seconds() / 86400.0)
@@ -243,12 +242,12 @@ class TelemetryCollector:
             print(f"⚠️ [GH Error] {repo_full_name}: {e}")
         return None
 
-    async def collect_all(self) -> List[RawCandidate]:
+    async def collect_all(self) -> list[RawCandidate]:
         """Orchestrates async collection via TaskGroup."""
         await self.scrape_github_trending()
         await self.fetch_hn_signals()
 
-        results: List[RawCandidate] = []
+        results: list[RawCandidate] = []
 
         async with asyncio.TaskGroup() as tg:
             pypi_tasks = [tg.create_task(self.fetch_pypi_telemetry(c["package"])) for c in TARGET_CANDIDATES]
@@ -276,7 +275,7 @@ class TelemetryCollector:
 # ==============================================================================
 # 4. Polars Vectorized Mathematical Scoring Engine (Composite Tech Score)
 # ==============================================================================
-def compute_scores_and_rank(candidates: List[RawCandidate]) -> pl.DataFrame:
+def compute_scores_and_rank(candidates: list[RawCandidate]) -> pl.DataFrame:
     records = []
     for c in candidates:
         if not c.github or not c.pypi:
@@ -390,7 +389,7 @@ async def main():
     # Exportar JSON estruturado auditável
     export_data = {
         "metadata": {
-            "execution_timestamp": datetime.now(timezone.utc).isoformat(),
+            "execution_timestamp": datetime.now(UTC).isoformat(),
             "sample_size": len(df_ranked),
             "weights": {"w1_ds_dt": 0.30, "w2_d2d_dt2": 0.20, "w3_native": 0.20, "w4_modernity": 0.20, "w5_tech_debt": 0.10}
         },

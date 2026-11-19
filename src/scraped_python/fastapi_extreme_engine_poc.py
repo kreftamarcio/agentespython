@@ -14,12 +14,13 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator, Dict, List
+from typing import Any
 
 import httpx
 import msgspec
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -53,7 +54,7 @@ class TelemetryResponse(BaseModel):
     status: str
     processed_in_us: float
     agent_id: str
-    metadata: Dict[str, str]
+    metadata: dict[str, str]
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -164,11 +165,18 @@ async def run_benchmark():
         n_requests = 1_000
         print(f"Disparando {n_requests:,} requisições concorrentes sobre o pipeline ASGI...")
 
-        payload = {"query": "Execute otimização vetorial SOTA", "model": "gemini-3.8-flash", "max_tokens": 1024}
+        payload = {
+            "query": "Execute otimização vetorial SOTA",
+            "model": "gemini-3.8-flash",
+            "max_tokens": 1024,
+        }
 
         t0 = time.perf_counter()
         # Envio em batch concorrente
-        tasks = [client.post("/v1/agent/execute", json=payload, headers=headers) for _ in range(n_requests)]
+        tasks = [
+            client.post("/v1/agent/execute", json=payload, headers=headers)
+            for _ in range(n_requests)
+        ]
         responses = await asyncio.gather(*tasks)
         t1 = time.perf_counter()
 
@@ -180,20 +188,26 @@ async def run_benchmark():
         print(f"✓ {n_requests:,} requisições completadas em {dur_s:.3f}s")
         print(f"⚡ Throughput FastAPI In-Memory: {throughput:,.0f} reqs/segundo")
         print(f"⚡ Latência Média por Requisição: {(dur_s / n_requests) * 1_000_000:.2f} µs")
-        print(f"✓ Resposta Serializada via Msgspec: {first_body['status']} ({first_body['metadata']['serialization']})")
+        print(
+            f"✓ Resposta Serializada via Msgspec: {first_body['status']} ({first_body['metadata']['serialization']})"
+        )
 
         # 2. Teste de Server-Sent Events (SSE) Streaming
         print("\n⚡ Testando Streaming de Agente via Server-Sent Events (SSE):")
         t0_stream = time.perf_counter()
         stream_chunks = []
-        async with client.stream("GET", "/v1/agent/stream?prompt=teste_soberano", headers=headers) as stream_resp:
+        async with client.stream(
+            "GET", "/v1/agent/stream?prompt=teste_soberano", headers=headers
+        ) as stream_resp:
             assert stream_resp.status_code == 200
             async for line in stream_resp.aiter_lines():
                 if line.startswith("data: "):
                     stream_chunks.append(line[6:])
         t1_stream = time.perf_counter()
 
-        print(f"✓ Stream de {len(stream_chunks)} chunks recebido em {(t1_stream - t0_stream)*1000:.2f}ms")
+        print(
+            f"✓ Stream de {len(stream_chunks)} chunks recebido em {(t1_stream - t0_stream) * 1000:.2f}ms"
+        )
         print(f"✓ Amostra do Stream: {stream_chunks[0]} ... {stream_chunks[-1]}")
 
     print("=" * 70)
@@ -203,4 +217,3 @@ async def run_benchmark():
 
 if __name__ == "__main__":
     asyncio.run(run_benchmark())
-

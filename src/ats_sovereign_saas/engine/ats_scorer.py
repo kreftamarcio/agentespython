@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Dict, Any, List, Set, Tuple
+from typing import Any
 
 try:
     from rank_bm25 import BM25Plus
@@ -29,7 +29,7 @@ RULES_PATH = Path(__file__).resolve().parent.parent / "knowledge_base" / "bigtec
 class BigTechATSScorer:
     def __init__(self, rules_file: Path | str | None = None):
         self.rules_path = Path(rules_file) if rules_file else RULES_PATH
-        with open(self.rules_path, "r", encoding="utf-8") as f:
+        with open(self.rules_path, encoding="utf-8") as f:
             self.rules = json.load(f)
 
         self.weights = self.rules["scoring_weights"]
@@ -51,10 +51,10 @@ class BigTechATSScorer:
                 clean_lines.append(line_str)
         return " \n ".join(clean_lines)
 
-    def extract_keywords(self, text: str) -> Set[str]:
+    def extract_keywords(self, text: str) -> set[str]:
         """Extract multi-word and single-word technical keywords."""
         lower_text = text.lower()
-        extracted: Set[str] = set()
+        extracted: set[str] = set()
 
         # Check high value skills catalog
         for skill in self.skills_catalog:
@@ -98,15 +98,29 @@ class BigTechATSScorer:
             "como",
             "pela",
             "pelo",
+            "requirements",
+            "knowledge",
+            "skills",
+            "strong",
+            "experience",
+            "remote",
+            "years",
+            "candidate",
+            "responsibilities",
+            "qualifications",
+            "preferred",
+            "minimum",
+            "work",
         }
         for t in tokens:
-            if len(t) >= 3 and t not in stopwords and not t.isdigit():
-                if t in self.skills_catalog or len(t) > 5:
-                    extracted.add(t)
+            cleaned_t = t.strip(".,;:!?()[]{}\"'`")
+            if len(cleaned_t) >= 3 and cleaned_t not in stopwords and not cleaned_t.isdigit():
+                if cleaned_t in self.skills_catalog or len(cleaned_t) > 5:
+                    extracted.add(cleaned_t)
 
         return extracted
 
-    def evaluate(self, jd_text: str, resume_text: str) -> Dict[str, Any]:
+    def evaluate(self, jd_text: str, resume_text: str) -> dict[str, Any]:
         """Full Big Tech ATS evaluation report."""
         clean_jd = self.clean_text(jd_text)
         clean_resume = self.clean_text(resume_text)
@@ -152,10 +166,12 @@ class BigTechATSScorer:
             "suporte",
             "ai",
         ]
-        role_hits = sum(1 for rk in role_keywords if rk in jd_lower and rk in resume_lower)
+        jd_roles = [rk for rk in role_keywords if rk in jd_lower]
+        role_hits = sum(1 for rk in jd_roles if rk in resume_lower)
+        role_hit_ratio = (role_hits / len(jd_roles)) if jd_roles else 1.0
 
         role_pct = 0.5 if seniority_match else 0.2
-        role_pct += min(0.5, (role_hits / 5.0) * 0.5)
+        role_pct += 0.5 * role_hit_ratio
         role_score = round(
             min(
                 self.weights["role_and_experience"], role_pct * self.weights["role_and_experience"]

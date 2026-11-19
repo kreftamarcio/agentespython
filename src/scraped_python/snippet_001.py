@@ -2,6 +2,7 @@
 import json
 import time
 import tracemalloc
+
 import msgspec
 
 
@@ -14,7 +15,9 @@ class OrderEvent(msgspec.Struct, gc=False):  # gc=False bypassa o Garbage Collec
     active: bool
 
 
-raw_payload = b'{"order_id": 994812, "symbol": "BTC-USD", "price": 68420.50, "quantity": 15, "active": true}'
+raw_payload = (
+    b'{"order_id": 994812, "symbol": "BTC-USD", "price": 68420.50, "quantity": 15, "active": true}'
+)
 decoder = msgspec.json.Decoder(OrderEvent)
 
 # 1. Benchmark Baseline (json padrão)
@@ -37,4 +40,6 @@ tracemalloc.stop()
 
 print(f"[JSON Nativo]    Tempo: {t_json:6.2f} ms | Pico Memória: {peak_json / 1024:6.1f} KB")
 print(f"[msgspec Ruptura] Tempo: {t_msgspec:6.2f} ms | Pico Memória: {peak_msgspec / 1024:6.1f} KB")
-print(f"⚡ ACELERAÇÃO: {t_json / t_msgspec:.2f}x mais veloz | Memória reduzida em {(1 - peak_msgspec / peak_json) * 100:.1f}%")
+print(
+    f"⚡ ACELERAÇÃO: {t_json / t_msgspec:.2f}x mais veloz | Memória reduzida em {(1 - peak_msgspec / peak_json) * 100:.1f}%"
+)

@@ -1,0 +1,15 @@
+{
+  "include": [
+    "src"
+  ],
+  "extraPaths": [
+    "src",
+    "libs/sorcerer-core/src",
+    "scripts"
+  ],
+  "venvPath": ".",
+  "venv": ".venv",
+  "reportMissingImports": "none",
+  "reportMissingModuleSource": "none",
+  "typeCheckingMode": "off"
+}

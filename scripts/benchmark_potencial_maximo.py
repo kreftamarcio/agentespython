@@ -4,10 +4,8 @@ BENCHMARK CIENTÍFICO: SCRIPT BASH BÁSICO VS MALHA SOTA SOVERANA DO HUB
 Workstation: doido | Kernel 7.0 | Hub Central
 """
 
-import time
 import subprocess
-import os
-import sys
+import time
 
 # 1. Medição do Script Bash Legado (curl + grep + text piping)
 t0 = time.perf_counter()
@@ -20,14 +18,14 @@ t_bash_legado = time.perf_counter() - t0
 
 # 2. Medição do Motor Soberano com Cache, Polars, DuckDB e Parsing em C (Selectolax / Orjson)
 t0 = time.perf_counter()
+import hashlib
+
 import duckdb
 import polars as pl
-import orjson
-import hashlib
 
 # Simulação de ingestão de dados em memória colunar DuckDB + Polars
 raw_file = "/home/doido/python_global_hub/extracted_libraries.txt"
-with open(raw_file, "r") as f:
+with open(raw_file) as f:
     lines = f.readlines()
 
 data = []

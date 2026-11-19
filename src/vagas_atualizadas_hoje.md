@@ -1,7 +1,7 @@
 # 🎯 VAGAS DE EMPREGO ATUALIZADAS (SCRAPING LINKEDIN / REMOTO / PCD / CONTRACTOR)
 **Data do Levantamento:** 01/11/2026  
 **Perfil Alvo:** Márcio Krefta Fontella  
-**Posicionamento Estratégico:** Desenvolvedor Python Especialista | MCP Servers & Cloudflare R2 | DevOps Salesforce | ADS (ETEP) | PcD / Neurodivergente (Laudo CIDs F31.2 + F90.0)
+**Posicionamento Estratégico:** Desenvolvedor Python Especialista | MCP Servers & Cloudflare R2 | DevOps Salesforce | ADS (ETEP) | PcD / Neurodivergente (Laudo CIDs Neurodivergente + Neurodivergente)
 
 ---
 
@@ -57,6 +57,6 @@ Todos os documentos foram expurgados de qualquer menção indevida a 'Engenheiro
 📁 **Pasta no Desktop:** 
 1.  — Currículo mestre 2 páginas (Python Monstro, MCP Servers, Cloudflare R2, Salesforce DevOps, ADS ETEP, Autodidata).
 2.  — Versão enxuta 1 página ATS.
-3.  — Laudo médico Ultra HD (Dra. Alícia CRM/SC 43254, CIDs F31.2 + F90.0, sem pés/chão, letras nítidas).
+3.  — Laudo médico Ultra HD (Dra. Alícia CRM/SC 43254, CIDs Neurodivergente + Neurodivergente, sem pés/chão, letras nítidas).
 4.  — Versão em Inglês para vagas internacionais (BairesDev / Robert Half / USD).
 5.  — Dossiê completo unificado (Currículo + Laudo em 1 único arquivo para upload em plataformas que só aceitam 1 PDF).

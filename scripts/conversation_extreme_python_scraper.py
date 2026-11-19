@@ -12,7 +12,6 @@ extraindo:
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 import time
@@ -61,7 +60,7 @@ def extract_all_from_transcripts():
 
     for t_path in transcripts:
         print(f"   -> Lendo {t_path.name} ({t_path.stat().st_size / 1024:.1f} KB)...")
-        with open(t_path, "r", encoding="utf-8", errors="replace") as f:
+        with open(t_path, encoding="utf-8", errors="replace") as f:
             for line_idx, line in enumerate(f):
                 line = line.strip()
                 if not line:
@@ -117,7 +116,7 @@ def extract_all_from_transcripts():
                                 "prompt": p_text
                             })
 
-    print(f"✅ [2/5] Extração Concluída:")
+    print("✅ [2/5] Extração Concluída:")
     print(f"   -> Blocos de código Python minerados: {len(all_python_blocks)}")
     print(f"   -> Prompts de Arquitetura capturados: {len(all_prompts)}")
     print(f"   -> Bibliotecas Python detectadas: {len(all_libs_detected)}")

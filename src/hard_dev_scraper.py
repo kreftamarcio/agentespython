@@ -14,14 +14,13 @@ Configuração no estado da arte:
 
 from __future__ import annotations
 
-import json
-import math
 import os
 import re
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 import httpx
 from dotenv import load_dotenv
 
@@ -36,17 +35,17 @@ load_dotenv(Path("/home/doido/.env"), override=False)
 FIRECRAWL_KEYRING = [
     {
         "id": "key-01-primary",
-        "key": os.getenv("FIRECRAWL_API_KEY", "fc-bf2cb5e768e34b1088ba4edaf7144e76"),
+        "key": os.getenv("FIRECRAWL_API_KEY", ""),
         "role": "Primária (Alta Performance)",
     },
     {
         "id": "key-02-backup",
-        "key": os.getenv("API_1_FIRECRAWL_KEY", "fc-a034d6ae9909441b8ce02668af71e398"),
+        "key": os.getenv("API_1_FIRECRAWL_KEY", ""),
         "role": "Backup de Transbordo",
     },
     {
         "id": "key-03-reserve",
-        "key": os.getenv("API_2_FIRECRAWL_BACKUP_KEY", "fc-74dd4c6fa47343be957c9ce0a25c854f"),
+        "key": os.getenv("API_2_FIRECRAWL_BACKUP_KEY", ""),
         "role": "Reserva Estratégica",
     },
 ]
@@ -80,7 +79,7 @@ EXTREME_SCRAPE_CONFIG = {
 class HardDevScraper:
     """Motor de raspagem no nível máximo de calibragem com fallback multichave."""
 
-    def __init__(self, key_ring: List[Dict[str, str]] = FIRECRAWL_KEYRING):
+    def __init__(self, key_ring: list[dict[str, str]] = FIRECRAWL_KEYRING):
         self.key_ring = key_ring
         self._current_idx = 0
 
@@ -91,9 +90,11 @@ class HardDevScraper:
     def _rotate_key(self):
         self._current_idx = (self._current_idx + 1) % len(self.key_ring)
         active = self.key_ring[self._current_idx]
-        print(f"🔄 [Key-Ring] Rotacionando para: {active['id']} ({active['role']})", file=sys.stderr)
+        print(
+            f"🔄 [Key-Ring] Rotacionando para: {active['id']} ({active['role']})", file=sys.stderr
+        )
 
-    def _get_headers(self, key: Optional[str] = None) -> Dict[str, str]:
+    def _get_headers(self, key: str | None = None) -> dict[str, str]:
         token = key or self.current_key
         return {
             "Authorization": f"Bearer {token}",
@@ -110,20 +111,20 @@ class HardDevScraper:
         if not text:
             return ""
         # Remove parâmetros de rastreamento de URLs (utm_*, ref, etc.)
-        text = re.sub(r'(\?|&)(utm_[a-z]+|ref|fbclid|gclid)=[a-zA-Z0-9_\-]+', '', text)
+        text = re.sub(r"(\?|&)(utm_[a-z]+|ref|fbclid|gclid)=[a-zA-Z0-9_\-]+", "", text)
         # Remove tags de imagem sem conteúdo textual explicativo
-        text = re.sub(r'!\[.*?\]\([^\)]+\)', '', text)
+        text = re.sub(r"!\[.*?\]\([^\)]+\)", "", text)
         # Normaliza espaçamentos e quebras de linha excessivas
-        text = re.sub(r'[ \t]+', ' ', text)
-        text = re.sub(r'\n{3,}', '\n\n', text)
+        text = re.sub(r"[ \t]+", " ", text)
+        text = re.sub(r"\n{3,}", "\n\n", text)
         # Remove separadores repetitivos
-        text = re.sub(r'[-=]{4,}', '---', text)
+        text = re.sub(r"[-=]{4,}", "---", text)
         return text.strip()
 
     # ==========================================================================
     # 4. OPERAÇÕES DE RASPAGEM, MAP E BUSCA
     # ==========================================================================
-    def scrape(self, url: str, wait_for_spa: int = 0) -> Dict[str, Any]:
+    def scrape(self, url: str, wait_for_spa: int = 0) -> dict[str, Any]:
         """Raspagem pontual calibrada com tentativa automática em cascata nas chaves."""
         payload = dict(EXTREME_SCRAPE_CONFIG)
         payload["url"] = url
@@ -179,16 +180,18 @@ class HardDevScraper:
             "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
         }
 
-    def map_site(self, url: str, search: Optional[str] = None) -> Dict[str, Any]:
+    def map_site(self, url: str, search: str | None = None) -> dict[str, Any]:
         """Mapeia todas as rotas e URLs de um domínio sem baixar o conteúdo completo (econômico)."""
-        payload: Dict[str, Any] = {"url": url}
+        payload: dict[str, Any] = {"url": url}
         if search:
             payload["search"] = search
 
         t0 = time.perf_counter()
         with httpx.Client(timeout=30.0) as client:
             try:
-                resp = client.post("https://api.firecrawl.dev/v1/map", headers=self._get_headers(), json=payload)
+                resp = client.post(
+                    "https://api.firecrawl.dev/v1/map", headers=self._get_headers(), json=payload
+                )
                 resp.raise_for_status()
                 data = resp.json()
                 links = data.get("links", [])
@@ -202,7 +205,7 @@ class HardDevScraper:
             except Exception as e:
                 return {"success": False, "url": url, "error": str(e)}
 
-    def search(self, query: str, limit: int = 5) -> Dict[str, Any]:
+    def search(self, query: str, limit: int = 5) -> dict[str, Any]:
         """Busca neural web com extração e parsing instantâneo de conteúdo."""
         payload = {
             "query": query,
@@ -217,18 +220,22 @@ class HardDevScraper:
         t0 = time.perf_counter()
         with httpx.Client(timeout=35.0) as client:
             try:
-                resp = client.post("https://api.firecrawl.dev/v2/search", headers=self._get_headers(), json=payload)
+                resp = client.post(
+                    "https://api.firecrawl.dev/v2/search", headers=self._get_headers(), json=payload
+                )
                 resp.raise_for_status()
                 data = resp.json().get("data", {})
                 web_results = []
                 for item in data.get("web", []):
                     content = self.prune_content(item.get("markdown", item.get("description", "")))
-                    web_results.append({
-                        "title": item.get("title"),
-                        "url": item.get("url"),
-                        "tokens": len(content) // 4,
-                        "content": content[:4000],
-                    })
+                    web_results.append(
+                        {
+                            "title": item.get("title"),
+                            "url": item.get("url"),
+                            "tokens": len(content) // 4,
+                            "content": content[:4000],
+                        }
+                    )
                 return {
                     "success": True,
                     "query": query,
@@ -239,7 +246,7 @@ class HardDevScraper:
             except Exception as e:
                 return {"success": False, "query": query, "error": str(e)}
 
-    def check_all_balances(self) -> List[Dict[str, Any]]:
+    def check_all_balances(self) -> list[dict[str, Any]]:
         """Verifica os créditos e status de saúde de todas as chaves do anel."""
         balances = []
         for entry in self.key_ring:
@@ -252,29 +259,35 @@ class HardDevScraper:
                     )
                     if resp.status_code == 200:
                         info = resp.json().get("data", {})
-                        balances.append({
-                            "id": entry["id"],
-                            "role": entry["role"],
-                            "key_mask": f"{k[:10]}...{k[-4:]}",
-                            "remaining_credits": info.get("remaining_credits", 0),
-                            "plan_credits": info.get("plan_credits", 0),
-                            "period": f"{info.get('billing_period_start', '')[:10]} -> {info.get('billing_period_end', '')[:10]}",
-                            "status": "OPERACIONAL (200 OK)",
-                        })
+                        balances.append(
+                            {
+                                "id": entry["id"],
+                                "role": entry["role"],
+                                "key_mask": f"{k[:10]}...{k[-4:]}",
+                                "remaining_credits": info.get("remaining_credits", 0),
+                                "plan_credits": info.get("plan_credits", 0),
+                                "period": f"{info.get('billing_period_start', '')[:10]} -> {info.get('billing_period_end', '')[:10]}",
+                                "status": "OPERACIONAL (200 OK)",
+                            }
+                        )
                     else:
-                        balances.append({
-                            "id": entry["id"],
-                            "role": entry["role"],
-                            "key_mask": f"{k[:10]}...{k[-4:]}",
-                            "status": f"ERRO {resp.status_code}",
-                        })
+                        balances.append(
+                            {
+                                "id": entry["id"],
+                                "role": entry["role"],
+                                "key_mask": f"{k[:10]}...{k[-4:]}",
+                                "status": f"ERRO {resp.status_code}",
+                            }
+                        )
             except Exception as e:
-                balances.append({
-                    "id": entry["id"],
-                    "role": entry["role"],
-                    "key_mask": f"{k[:10]}...{k[-4:]}",
-                    "status": f"FALHA: {e}",
-                })
+                balances.append(
+                    {
+                        "id": entry["id"],
+                        "role": entry["role"],
+                        "key_mask": f"{k[:10]}...{k[-4:]}",
+                        "status": f"FALHA: {e}",
+                    }
+                )
         return balances
 
 
@@ -289,7 +302,9 @@ if __name__ == "__main__":
         for b in scraper.check_all_balances():
             print(f"[{b['id']}] {b['role']} | Chave: {b['key_mask']}")
             if "remaining_credits" in b:
-                print(f"  └─ Créditos: {b['remaining_credits']} / {b['plan_credits']} | Ciclo: {b['period']} | {b['status']}")
+                print(
+                    f"  └─ Créditos: {b['remaining_credits']} / {b['plan_credits']} | Ciclo: {b['period']} | {b['status']}"
+                )
             else:
                 print(f"  └─ {b['status']}")
         print("=========================================\n")
@@ -297,7 +312,9 @@ if __name__ == "__main__":
     elif cmd == "map":
         print(f"[*] Mapeando rotas do site: {arg}")
         res = scraper.map_site(arg)
-        print(f"[+] Total de URLs descobertas: {res.get('total_urls', 0)} ({res.get('latency_ms')} ms)")
+        print(
+            f"[+] Total de URLs descobertas: {res.get('total_urls', 0)} ({res.get('latency_ms')} ms)"
+        )
         for u in res.get("urls", [])[:15]:
             print(f"  - {u}")
 
@@ -308,12 +325,18 @@ if __name__ == "__main__":
         for r in res.get("results", []):
             print(f"\n--- {r['title']} ({r['tokens']} tokens) ---")
             print(f"URL: {r['url']}")
-            print(r['content'][:300] + "...")
+            print(r["content"][:300] + "...")
 
     else:
         print(f"[*] Executando raspagem com CALIBRAGEM MÁXIMA: {arg}")
         res = scraper.scrape(arg)
-        print(f"[+] Sucesso: {res['success']} | Latência: {res.get('latency_ms')} ms | Chave: {res.get('active_key')}")
-        print(f"[+] Tokens Otimizados: {res.get('clean_tokens')} (Economia de tokens: {res.get('token_savings')})")
+        print(
+            f"[+] Sucesso: {res['success']} | Latência: {res.get('latency_ms')} ms | Chave: {res.get('active_key')}"
+        )
+        print(
+            f"[+] Tokens Otimizados: {res.get('clean_tokens')} (Economia de tokens: {res.get('token_savings')})"
+        )
         print(f"[+] Links extraídos: {res.get('links_found')}")
-        print(f"\n[Prévia do Conteúdo Extraído (primeiros 300 caracteres)]:\n{res.get('markdown', '')[:300]}...")
+        print(
+            f"\n[Prévia do Conteúdo Extraído (primeiros 300 caracteres)]:\n{res.get('markdown', '')[:300]}..."
+        )

@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 Monitor Forense do Dispositivo Móvel Conectado (Motorola Edge 60 Neo)
 Verifica USB (idVendor=22b8, idProduct=2e82) e interface de rede Wi-Fi (192.168.0.71).
 """
 
 import subprocess
-import time
-import sys
 
 TARGET_SERIAL = "0089993376"
 TARGET_IP = "192.168.0.71"

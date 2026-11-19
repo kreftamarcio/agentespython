@@ -3,10 +3,14 @@
 Forensic Benchmark: faster-fifo vs multiprocessing.Queue
 Substrate: Linux 6.8+ Shared Memory Ring Buffer vs OS Pipes
 """
+
 import os
 import time
-from multiprocessing import Process, Queue as StandardQueue
+from multiprocessing import Process
+from multiprocessing import Queue as StandardQueue
+
 from faster_fifo import Queue as FastQueue
+
 
 def consumer_fast(queue: FastQueue, total_msgs: int):
     os.sched_setaffinity(0, {2})  # Pinned no Core 2
@@ -15,6 +19,7 @@ def consumer_fast(queue: FastQueue, total_msgs: int):
         batch = queue.get_many(max_messages_to_get=1000)
         consumed += len(batch)
 
+
 def consumer_std(queue: StandardQueue, total_msgs: int):
     os.sched_setaffinity(0, {2})  # Pinned no Core 2
     consumed = 0
@@ -22,14 +27,15 @@ def consumer_std(queue: StandardQueue, total_msgs: int):
         _ = queue.get()
         consumed += 1
 
+
 def run_ipc_harness():
     n_messages = 150_000
     payload = b"EXEC_TRADE_TICKER_USDT_BRL_68500_QTY_10"
     os.sched_setaffinity(0, {1})  # Produtor Pinned no Core 1
 
-    print(f"=================================================================")
+    print("=================================================================")
     print(f" IPC MEMORY-RING BENCHMARK ({n_messages:,} mensagens de {len(payload)}B)")
-    print(f"=================================================================")
+    print("=================================================================")
 
     # 1. TESTE FASTER-FIFO (Shared Memory Lock-Free Ring)
     fast_q = FastQueue(max_size_bytes=50 * 1024 * 1024)
@@ -61,9 +67,10 @@ def run_ipc_harness():
     throughput_std = std_sample / t_std_s
 
     print(f" [Standard Q]  Tempo: {t_std_s:6.3f} s | Throughput: {throughput_std:10,.0f} msgs/s")
-    print(f"-----------------------------------------------------------------")
+    print("-----------------------------------------------------------------")
     print(f" ⚡ ACELERAÇÃO DE IPC: {throughput_fast / throughput_std:5.2f}x mais veloz")
-    print(f"=================================================================")
+    print("=================================================================")
+
 
 if __name__ == "__main__":
     run_ipc_harness()

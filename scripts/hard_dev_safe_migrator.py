@@ -19,14 +19,11 @@ Garantias e Regras Inegociáveis (Kill-Switches):
 
 import argparse
 import json
-import os
 import shutil
 import subprocess
-import sys
 import time
 import unicodedata
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 REMOTE_BASE = "gdrive:BACKUP_TOTAL_WORKSTATION"
 DRIVE_MOUNT = Path("/home/doido/GoogleDrive")
@@ -59,7 +56,7 @@ def normalize_str(s: str) -> str:
     return unicodedata.normalize("NFC", s.strip())
 
 
-def run_cmd(cmd: List[str], check: bool = True) -> Tuple[int, str, str]:
+def run_cmd(cmd: list[str], check: bool = True) -> tuple[int, str, str]:
     proc = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
@@ -72,7 +69,7 @@ def run_cmd(cmd: List[str], check: bool = True) -> Tuple[int, str, str]:
     return proc.returncode, stdout, stderr
 
 
-def get_df() -> Dict[str, Dict[str, str]]:
+def get_df() -> dict[str, dict[str, str]]:
     """Obtém uso das partições / e /media/doido/DADOS."""
     _, stdout, _ = run_cmd(["df", "-h", "/", "/media/doido/DADOS"], check=False)
     lines = stdout.strip().split("\n")
@@ -91,7 +88,7 @@ def get_df() -> Dict[str, Dict[str, str]]:
     return usage
 
 
-def get_remote_file_inventory(remote_path: str) -> Dict[str, int]:
+def get_remote_file_inventory(remote_path: str) -> dict[str, int]:
     """Retorna mapa {nome_arquivo_nfc: tamanho_bytes} do diretório remoto."""
     cmd = ["rclone", "lsjson", remote_path]
     code, stdout, _ = run_cmd(cmd, check=False)
@@ -110,7 +107,7 @@ def get_remote_file_inventory(remote_path: str) -> Dict[str, int]:
         return {}
 
 
-def upload_directory(local_dir: Path, remote_subdir: str, exclude_patterns: Optional[List[str]] = None, dry_run: bool = False) -> bool:
+def upload_directory(local_dir: Path, remote_subdir: str, exclude_patterns: list[str] | None = None, dry_run: bool = False) -> bool:
     """Faz upload seguro de um diretório com retry."""
     if not local_dir.exists():
         log(f"Diretório local {local_dir} não existe, pulando upload.", tag="WARN")
@@ -136,7 +133,7 @@ def upload_directory(local_dir: Path, remote_subdir: str, exclude_patterns: Opti
     return True
 
 
-def verify_and_purge_file(local_file: Path, remote_inventory: Dict[str, int], dry_run: bool = False) -> Tuple[bool, str]:
+def verify_and_purge_file(local_file: Path, remote_inventory: dict[str, int], dry_run: bool = False) -> tuple[bool, str]:
     """
     ANTI-HALLUCINATION EVIDENCE GATE:
     Verifica se o arquivo local tem um correspondente remoto com tamanho de bytes IDÊNTICO.
@@ -190,11 +187,11 @@ def verify_and_purge_file(local_file: Path, remote_inventory: Dict[str, int], dr
 
 def run_stateless_hard_dev_pipeline(dry_run: bool = False):
     mode_str = "SIMULAÇÃO (DRY-RUN)" if dry_run else "EXECUÇÃO REAL SOBERANA"
-    log(f"================================================================================")
+    log("================================================================================")
     log(f" [⚡] INICIANDO HARD DEV PIPELINE: {mode_str}")
-    log(f" [>] Conta Cloud: mkfgemini@gmail.com (5 TiB)")
+    log(" [>] Conta Cloud: mkfgemini@gmail.com (5 TiB)")
     log(f" [>] Destino: {REMOTE_BASE}")
-    log(f"================================================================================")
+    log("================================================================================")
 
     start_time = time.time()
     initial_df = get_df()
@@ -298,7 +295,7 @@ def run_stateless_hard_dev_pipeline(dry_run: bool = False):
     dados_offload = Path("/media/doido/DADOS/05_SSD_OFFLOAD")
     if dados_offload.exists():
         if dry_run:
-            log(f"[DRY-RUN] /media/doido/DADOS/05_SSD_OFFLOAD (~12 GB) seria esvaziado (já 100% no Drive).")
+            log("[DRY-RUN] /media/doido/DADOS/05_SSD_OFFLOAD (~12 GB) seria esvaziado (já 100% no Drive).")
         else:
             log("Esvaziando cache local de /media/doido/DADOS/05_SSD_OFFLOAD (~12 GB)...")
             shutil.rmtree(dados_offload, ignore_errors=True)
@@ -308,7 +305,7 @@ def run_stateless_hard_dev_pipeline(dry_run: bool = False):
     trash_dir = Path("/home/doido/.local/share/Trash")
     if trash_dir.exists():
         if dry_run:
-            log(f"[DRY-RUN] ~/.local/share/Trash (~720 MB) seria esvaziado.")
+            log("[DRY-RUN] ~/.local/share/Trash (~720 MB) seria esvaziado.")
         else:
             log("Esvaziando ~/.local/share/Trash (~720 MB)...")
             shutil.rmtree(trash_dir, ignore_errors=True)
@@ -391,7 +388,7 @@ def run_stateless_hard_dev_pipeline(dry_run: bool = False):
     with open(CERT_MD_PATH, "w", encoding="utf-8") as f:
         f.write(md_content)
 
-    log(f"Relatório e Certificado gerados com sucesso!", tag="SUCCESS")
+    log("Relatório e Certificado gerados com sucesso!", tag="SUCCESS")
     log(f"- JSON: {CERT_REPORT_PATH}")
     log(f"- Markdown: {CERT_MD_PATH}")
 

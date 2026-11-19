@@ -12,7 +12,6 @@ import heapq
 import time
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, List, Optional, Tuple
 
 
 class OrderSide(Enum):
@@ -46,12 +45,12 @@ class LimitOrderBook:
     def __init__(self, symbol: str):
         self.symbol = symbol
         # Bids: max-heap (usando preços negativos para heapq padrão de min-heap)
-        self.bids: List[Tuple[float, float, Order]] = []
+        self.bids: list[tuple[float, float, Order]] = []
         # Asks: min-heap
-        self.asks: List[Tuple[float, float, Order]] = []
-        self.trades: List[TradeEvent] = []
+        self.asks: list[tuple[float, float, Order]] = []
+        self.trades: list[TradeEvent] = []
 
-    def submit_order(self, order: Order) -> List[TradeEvent]:
+    def submit_order(self, order: Order) -> list[TradeEvent]:
         executed_trades = []
 
         if order.side == OrderSide.BUY:
@@ -124,14 +123,32 @@ def run_benchmark():
 
     # Preencher livro base
     for i in range(1, 1001):
-        lob.submit_order(Order(order_id=i, side=OrderSide.BUY, price=65000.0 - (i * 0.5), quantity=10, timestamp=time.time()))
-        lob.submit_order(Order(order_id=i + 1000, side=OrderSide.SELL, price=65050.0 + (i * 0.5), quantity=10, timestamp=time.time()))
+        lob.submit_order(
+            Order(
+                order_id=i,
+                side=OrderSide.BUY,
+                price=65000.0 - (i * 0.5),
+                quantity=10,
+                timestamp=time.time(),
+            )
+        )
+        lob.submit_order(
+            Order(
+                order_id=i + 1000,
+                side=OrderSide.SELL,
+                price=65050.0 + (i * 0.5),
+                quantity=10,
+                timestamp=time.time(),
+            )
+        )
 
     # Executar casamento em alta velocidade
     for i in range(2001, 2001 + n_orders):
         side = OrderSide.BUY if i % 2 == 0 else OrderSide.SELL
         price = 65050.5 if side == OrderSide.BUY else 64999.5
-        lob.submit_order(Order(order_id=i, side=side, price=price, quantity=2, timestamp=time.time()))
+        lob.submit_order(
+            Order(order_id=i, side=side, price=price, quantity=2, timestamp=time.time())
+        )
 
     t1 = time.perf_counter()
     dur_s = t1 - t0
@@ -148,4 +165,3 @@ def run_benchmark():
 
 if __name__ == "__main__":
     run_benchmark()
-

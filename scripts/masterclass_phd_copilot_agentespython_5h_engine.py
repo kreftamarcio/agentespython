@@ -1,0 +1,1 @@
+/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/src/masterclass_phd_copilot_agentespython_5h_engine.py

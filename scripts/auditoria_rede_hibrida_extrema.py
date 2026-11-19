@@ -12,17 +12,14 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
-import os
 import re
 import socket
 import subprocess
-import sys
 import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 import duckdb
 import httpx
@@ -38,7 +35,7 @@ console = Console()
 # ==============================================================================
 # 1. AUDITORIA DAS INTERFACES & ROTEAMENTO MULTIPATH
 # ==============================================================================
-def get_interface_stats(iface: str) -> Dict[str, Any]:
+def get_interface_stats(iface: str) -> dict[str, Any]:
     """Coleta contadores de bytes e pacotes de uma interface."""
     try:
         out = subprocess.check_output(["ip", "-s", "link", "show", iface], text=True)
@@ -74,7 +71,7 @@ def ping_interface(iface: str, target: str = "1.1.1.1", count: int = 3) -> float
 # ==============================================================================
 # 2. MINERAÇÃO & VARREDURA DE ESPECTRO WI-FI (FLORIANÓPOLIS)
 # ==============================================================================
-def sweep_wifi_spectrum() -> List[Dict[str, Any]]:
+def sweep_wifi_spectrum() -> list[dict[str, Any]]:
     """Varre e minera todas as redes e canais na região de Florianópolis."""
     networks = []
     try:
@@ -112,7 +109,7 @@ def sweep_wifi_spectrum() -> List[Dict[str, Any]]:
 # ==============================================================================
 # 3. BENCHMARK DNS ANYCAST DE BAIXA LATÊNCIA (FLORIANÓPOLIS & BRASIL)
 # ==============================================================================
-def benchmark_dns_resolution() -> List[Dict[str, Any]]:
+def benchmark_dns_resolution() -> list[dict[str, Any]]:
     """Mede a velocidade de resolução DNS (em microssegundos) de hosts estratégicos."""
     hosts = [
         ("UFSC (Florianópolis)", "ufsc.br"),
@@ -153,7 +150,7 @@ def benchmark_dns_resolution() -> List[Dict[str, Any]]:
 # ==============================================================================
 # 4. BENCHMARK CONCORRENTE MULTIPATH (30 CONEXÕES PARALELAS)
 # ==============================================================================
-async def run_multipath_traffic_benchmark() -> Dict[str, Any]:
+async def run_multipath_traffic_benchmark() -> dict[str, Any]:
     """Dispara tráfego concorrente e mede a dispersão em enp4s0, wlan0 e wlan1."""
     # Contadores iniciais
     stats_before = {
@@ -221,7 +218,7 @@ async def run_multipath_traffic_benchmark() -> Dict[str, Any]:
 # ==============================================================================
 # 5. INGESTÃO NO DUCKDB & CERTIFICAÇÃO
 # ==============================================================================
-def save_telemetry_duckdb(wifi_data: List[Dict[str, Any]], dns_data: List[Dict[str, Any]], deltas: Dict[str, Any]):
+def save_telemetry_duckdb(wifi_data: list[dict[str, Any]], dns_data: list[dict[str, Any]], deltas: dict[str, Any]):
     """Registra a telemetria no banco router_telemetry.duckdb."""
     try:
         con = duckdb.connect(str(DB_PATH))

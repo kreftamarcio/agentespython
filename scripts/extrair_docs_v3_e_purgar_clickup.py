@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 Motor Soberano de Extração Integral de Docs v3 e Purga Total do ClickUp
 Transfere 100% do acervo textual e metadados para o Google Drive mkfgemini
 e limpa permanentemente todos os Docs do ClickUp para garantir zero bloat.
 """
 
-import os
-import sys
 import json
-import urllib.request
-import urllib.error
+import os
 import re
 import subprocess
+import sys
+import urllib.error
+import urllib.request
 from datetime import datetime
 
 TEAM_ID = '90182843468'
@@ -126,7 +125,7 @@ def main():
     with open(summary_path, 'w', encoding='utf-8') as f:
         f.write("# 📑 Índice Geral de Documentos ClickUp Extraídos\n\n")
         f.write(f"- **Data da Extração:** {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}\n")
-        f.write(f"- **Destino Nuvem:** `gdrive:ClickUp_Migration_mkfgemini/docs_v3/`\n")
+        f.write("- **Destino Nuvem:** `gdrive:ClickUp_Migration_mkfgemini/docs_v3/`\n")
         f.write(f"- **Total de Docs Processados:** {len(manifest)}\n\n")
         f.write("| # | Nome do Documento | ID | Páginas | Tamanho (Bytes) |\n")
         f.write("| :---: | :--- | :--- | :---: | :---: |\n")

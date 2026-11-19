@@ -7,8 +7,8 @@ Mapeia endpoints de ultra-velocidade com compatibilidade OpenAI para bibliotecas
 import json
 import os
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 
 NEW_FREE_AI_PROVIDERS = [
     {

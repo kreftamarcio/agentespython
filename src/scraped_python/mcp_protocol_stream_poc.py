@@ -10,16 +10,17 @@ from __future__ import annotations
 
 import json
 import time
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass
 class ToolDefinition:
     name: str
     description: str
-    input_schema: Dict[str, Any]
-    handler: Callable[[Dict[str, Any]], Dict[str, Any]]
+    input_schema: dict[str, Any]
+    handler: Callable[[dict[str, Any]], dict[str, Any]]
 
 
 class MCPServerEngine:
@@ -28,7 +29,7 @@ class MCPServerEngine:
     def __init__(self, server_name: str, version: str = "1.0.0"):
         self.server_name = server_name
         self.version = version
-        self.tools: Dict[str, ToolDefinition] = {}
+        self.tools: dict[str, ToolDefinition] = {}
 
     def register_tool(self, tool: ToolDefinition):
         self.tools[tool.name] = tool
@@ -68,7 +69,10 @@ class MCPServerEngine:
                     resp = {
                         "jsonrpc": "2.0",
                         "id": req_id,
-                        "error": {"code": -32601, "message": f"Ferramenta '{tool_name}' não encontrada"},
+                        "error": {
+                            "code": -32601,
+                            "message": f"Ferramenta '{tool_name}' não encontrada",
+                        },
                     }
                 else:
                     tool = self.tools[tool_name]
@@ -93,7 +97,9 @@ class MCPServerEngine:
             return json.dumps(resp)
 
         except Exception as e:
-            return json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(e)}})
+            return json.dumps(
+                {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(e)}}
+            )
 
 
 def run_benchmark():
@@ -128,7 +134,9 @@ def run_benchmark():
     # 1. Teste Initialize
     init_payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     init_res = json.loads(server.handle_request(init_payload))
-    print(f"✓ MCP Initialize Handshake: Protocolo {init_res['result']['protocolVersion']} ({init_res['_telemetry_latency_us']} µs)")
+    print(
+        f"✓ MCP Initialize Handshake: Protocolo {init_res['result']['protocolVersion']} ({init_res['_telemetry_latency_us']} µs)"
+    )
 
     # 2. Teste Tools/List
     list_payload = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
@@ -149,7 +157,7 @@ def run_benchmark():
     t1 = time.perf_counter()
 
     print(f"⚡ MCP Tool Execution: {call_res['result']['content'][0]['text']}")
-    print(f"⚡ Latência de Dispatch MCP: {(t1 - t0)*1_000_000:.2f} µs")
+    print(f"⚡ Latência de Dispatch MCP: {(t1 - t0) * 1_000_000:.2f} µs")
     print("=" * 70)
     print("🏆 POC MODEL CONTEXT PROTOCOL (MCP) VALIDADA COM 100% SUCESSO!")
     print("=" * 70)
@@ -157,4 +165,3 @@ def run_benchmark():
 
 if __name__ == "__main__":
     run_benchmark()
-

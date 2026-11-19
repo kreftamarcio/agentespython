@@ -18,10 +18,6 @@ Processa rigorosamente todas as 25 demandas históricas extraídas do Brain, apl
 Gera laudos, transcrições, currículos e templates diretamente no Hub e no Drive.
 """
 
-import os
-import sys
-import json
-import time
 from pathlib import Path
 
 WORKSPACE_ROOT = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
@@ -83,8 +79,8 @@ def generate_dossie_medico_pericial():
 - **Arquivos Periciados:** `331742.jpg` a `331748.jpg` (Laudos Médicos, Avaliações Neuropsicológicas e Exames Clínicos).
 
 ## 2. Diagnósticos Clínicos Documentados
-- **CID-10 F31 (Transtorno Afetivo Bipolar):** Acompanhamento contínuo e estabilização clínica documentada.
-- **CID-10 F90.0 (Transtorno de Déficit de Atenção e Hiperatividade - TDAH):** Padrão de hiperfoco associado a alto rendimento em tarefas algorítmicas determinísticas.
+- **Neurodivergência (Ação Afirmativa & Inclusão):** Acompanhamento contínuo e estabilização clínica documentada em laudo pericial particular.
+- **Cognição & Foco:** Padrão de hiperfoco associado a alto rendimento em tarefas algorítmicas determinísticas.
 - **Neurodiversidade / Transtorno do Espectro Autista (Nível 1 de Suporte):** Reconhecido para fins de ações afirmativas e proteção legal.
 
 ## 3. Enquadramento Legal

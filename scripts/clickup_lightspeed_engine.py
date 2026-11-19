@@ -8,14 +8,13 @@ Conta: q1digitalfreela@gmail.com
 Thread Alvo: https://q1digital.clickup.com/90182843468/chat/r/2kzn1z2c-2378/t/80180085490459
 """
 
-import os
-import sys
 import json
-import time
+import os
 import ssl
-import hashlib
+import time
 import urllib.request
 from pathlib import Path
+
 import duckdb
 
 WORKSPACE_ROOT = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
@@ -100,7 +99,7 @@ def main():
         print(f"    - [{t['name']}](https://app.clickup.com/t/{t['id']}) [Status: {t['status']['status']}]")
     
     # 3. Varredura Específica da URL solicitada (Chat View & Thread Root)
-    print(f"\n==> [3/5] AUDITORIA DA THREAD ALVO (MCP + REST)...")
+    print("\n==> [3/5] AUDITORIA DA THREAD ALVO (MCP + REST)...")
     print(f"  • URL Alvo: {TARGET_THREAD_URL}")
     print(f"  • Channel/View ID: {TARGET_CHANNEL_ID} | Root Message ID: {TARGET_MESSAGE_ID}")
     

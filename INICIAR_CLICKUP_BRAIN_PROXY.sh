@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# ⚡ SOVEREIGN CLICKUP BRAIN OPENAI PROXY (CONTINUE.DEV & ANTIGRAVITY BRIDGE)
+# ⚡ SOVEREIGN CLICKUP BRAIN OPENAI PROXY ANTIGRAVITY BRIDGE)
 # Port: 8123 | Channel: 2kzn1z2c-2378 (ASK_AI) | Bot: -4 (ClickUp Brain)
 # ==============================================================================
 set -euo pipefail

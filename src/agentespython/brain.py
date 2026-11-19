@@ -15,10 +15,10 @@ from __future__ import annotations
 
 import json
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+
 from agentespython.models import BrainModels
 
 
@@ -28,7 +28,7 @@ class BrainResult:
     model: str
     content: str
     latency_ms: float
-    error: Optional[str] = None
+    error: str | None = None
 
 
 class BrainAIClient:
@@ -42,7 +42,7 @@ class BrainAIClient:
         self,
         model: str,
         prompt: str,
-        system: Optional[str] = None,
+        system: str | None = None,
         temperature: float = 0.2
     ) -> BrainResult:
         """Executa chamada ao endpoint OpenAI-compatible do ClickUp Brain."""
@@ -102,27 +102,27 @@ class BrainAIClient:
     # Métodos Especializados de Cada Skill
     # --------------------------------------------------------------------------
 
-    def call_opus(self, prompt: str, system: Optional[str] = None) -> BrainResult:
+    def call_opus(self, prompt: str, system: str | None = None) -> BrainResult:
         """/claude-opus: Raciocínio profundo, arquitetura formal e síntese executiva."""
         return self.call_model(BrainModels.OPUS.value, prompt, system=system)
 
-    def call_sonnet(self, prompt: str, system: Optional[str] = None) -> BrainResult:
+    def call_sonnet(self, prompt: str, system: str | None = None) -> BrainResult:
         """/claude-sonnet: Engenharia de software SOTA, código tipado e concorrência."""
         return self.call_model(BrainModels.SONNET.value, prompt, system=system)
 
-    def call_haiku(self, prompt: str, system: Optional[str] = None) -> BrainResult:
+    def call_haiku(self, prompt: str, system: str | None = None) -> BrainResult:
         """/claude-haiku: Micro-ajustes rápidos, linter e respostas instantâneas."""
         return self.call_model(BrainModels.HAIKU.value, prompt, system=system)
 
-    def call_gpt4o(self, prompt: str, system: Optional[str] = None) -> BrainResult:
+    def call_gpt4o(self, prompt: str, system: str | None = None) -> BrainResult:
         """/gpt-4o: Alta densidade matemática, computação pesada e conformidade."""
         return self.call_model(BrainModels.GPT_4O.value, prompt, system=system)
 
-    def call_coder(self, prompt: str, system: Optional[str] = None) -> BrainResult:
+    def call_coder(self, prompt: str, system: str | None = None) -> BrainResult:
         """/brain-coder: Staff Coder & Systems Architect."""
         return self.call_model(BrainModels.CODER.value, prompt, system=system)
 
-    def call_sota(self, prompt: str, system: Optional[str] = None) -> BrainResult:
+    def call_sota(self, prompt: str, system: str | None = None) -> BrainResult:
         """/brain-sota: Roteador universal automático inteligente."""
         return self.call_model(BrainModels.SOTA.value, prompt, system=system)
 

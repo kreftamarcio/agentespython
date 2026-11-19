@@ -1,0 +1,136 @@
+{
+  "name": "clickup-brain-max-coder",
+  "displayName": "ClickUp Brain MAX — PC Admin & Coder",
+  "description": "Extensao agêntica do ClickUp Brain MAX (:8123) no VS Code com execucao de terminal, leitura/edicao de arquivos e administracao autonoma do PC.",
+  "version": "2.0.0",
+  "publisher": "kreftamarcio",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "clickup-brain-max",
+          "title": "ClickUp Brain MAX",
+          "icon": "media/brain-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "clickup-brain-max": [
+        {
+          "type": "webview",
+          "id": "clickupBrainMax.chatView",
+          "name": "Brain MAX Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "clickupBrainMax.openChat",
+        "title": "ClickUp Brain MAX: Abrir Chat de Programacao"
+      },
+      {
+        "command": "clickupBrainMax.selectModel",
+        "title": "ClickUp Brain MAX: Trocar Modelo IA"
+      },
+      {
+        "command": "clickupBrainMax.explainSelection",
+        "title": "ClickUp Brain MAX: Explicar Codigo"
+      },
+      {
+        "command": "clickupBrainMax.refactorSelection",
+        "title": "ClickUp Brain MAX: Refatorar & Otimizar"
+      },
+      {
+        "command": "clickupBrainMax.fixSelection",
+        "title": "ClickUp Brain MAX: Corrigir Bugs"
+      },
+      {
+        "command": "clickupBrainMax.generateTests",
+        "title": "ClickUp Brain MAX: Gerar Testes Unitarios"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "clickupBrainMax.openChat",
+        "key": "ctrl+alt+b",
+        "mac": "cmd+alt+b"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "clickupBrainMax.contextSubmenu",
+          "group": "navigation"
+        }
+      ],
+      "clickupBrainMax.contextSubmenu": [
+        {
+          "command": "clickupBrainMax.explainSelection",
+          "group": "1_ai"
+        },
+        {
+          "command": "clickupBrainMax.refactorSelection",
+          "group": "1_ai"
+        },
+        {
+          "command": "clickupBrainMax.fixSelection",
+          "group": "1_ai"
+        },
+        {
+          "command": "clickupBrainMax.generateTests",
+          "group": "1_ai"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "clickupBrainMax.contextSubmenu",
+        "label": "ClickUp Brain MAX AI"
+      }
+    ],
+    "configuration": {
+      "title": "ClickUp Brain MAX Coder",
+      "properties": {
+        "clickupBrainMax.endpoint": {
+          "type": "string",
+          "default": "http://127.0.0.1:8123/v1",
+          "description": "URL base OpenAI-compatible do ClickUp Brain Sovereign Proxy."
+        },
+        "clickupBrainMax.defaultModel": {
+          "type": "string",
+          "default": "clickup-brain-coder",
+          "description": "Modelo padrao para programacao no ClickUp Brain MAX."
+        },
+        "clickupBrainMax.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Token opcional se CLICKUP_BRAIN_PROXY_TOKEN estiver ativo."
+        },
+        "clickupBrainMax.agentMode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ativa o modo Administrador Autonomo do PC (execucao de shell, leitura e edicao de arquivos)."
+        },
+        "clickupBrainMax.maxAgentSteps": {
+          "type": "number",
+          "default": 12,
+          "description": "Numero maximo de passos autonomos de ferramentas por solicitacao."
+        }
+      }
+    }
+  }
+}
+

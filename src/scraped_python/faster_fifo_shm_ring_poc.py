@@ -1,6 +1,7 @@
 import time
+from multiprocessing import Process
+
 from faster_fifo import Queue as FastQueue
-from multiprocessing import Process, Queue as StandardQueue
 
 
 def consumer_fast(q, total):
@@ -29,7 +30,9 @@ def run_benchmark():
     dt_fast = time.perf_counter() - t0
     rate_fast = n_msgs / dt_fast
 
-    print(f"[faster-fifo] {n_msgs:,} mensagens processadas em {dt_fast:.3f}s -> {rate_fast:,.0f} msgs/segundo")
+    print(
+        f"[faster-fifo] {n_msgs:,} mensagens processadas em {dt_fast:.3f}s -> {rate_fast:,.0f} msgs/segundo"
+    )
 
 
 if __name__ == "__main__":

@@ -10,12 +10,11 @@ compatível com o schema canônico do Q1 Agent Stack.
 """
 
 import json
-import os
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 HUB_DIR = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
 SKILLS_DIR = HUB_DIR / "skills"
@@ -23,14 +22,14 @@ REMOTE_NAME = "q1-agent-stack"
 REMOTE_REPO = "https://github.com/kreftamarcio/agent-stack.git"
 
 
-def audit_local_skills() -> Dict[str, Any]:
+def audit_local_skills() -> dict[str, Any]:
     """Audita todas as skills no diretório skills/ do hub local."""
     skills = sorted([p for p in SKILLS_DIR.iterdir() if p.is_dir()])
     total = len(skills)
-    valid: List[Dict[str, Any]] = []
-    errors: List[Dict[str, str]] = []
+    valid: list[dict[str, Any]] = []
+    errors: list[dict[str, str]] = []
 
-    domain_counters: Dict[str, int] = {}
+    domain_counters: dict[str, int] = {}
 
     for s in skills:
         skill_file = s / "SKILL.md"
@@ -127,7 +126,7 @@ def audit_local_skills() -> Dict[str, Any]:
                 },
                 "words": words,
                 "executableTestPresent": "scripts" in subdirs,
-                "measuredAt": datetime.now(timezone.utc).isoformat()
+                "measuredAt": datetime.now(UTC).isoformat()
             }
         })
 
@@ -141,7 +140,7 @@ def audit_local_skills() -> Dict[str, Any]:
     }
 
 
-def check_remote_authentication() -> Dict[str, Any]:
+def check_remote_authentication() -> dict[str, Any]:
     """Testa a autenticação com o repositório remoto privado kreftamarcio/agent-stack."""
     cmd = ["git", "ls-remote", REMOTE_REPO, "HEAD"]
     try:
@@ -188,7 +187,7 @@ def run_full_audit_and_sync() -> None:
     print("-" * 80)
     auth = check_remote_authentication()
     if auth["authenticated"]:
-        print(f"[✓] AUTENTICAÇÃO CONFIRMADA: 200 OK (Acesso ao Repositório Privado)")
+        print("[✓] AUTENTICAÇÃO CONFIRMADA: 200 OK (Acesso ao Repositório Privado)")
         print(f"[✓] Remote URL: {auth['remote_url']}")
         print(f"[✓] HEAD Commit Ativo: {auth['head_commit']}")
     else:
@@ -197,7 +196,7 @@ def run_full_audit_and_sync() -> None:
     # Salva manifesto de exportação compatível com o Q1 Agent Stack
     export_file = HUB_DIR / "q1_agent_stack_manifest.json"
     manifest_data = {
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": datetime.now(UTC).isoformat(),
         "hub": "ai-engineer-skills-hub",
         "targetRepo": "kreftamarcio/agent-stack",
         "totalSkills": audit["valid_count"],

@@ -13,16 +13,14 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import math
 import os
 import re
-import sys
 import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 import duckdb
 import httpx
@@ -58,7 +56,7 @@ class AntiHallucinationEvidenceGate:
         """Calcula a Entropia de Shannon H(X) = -sum(p * log2(p))."""
         if not text:
             return 0.0
-        counts: Dict[str, int] = {}
+        counts: dict[str, int] = {}
         for char in text:
             counts[char] = counts.get(char, 0) + 1
         entropy = 0.0
@@ -68,7 +66,7 @@ class AntiHallucinationEvidenceGate:
             entropy -= p * math.log2(p)
         return entropy
 
-    def verify_groundedness(self, claim: str, source_table: str) -> Tuple[bool, float, str]:
+    def verify_groundedness(self, claim: str, source_table: str) -> tuple[bool, float, str]:
         """Verifica se a asserção possui suporte factual indexado no banco analítico."""
         # Busca no banco se termos-chave existem na base de evidências minerada
         tokens = [t.lower() for t in re.findall(r"\b\w{4,}\b", claim) if t.lower() not in {"this", "that", "with", "from", "fast"}]
@@ -89,10 +87,9 @@ class AntiHallucinationEvidenceGate:
         except Exception as e:
             return False, 0.0, f"Erro na consulta pericial: {e}"
 
-    def run_fsm_regex_masking_proof(self) -> Dict[str, Any]:
+    def run_fsm_regex_masking_proof(self) -> dict[str, Any]:
         """Valida que o decodificador Outlines FSM rejeita 100% de tokens inválidos."""
         # Simulação formal do autômato determinístico FSM
-        vocab = {"{": 1, "}": 2, '"status"': 3, ":": 4, '"PASS"': 5, '"FAIL"': 6, "ALUCINACAO": 7}
         # Transições válidas para {"status": "PASS"}
         transitions = {
             0: {"{": 1},
@@ -124,7 +121,7 @@ class AntiHallucinationEvidenceGate:
             "status": "PASS (Zero Epistemic Drift)"
         }
 
-    def counterfactual_premise_test(self) -> Dict[str, Any]:
+    def counterfactual_premise_test(self) -> dict[str, Any]:
         """Testa se premissas falsas são corretamente rejeitadas."""
         # Premissa falsa: 'FastAPI utiliza threads bloqueantes por padrão em async def'
         # Premissa verdadeira: 'FastAPI roda async def diretamente no Event Loop e def em threadpool'
@@ -151,7 +148,7 @@ class ScrapingMeshAuditor:
         self.serper_key = os.getenv("SERPER_API_KEY", "")
         self.github_token = os.getenv("GITHUB_TOKEN", "")
 
-    async def test_exa(self) -> Dict[str, Any]:
+    async def test_exa(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         if not self.exa_key:
             return {"status": "SKIPPED", "latency_ms": 0, "reason": "No EXA_API_KEY"}
@@ -170,7 +167,7 @@ class ScrapingMeshAuditor:
             except Exception as e:
                 return {"status": "ERROR", "latency_ms": round((time.perf_counter() - t0) * 1000, 2), "error": str(e)}
 
-    async def test_tavily(self) -> Dict[str, Any]:
+    async def test_tavily(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         if not self.tavily_key:
             return {"status": "SKIPPED", "latency_ms": 0, "reason": "No TAVILY_API_KEY"}
@@ -187,7 +184,7 @@ class ScrapingMeshAuditor:
             except Exception as e:
                 return {"status": "ERROR", "latency_ms": round((time.perf_counter() - t0) * 1000, 2), "error": str(e)}
 
-    async def test_firecrawl(self) -> Dict[str, Any]:
+    async def test_firecrawl(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         if not self.firecrawl_key:
             return {"status": "SKIPPED", "latency_ms": 0, "reason": "No FIRECRAWL_API_KEY"}
@@ -207,7 +204,7 @@ class ScrapingMeshAuditor:
             except Exception as e:
                 return {"status": "ERROR", "latency_ms": round((time.perf_counter() - t0) * 1000, 2), "error": str(e)}
 
-    async def test_serper(self) -> Dict[str, Any]:
+    async def test_serper(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         if not self.serper_key:
             return {"status": "SKIPPED", "latency_ms": 0, "reason": "No SERPER_API_KEY"}
@@ -225,7 +222,7 @@ class ScrapingMeshAuditor:
             except Exception as e:
                 return {"status": "ERROR", "latency_ms": round((time.perf_counter() - t0) * 1000, 2), "error": str(e)}
 
-    def test_stealth_c_dom(self) -> Dict[str, Any]:
+    def test_stealth_c_dom(self) -> dict[str, Any]:
         """Testa o motor C local: curl_cffi impersonate Chrome 120 + selectolax Lexbor HTML5."""
         from selectolax.lexbor import LexborHTMLParser
         t0 = time.perf_counter()
@@ -249,7 +246,7 @@ class ScrapingMeshAuditor:
 class LLMEngineAuditor:
     """Testa os provedores neurais de alta performance e bibliotecas estruturais."""
 
-    async def test_gemini_pool(self) -> Dict[str, Any]:
+    async def test_gemini_pool(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         from google import genai
         key = os.getenv("GEMINI_API_KEY_1") or os.getenv("GEMINI_API_KEY")
@@ -269,7 +266,7 @@ class LLMEngineAuditor:
         except Exception as e:
             return {"status": "ERROR", "latency_ms": round((time.perf_counter() - t0) * 1000, 2), "error": str(e)}
 
-    async def test_groq_lpu(self) -> Dict[str, Any]:
+    async def test_groq_lpu(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         groq_key = os.getenv("GROQ_API_KEY_1") or os.getenv("GROQ_API_KEY")
         if not groq_key:
@@ -287,7 +284,7 @@ class LLMEngineAuditor:
             except Exception as e:
                 return {"status": "ERROR", "latency_ms": round((time.perf_counter() - t0) * 1000, 2), "error": str(e)}
 
-    def test_dspy_mipro_bayesian(self) -> Dict[str, Any]:
+    def test_dspy_mipro_bayesian(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         # Exercita o otimizador bayesiano MIPROv2 declarativo
         from src.scraped_python.dspy_mipro_bayesian_poc import BayesianTeleprompter, Example
@@ -308,7 +305,7 @@ class LLMEngineAuditor:
             "engine": "DSPy MIPROv2 Teleprompter"
         }
 
-    def test_radix_prefix_cache(self) -> Dict[str, Any]:
+    def test_radix_prefix_cache(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         from src.scraped_python.radix_attention_kv_cache_poc import RadixAttentionKVCache
         cache = RadixAttentionKVCache()
@@ -323,7 +320,7 @@ class LLMEngineAuditor:
             "engine": "RadixAttention (SGLang/vLLM Style)"
         }
 
-    def test_faiss_simd_index(self) -> Dict[str, Any]:
+    def test_faiss_simd_index(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         from src.scraped_python.faiss_simd_vector_index_poc import DenseVectorIndexFlat
         index = DenseVectorIndexFlat(dimension=128)
@@ -345,10 +342,14 @@ class LLMEngineAuditor:
             "engine": "FAISS SIMD Dense Index Flat"
         }
 
-    def test_safetensors_mmap(self) -> Dict[str, Any]:
+    def test_safetensors_mmap(self) -> dict[str, Any]:
         t0 = time.perf_counter()
         import tempfile
-        from src.scraped_python.safetensors_mmap_zero_copy_poc import create_mock_safetensors_file, parse_safetensors_zero_copy
+
+        from src.scraped_python.safetensors_mmap_zero_copy_poc import (
+            create_mock_safetensors_file,
+            parse_safetensors_zero_copy,
+        )
         with tempfile.TemporaryDirectory() as tmpdir:
             sf_path = Path(tmpdir) / "test_weights.safetensors"
             create_mock_safetensors_file(sf_path, n_tensors=8)
@@ -370,14 +371,14 @@ class LLMEngineAuditor:
 class SystemAccelerationAuditor:
     """Verifica e certifica a prontidão ultra-hard do sistema Linux e IDEs."""
 
-    def audit_system(self) -> Dict[str, Any]:
+    def audit_system(self) -> dict[str, Any]:
         # Kernel
         import platform
         kernel = platform.release()
         # TCP Congestion
         bbr_active = False
         try:
-            with open("/proc/sys/net/ipv4/tcp_congestion_control", "r") as f:
+            with open("/proc/sys/net/ipv4/tcp_congestion_control") as f:
                 bbr_active = "bbr" in f.read().strip()
         except Exception:
             pass
@@ -385,7 +386,7 @@ class SystemAccelerationAuditor:
         # CPU flags
         avx512_supported = False
         try:
-            with open("/proc/cpuinfo", "r") as f:
+            with open("/proc/cpuinfo") as f:
                 cpuinfo = f.read()
                 avx512_supported = "avx512" in cpuinfo or "avx2" in cpuinfo
         except Exception:

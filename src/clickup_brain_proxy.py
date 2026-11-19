@@ -272,9 +272,9 @@ def _is_ephemeral_enabled() -> bool:
 def _get_cache_ttl() -> float:
     import os
     try:
-        return max(0.0, float(os.getenv("CLICKUP_BRAIN_CACHE_TTL", "120.0")))
+        return max(0.0, float(os.getenv("CLICKUP_BRAIN_CACHE_TTL", "300.0")))
     except ValueError:
-        return 120.0
+        return 300.0
 
 
 async def _delete_ephemeral_message(message_id: str) -> None:
@@ -335,7 +335,7 @@ async def query_clickup_brain(prompt: str) -> str:
     # Step 2: Adaptive polling otimizado de baixa latência para replies do bot -4
     start_time = time.time()
     timeout = 120.0
-    schedule = (0.18, 0.25, 0.4, 0.6, 0.9, 1.2)
+    schedule = (0.12, 0.16, 0.22, 0.30, 0.45, 0.70)
     attempt = 0
 
     try:
@@ -354,7 +354,7 @@ async def query_clickup_brain(prompt: str) -> str:
                         content = reply.get("content", "")
                         logger.info(f"Received ClickUp Brain reply ({len(content)} chars)")
                         if cache_key and content:
-                            if len(_BRAIN_RESPONSE_CACHE) >= 64:
+                            if len(_BRAIN_RESPONSE_CACHE) >= 256:
                                 _BRAIN_RESPONSE_CACHE.pop(next(iter(_BRAIN_RESPONSE_CACHE)))
                             _BRAIN_RESPONSE_CACHE[cache_key] = (time.monotonic(), content)
                         return content
@@ -369,7 +369,7 @@ async def query_clickup_brain(prompt: str) -> str:
 async def query_fast_or_brain(prompt: str, model: str) -> str:
     """Roteador inteligente: Groq LPU (Sub-800ms) / Chinese Vault (Sub-500ms) para consultas rápidas."""
     m_lower = model.lower()
-    is_fast = any(k in m_lower for k in ("instant", "fast", "groq", "qwen3.8"))
+    is_fast = any(k in m_lower for k in ("instant", "fast", "groq", "qwen3.8", "haiku", "mini", "flash"))
 
     if is_fast:
         if GROQ_API_KEY:
@@ -660,7 +660,7 @@ async def mobile_rocket_interface():
     global _mobile_html_cache
     if _mobile_html_cache is None:
         if os.path.exists(MOBILE_HTML_PATH):
-            with open(MOBILE_HTML_PATH, "r", encoding="utf-8") as f:
+            with open(MOBILE_HTML_PATH, encoding="utf-8") as f:
                 _mobile_html_cache = f.read()
         else:
             return HTMLResponse("<h3>Brain MAX Mobile Pocket Rocket (static file missing)</h3>", status_code=404)
@@ -673,7 +673,7 @@ async def clickup_ide_interface():
     global _ide_html_cache
     if _ide_html_cache is None:
         if os.path.exists(IDE_HTML_PATH):
-            with open(IDE_HTML_PATH, "r", encoding="utf-8") as f:
+            with open(IDE_HTML_PATH, encoding="utf-8") as f:
                 _ide_html_cache = f.read()
         else:
             return HTMLResponse("<h3>ClickUp IDE (static file missing)</h3>", status_code=404)

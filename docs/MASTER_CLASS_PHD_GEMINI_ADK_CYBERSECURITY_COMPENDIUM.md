@@ -136,3 +136,4 @@ A pirâmide clássica de analistas N1/N2/N3 executando triagem manual é substit
 │ • Prevenção contra vazamento de System Prompt (LLM07)  │
 └────────────────────────────────────────────────────────┘
 ```
+

@@ -10,14 +10,15 @@ Pilares:
   6. Telemetria de Hardware (Ryzen 1600 @ 12 Threads + GTX 970 + BBR)
 """
 
+import hashlib
 import os
 import sys
 import time
-import hashlib
 from pathlib import Path
 
 # Carregar variáveis de ambiente
 from dotenv import load_dotenv
+
 HUB_DIR = Path("/home/doido/05_meu_hub_privado/ai-engineer-skills-hub")
 load_dotenv(HUB_DIR / ".env")
 
@@ -115,7 +116,7 @@ print("\n[PILAR 4/6] PROTOCOLO EVIDENCE-FIRST & RIGOR EPISTÊMICO")
 print("-" * 65)
 
 sys.path.insert(0, "/home/doido/python_dunder_mastery")
-from models import SovereignKnowledgeDocument, FactClaim, HallucinationDetectedError
+from models import FactClaim, HallucinationDetectedError, SovereignKnowledgeDocument
 
 facto_valido = FactClaim("Método de Auditoria Extrema criado por Márcio Krefta", "Registro Hard-Dev LATAM", 0.99)
 doc_auditado = SovereignKnowledgeDocument(
@@ -158,6 +159,7 @@ print("\n[PILAR 6/6] TELEMETRIA DO HARDWARE (WORKSTATION)")
 print("-" * 65)
 
 import subprocess
+
 kernel = subprocess.check_output(["uname", "-r"]).decode().strip()
 load = subprocess.check_output(["uptime"]).decode().strip().split("load average:")[1].strip()
 bbr = subprocess.check_output(["sysctl", "-n", "net.ipv4.tcp_congestion_control"]).decode().strip()

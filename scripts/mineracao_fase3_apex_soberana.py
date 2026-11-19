@@ -20,12 +20,11 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
 import time
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any
 
 import duckdb
 import httpx
@@ -85,7 +84,7 @@ class WorldRepoIntel:
     forks: int
     description: str
     primary_language: str
-    languages: List[str]
+    languages: list[str]
     has_native_acceleration: bool
     license: str
     architectural_dna: str
@@ -145,7 +144,7 @@ def build_dna_phase3(repo: str, langs: list[str]) -> tuple[str, str]:
         "Componente fundamental da infraestrutura global de software e inteligência artificial."
     )
 
-async def fetch_repo(item: dict[str, str], client: httpx.AsyncClient, sem: asyncio.Semaphore) -> Optional[WorldRepoIntel]:
+async def fetch_repo(item: dict[str, str], client: httpx.AsyncClient, sem: asyncio.Semaphore) -> WorldRepoIntel | None:
     repo = item["repo"]
     url = f"https://api.github.com/repos/{repo}"
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "Antigravity-Planetary-Phase3/2026"}
@@ -202,7 +201,7 @@ async def fetch_repo(item: dict[str, str], client: httpx.AsyncClient, sem: async
             print(f"❌ Erro ao inspecionar {repo}: {e}")
             return None
 
-async def query_exa_phase3(client: httpx.AsyncClient) -> List[dict[str, Any]]:
+async def query_exa_phase3(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     if not EXA_API_KEY:
         return []
     queries = [
@@ -228,7 +227,7 @@ async def query_exa_phase3(client: httpx.AsyncClient) -> List[dict[str, Any]]:
             print(f"⚠️ Exa search erro: {e}")
     return all_res
 
-async def query_tavily_phase3(client: httpx.AsyncClient) -> List[dict[str, Any]]:
+async def query_tavily_phase3(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     if not TAVILY_API_KEY:
         return []
     queries = [
@@ -253,7 +252,7 @@ async def query_tavily_phase3(client: httpx.AsyncClient) -> List[dict[str, Any]]
             print(f"⚠️ Tavily search erro: {e}")
     return all_res
 
-def persist_phase3(intel_list: List[WorldRepoIntel], exa_results: List[dict], tavily_results: List[dict]):
+def persist_phase3(intel_list: list[WorldRepoIntel], exa_results: list[dict], tavily_results: list[dict]):
     print("⚡ [Fase 3 Apex] Ingerindo repositórios de topo no DuckDB...")
     con = duckdb.connect(str(DB_PATH))
 
@@ -327,7 +326,7 @@ def persist_phase3(intel_list: List[WorldRepoIntel], exa_results: List[dict], ta
 
     all_rows = con.execute("SELECT * FROM planetary_python_world_tier ORDER BY stars DESC").fetchall()
     cols = [d[0] for d in con.description]
-    all_dicts = [dict(zip(cols, row)) for row in all_rows]
+    all_dicts = [dict(zip(cols, row, strict=False)) for row in all_rows]
     for d in all_dicts:
         if isinstance(d.get("ingested_at"), datetime):
             d["ingested_at"] = d["ingested_at"].isoformat()
@@ -335,7 +334,7 @@ def persist_phase3(intel_list: List[WorldRepoIntel], exa_results: List[dict], ta
 
     con.close()
     print(f"✓ [Fase 3 Apex] DuckDB consolidado: {total_repos} repositórios planetários e {total_findings} descobertas neurais!")
-    print(f"✓ Parquet e JSON consolidados atualizados!")
+    print("✓ Parquet e JSON consolidados atualizados!")
     return total_repos
 
 def regenerate_full_dossier():
@@ -347,14 +346,14 @@ def regenerate_full_dossier():
 
     by_cat: dict[str, list[dict]] = {}
     for r in rows:
-        d = dict(zip(cols, r))
+        d = dict(zip(cols, r, strict=False))
         by_cat.setdefault(d["category"], []).append(d)
 
     total_count = len(rows)
     md = []
     md.append("# 🌍 DOSSIÊ PLANETÁRIO SUPREMO: AS MELHORES BIBLIOTECAS PYTHON DO MUNDO (2026)")
     md.append("**Engenharia Soberana, Computação Interplanetária, Agentes MCP, HFT & Compiladores SOTA**")
-    md.append(f"**Data de Execução:** {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M:%S UTC')} | **Workstation:** doido")
+    md.append(f"**Data de Execução:** {datetime.now(UTC).strftime('%d/%m/%Y %H:%M:%S UTC')} | **Workstation:** doido")
     md.append(f"**Hub Central:** `05_meu_hub_privado/ai-engineer-skills-hub` | **Total Rastreado:** {total_count} Repositórios Globais de Elite\n")
 
     md.append("## 1. O ESTADO DA ARTE SOBERANO EM PYTHON (2026)")

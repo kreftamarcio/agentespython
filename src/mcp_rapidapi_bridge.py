@@ -7,10 +7,11 @@ Usage:
   mcp_rapidapi_bridge.py <x-api-host> [x-api-key]
 """
 
-import sys
-import json
-import urllib.request
 import argparse
+import json
+import os
+import sys
+import urllib.request
 
 DEFAULT_KEY = os.getenv("RAPIDAPI_KEY", "")
 RAPIDAPI_MCP_URL = "https://mcp.rapidapi.com"

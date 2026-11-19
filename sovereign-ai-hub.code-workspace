@@ -2,25 +2,33 @@
   "folders": [
     {
       "name": "🔥 AI Engineer Skills Hub",
-      "path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub"
+      "path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub",
     },
     {
       "name": "🧠 Antigravity Skills & Prompts",
-      "path": "/home/doido/.gemini/config"
-    }
+      "path": "/home/doido/.gemini/config",
+    },
   ],
   "settings": {
     "eslint.enable": false,
-    "python.defaultInterpreterPath": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/.venv/bin/python",
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
     "python.analysis.extraPaths": [
       "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/src",
-      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src"
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src",
+      "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/scripts",
     ],
+    "files.associations": {
+      "agentes1": "shellscript",
+      "agentes2": "shellscript",
+      "agentes3": "shellscript",
+      "agentes_power": "shellscript",
+      "diretor_geral": "shellscript",
+    },
     "terminal.integrated.env.linux": {
       "PYTHONPATH": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/src:/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/libs/sorcerer-core/src",
       "TURBO_MODE": "1",
       "ANTIGRAVITY_IDE": "1",
-      "SOVEREIGN_HUB": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub"
+      "SOVEREIGN_HUB": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub",
     },
     "python.terminal.activateEnvironment": true,
     "editor.cursorBlinking": "solid",
@@ -28,19 +36,18 @@
     "editor.smoothScrolling": false,
     "workbench.list.smoothScrolling": false,
     "editor.minimap.enabled": false,
-    "editor.renderWhitespace": "selection",
+    "editor.renderWhitespace": "none",
     "editor.renderControlCharacters": false,
     "editor.bracketPairColorization.enabled": true,
     "editor.wordWrap": "off",
     "editor.fontLigatures": false,
-    "files.autoSave": "afterDelay",
+    "files.autoSave": "off",
     "files.autoSaveDelay": 1000,
     "files.watcherExclude": {
       "**/.git/objects/**": true,
       "**/.git/subtree-cache/**": true,
       "**/node_modules/**": true,
       "**/.venv/**": true,
-      "**/.pixi/**": true,
       "**/.mypy_cache/**": true,
       "**/.pytest_cache/**": true,
       "**/.ruff_cache/**": true,
@@ -51,15 +58,10 @@
       "**/.next/**": true,
       "**/dist/**": true,
       "**/build/**": true,
-      "**/.gemini/**": true,
-      "**/brain/**": true,
-      "**/.system_generated/**": true,
-      "**/__pycache__/**": true,
-      "**/logs/**": true
+      "**/tmpfs/**": true,
     },
     "search.exclude": {
       "**/.venv": true,
-      "**/.pixi": true,
       "**/__pycache__": true,
       "**/*.parquet": true,
       "**/*.duckdb*": true,
@@ -67,9 +69,14 @@
       "**/node_modules": true,
       "**/*.safetensors": true,
       "**/.mypy_cache": true,
-      "**/.gemini": true,
-      "**/brain": true
     },
+    "git.autofetch": false,
+    "git.decorations.enabled": false,
+    "python.analysis.memory.keepLibraryAst": false,
+    "python.analysis.memory.keepLibraryLocalVariables": false,
+    "python.analysis.userFileIndexingLimit": 2000,
+    "typescript.validate.enable": false,
+    "javascript.validate.enable": false,
     "python.analysis.diagnosticMode": "openFilesOnly",
     "python.analysis.typeCheckingMode": "basic",
     "python.analysis.indexing": false,
@@ -81,13 +88,13 @@
       "**/.gemini",
       "**/brain",
       "**/.system_generated",
-      "**/skills/scraped-*"
+      "**/skills/scraped-*",
     ],
     "editor.formatOnSave": true,
     "[python]": {
       "editor.defaultFormatter": "charliermarsh.ruff",
       "editor.formatOnSave": true,
-      "editor.tabSize": 4
+      "editor.tabSize": 4,
     },
     "telemetry.telemetryLevel": "off",
     "workbench.settings.enableNaturalLanguageSearch": false,
@@ -105,7 +112,17 @@
       "**/.pixi": true,
       "**/__pycache__": true,
       "**/*tsconfig.json": true,
-      ".cache": true
-    }
-  }
+      ".cache": true,
+    },
+    "workbench.enableExperiments": false,
+    "extensions.autoUpdate": false,
+    "extensions.autoCheckUpdates": false,
+    "npm.fetchOnlinePackageInfo": false,
+    "update.mode": "manual",
+    "terminal.integrated.gpuAcceleration": "on",
+    "workbench.reduceMotion": "on",
+    "typescript.tsserver.maxTsServerMemory": 4096,
+    "typescript.disableAutomaticTypeAcquisition": true,
+    "python.analysis.memory": 1024,
+  },
 }

@@ -14,7 +14,7 @@ import struct
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 
 def create_mock_safetensors_file(file_path: Path, n_tensors: int = 10):
@@ -27,7 +27,6 @@ def create_mock_safetensors_file(file_path: Path, n_tensors: int = 10):
 
     for i in range(n_tensors):
         name = f"model.layers.{i}.attention.weight"
-        num_elements = 1024 * 1024  # 1M floats = 4MB por tensor
         shape = [1024, 1024]
         dtype = "F32"
         data_bytes = b"\x00\x00\x80\x3f" * (1024 * 64)  # 256KB mock slice
@@ -56,7 +55,7 @@ def create_mock_safetensors_file(file_path: Path, n_tensors: int = 10):
             f.write(chunk)
 
 
-def parse_safetensors_zero_copy(file_path: Path) -> Dict[str, Any]:
+def parse_safetensors_zero_copy(file_path: Path) -> dict[str, Any]:
     with open(file_path, "rb") as f:
         # Leitura dos primeiros 8 bytes
         header_len_bytes = f.read(8)
@@ -98,11 +97,15 @@ def run_benchmark():
         t1 = time.perf_counter()
 
         dur_us = (t1 - t0) * 1_000_000
-        print(f"✓ Arquivo SafeTensors inspecionado com sucesso!")
+        print("✓ Arquivo SafeTensors inspecionado com sucesso!")
         print(f"✓ Total de Tensores Mapeados: {len(views)}")
-        print(f"⚡ Latência de Mapeamento Zero-Copy: {dur_us:.2f} µs (Bypass Total de Cópia no Heap)")
+        print(
+            f"⚡ Latência de Mapeamento Zero-Copy: {dur_us:.2f} µs (Bypass Total de Cópia no Heap)"
+        )
         sample_key = list(views.keys())[0]
-        print(f"✓ Exemplo de Tensor ({sample_key}): Shape {views[sample_key]['shape']} | Bytes: {views[sample_key]['byte_length']:,}")
+        print(
+            f"✓ Exemplo de Tensor ({sample_key}): Shape {views[sample_key]['shape']} | Bytes: {views[sample_key]['byte_length']:,}"
+        )
 
     print("=" * 70)
     print("🏆 POC SAFETENSORS MMAP ZERO-COPY VALIDADA COM SUCESSO!")
@@ -111,4 +114,3 @@ def run_benchmark():
 
 if __name__ == "__main__":
     run_benchmark()
-

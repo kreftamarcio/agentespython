@@ -1,7 +1,8 @@
 # Source: transcript_full.jsonl (Line 678)
 import time
-import capnp
 import tracemalloc
+
+import capnp
 
 # Definição inline de esquema Cap'n Proto em memória
 schema_text = """

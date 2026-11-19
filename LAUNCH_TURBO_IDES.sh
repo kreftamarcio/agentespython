@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# 🚀 LAUNCH TURBO IDES: VS CODE + ANTIGRAVITY IDE + CONTINUE.DEV (2026)
+# 🚀 LAUNCH TURBO IDES: VS CODE + ANTIGRAVITY IDE  (2026)
 # Central Hub: 05_meu_hub_privado/ai-engineer-skills-hub
 # ==============================================================================
 set -euo pipefail
@@ -14,8 +14,6 @@ fi
 
 cd "$HUB_DIR"
 
-echo "⚡ [1/3] Sincronizando e Autenticando Credenciais no Continue.dev..."
-uv run python scripts/sync_continue_auth.py
 
 echo "⚡ [2/3] Validando Integridade do UV Workspace e Interpretador Python..."
 source .venv/bin/activate
@@ -26,7 +24,7 @@ export ANTIGRAVITY_IDE="1"
 echo "⚡ [3/3] Disparando VS Code e Antigravity no Modo Turbo..."
 if command -v code >/dev/null 2>&1; then
     code "$HUB_DIR"
-    echo "  ✓ VS Code aberto no Hub com interpretador .venv e extensão Continue.dev autenticada."
+    echo "  ✓ VS Code aberto no Hub com interpretador .venv."
 fi
 
 echo "🏆 AMBIENTE DE DESENVOLVIMENTO 100% AUTENTICADO E PRONTO PARA COMBATE."

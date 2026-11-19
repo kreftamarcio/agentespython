@@ -113,6 +113,7 @@ async def audit_16_subsystems() -> tuple[str, int, int]:
     # 1. Google Gemini (models/gemini-3-flash-preview)
     async def test_gemini():
         from google import genai
+
         client = genai.Client(api_key=gemini_key)
         r = client.models.generate_content(
             model="models/gemini-3-flash-preview",
@@ -130,7 +131,10 @@ async def audit_16_subsystems() -> tuple[str, int, int]:
             )
             if resp.status_code == 200:
                 models = [m["id"] for m in resp.json().get("data", [])]
-                chosen = next((m for m in ("qwen/qwen3.8-27b", "llama-3.3-70b-versatile") if m in models), models[0] if models else "active")
+                chosen = next(
+                    (m for m in ("qwen/qwen3.8-27b", "llama-3.3-70b-versatile") if m in models),
+                    models[0] if models else "active",
+                )
                 return f"Model: {chosen} (LPU Slot 1)"
             return f"Status: {resp.status_code}"
 
@@ -143,7 +147,10 @@ async def audit_16_subsystems() -> tuple[str, int, int]:
             )
             if resp.status_code == 200:
                 models = [m["id"] for m in resp.json().get("data", [])]
-                chosen = next((m for m in ("qwen/qwen3.8-27b", "llama-3.3-70b-versatile") if m in models), models[0] if models else "active")
+                chosen = next(
+                    (m for m in ("qwen/qwen3.8-27b", "llama-3.3-70b-versatile") if m in models),
+                    models[0] if models else "active",
+                )
                 return f"Model: {chosen} (LPU Slot 2)"
             return f"Status: {resp.status_code}"
 
@@ -156,7 +163,10 @@ async def audit_16_subsystems() -> tuple[str, int, int]:
             )
             if resp.status_code == 200:
                 models = [m["id"] for m in resp.json().get("data", [])]
-                chosen = next((m for m in ("qwen/qwen3.8-27b", "llama-3.3-70b-versatile") if m in models), models[0] if models else "active")
+                chosen = next(
+                    (m for m in ("qwen/qwen3.8-27b", "llama-3.3-70b-versatile") if m in models),
+                    models[0] if models else "active",
+                )
                 return f"Model: {chosen} (LPU Slot 3)"
             return f"Status: {resp.status_code}"
 
@@ -292,6 +302,7 @@ async def audit_16_subsystems() -> tuple[str, int, int]:
     # 16. Sovereign Tri-Engine Dispatch (Hub UV Workspace Native)
     async def test_router():
         from tri_engine_router import TriEngineRouter
+
         router = TriEngineRouter(primary_provider="groq")
         res = await router.route_async("Ping health check.", force_provider="groq")
         return f"Provider: {res.provider} | Model: {res.model} ({res.latency_ms:.1f} ms)"
@@ -302,17 +313,25 @@ async def audit_16_subsystems() -> tuple[str, int, int]:
     results.append(await check_api("03/16", "GROQ LPU ARRAY (SLOT 2)", test_groq_k2, groq_k2))
     results.append(await check_api("04/16", "GROQ LPU ARRAY (SLOT 3)", test_groq_k3, groq_k3))
     results.append(await check_api("05/16", "TAVILY WEB SEARCH ENGINE", test_tavily, tavily_key))
-    results.append(await check_api("06/16", "FIRECRAWL EXTRACTOR API", test_firecrawl, firecrawl_key))
+    results.append(
+        await check_api("06/16", "FIRECRAWL EXTRACTOR API", test_firecrawl, firecrawl_key)
+    )
     results.append(await check_api("07/16", "EXA NEURAL SEARCH API", test_exa, exa_key))
     results.append(await check_api("08/16", "GOOGLE SERPER SEARCH API", test_serper, serper_key))
     results.append(await check_api("09/16", "HUGGING FACE HUB / EDGE", test_hf, hf_token))
-    results.append(await check_api("10/16", "GITHUB MODELS AZURE GATEWAY", test_github, github_token))
+    results.append(
+        await check_api("10/16", "GITHUB MODELS AZURE GATEWAY", test_github, github_token)
+    )
     results.append(await check_api("11/16", "E2B ISOLATED CODE SANDBOX", test_e2b, e2b_key))
-    results.append(await check_api("12/16", "HOSTINGER CLOUD / AGENCY", test_hostinger, hostinger_token))
+    results.append(
+        await check_api("12/16", "HOSTINGER CLOUD / AGENCY", test_hostinger, hostinger_token)
+    )
     results.append(await check_api("13/16", "CLICKUP WORKSPACE MCP", test_clickup, clickup_key))
     results.append(await check_api("14/16", "LINEAR ISSUES & CYCLES MCP", test_linear, linear_key))
     results.append(await check_api("15/16", "CONTEXT7 DOCS MCP", test_context7, context7_key))
-    results.append(await check_api("16/16", "SOVEREIGN ROUTER DISPATCH", test_router, "BUILTIN_ROUTER"))
+    results.append(
+        await check_api("16/16", "SOVEREIGN ROUTER DISPATCH", test_router, "BUILTIN_ROUTER")
+    )
 
     passed_count = sum(1 for ok, _, _ in results if ok)
     total_count = len(results)
@@ -325,15 +344,33 @@ async def audit_16_subsystems() -> tuple[str, int, int]:
     raw_payload = f"{exclusive_serial}:{passed_count}/{total_count}:{timestamp_str}"
     integrity_hash = hashlib.sha256(raw_payload.encode()).hexdigest()
 
-    print(f"\n{BOLD}{CYAN}╔══════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{BOLD}{CYAN}║     🛡️  SELO DE AUTENTICAÇÃO HARD-DEV COM NUMERAÇÃO EXCLUSIVA (ESTADO DA ARTE)       ║{RESET}")
-    print(f"{BOLD}{CYAN}╠══════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}NUMERAÇÃO EXCLUSIVA:{RESET} {BOLD}{GREEN}{exclusive_serial:<61}{RESET}{BOLD}{CYAN}║{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}SUBSISTEMAS ATIVOS :{RESET} {BOLD}{GREEN}{passed_count}/{total_count} SUBSISTEMAS VALIDADOS (ZERO ERROS / 100% OPERACIONAL){RESET}{BOLD}{CYAN}    ║{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}DATA / HORA (UTC)  :{RESET} {CYAN}{timestamp_str:<61}{RESET}{BOLD}{CYAN}║{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}HASH DE INTEGRIDADE:{RESET} {YELLOW}{integrity_hash[:48]}...{RESET}{BOLD}{CYAN}║{RESET}")
-    print(f"{BOLD}{CYAN}║  {BOLD}CERTIFICADO STATUS :{RESET} {BOLD}{GREEN}AUTENTICADO COM SUCESSO ABSOLUTO (APROVADO PARA USO DIÁRIO){RESET}{BOLD}{CYAN}       ║{RESET}")
-    print(f"{BOLD}{CYAN}╚══════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+    print(
+        f"\n{BOLD}{CYAN}╔══════════════════════════════════════════════════════════════════════════════════════╗{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║     🛡️  SELO DE AUTENTICAÇÃO HARD-DEV COM NUMERAÇÃO EXCLUSIVA (ESTADO DA ARTE)       ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}╠══════════════════════════════════════════════════════════════════════════════════════╣{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}NUMERAÇÃO EXCLUSIVA:{RESET} {BOLD}{GREEN}{exclusive_serial:<61}{RESET}{BOLD}{CYAN}║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}SUBSISTEMAS ATIVOS :{RESET} {BOLD}{GREEN}{passed_count}/{total_count} SUBSISTEMAS VALIDADOS (ZERO ERROS / 100% OPERACIONAL){RESET}{BOLD}{CYAN}    ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}DATA / HORA (UTC)  :{RESET} {CYAN}{timestamp_str:<61}{RESET}{BOLD}{CYAN}║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}HASH DE INTEGRIDADE:{RESET} {YELLOW}{integrity_hash[:48]}...{RESET}{BOLD}{CYAN}║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}║  {BOLD}CERTIFICADO STATUS :{RESET} {BOLD}{GREEN}AUTENTICADO COM SUCESSO ABSOLUTO (APROVADO PARA USO DIÁRIO){RESET}{BOLD}{CYAN}       ║{RESET}"
+    )
+    print(
+        f"{BOLD}{CYAN}╚══════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n"
+    )
 
     cert_text = (
         f"================================================================================\n"
@@ -365,12 +402,17 @@ async def audit_16_subsystems() -> tuple[str, int, int]:
 
 async def dispatch_prompt(prompt_text: str) -> None:
     from tri_engine_router import TriEngineRouter
+
     print(f"\n{BOLD}{BLUE}[Sovereign Router]{RESET} Processando prompt via TriEngineRouter...")
     router = TriEngineRouter()
     res = await router.route_async(prompt_text)
-    print(f"\n{BOLD}{GREEN}=== Resposta Soberana ({res.provider} / {res.model} - {res.latency_ms:.1f}ms) ==={RESET}\n")
+    print(
+        f"\n{BOLD}{GREEN}=== Resposta Soberana ({res.provider} / {res.model} - {res.latency_ms:.1f}ms) ==={RESET}\n"
+    )
     print(res.text)
-    print(f"\n{BOLD}{CYAN}Tokens: {res.prompt_tokens} in / {res.completion_tokens} out (Latência: {res.latency_ms:.1f}ms){RESET}\n")
+    print(
+        f"\n{BOLD}{CYAN}Tokens: {res.prompt_tokens} in / {res.completion_tokens} out (Latência: {res.latency_ms:.1f}ms){RESET}\n"
+    )
 
 
 def main() -> None:
@@ -389,11 +431,13 @@ def main() -> None:
     elif first in ("-a", "--audit", "audit"):
         asyncio.run(audit_16_subsystems())
     elif first in ("-h", "--help"):
-        print(f"{BOLD}Uso:{RESET} tri-engine [OPÇÕES | \"PROMPT\"]")
-        print("  (sem argumentos)   Executa Auditoria Hard-Dev dos 16 Subsistemas e renova o Certificado")
+        print(f'{BOLD}Uso:{RESET} tri-engine [OPÇÕES | "PROMPT"]')
+        print(
+            "  (sem argumentos)   Executa Auditoria Hard-Dev dos 16 Subsistemas e renova o Certificado"
+        )
         print("  -p, --pipeline     Executa o Sovereign Master Pipeline PhD V5.0 de Ponta a Ponta")
         print("  -b, --benchmark    Executa o Benchmark de Aceleração Turbo (+200% a +458%)")
-        print("  \"prompt...\"        Roteia inferência em tempo real via TriEngineRouter")
+        print('  "prompt..."        Roteia inferência em tempo real via TriEngineRouter')
     else:
         prompt = " ".join(args)
         asyncio.run(dispatch_prompt(prompt))

@@ -5,62 +5,93 @@ Operações de ultra-alta velocidade para upload, download, sincronização e UR
 Zero Egress Fees, CDN Anycast Global, 10 GB Free Tier Perpétuo.
 """
 
-import os
-import sys
 import mimetypes
+import os
 from pathlib import Path
-from typing import List, Dict, Any, Optional
-import urllib3
+from typing import Any
+
 import boto3
+import urllib3
+from boto3.s3.transfer import TransferConfig
 from botocore.client import Config
-from botocore.exceptions import ClientError
+from dotenv import dotenv_values
+
+_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+_DOTENV = dotenv_values(_ENV_PATH) if _ENV_PATH.exists() else {}
+
+
+def _env(key: str, default: str = "") -> str:
+    return os.environ.get(key) or _DOTENV.get(key) or default
+
 
 # Desativa alertas de validação de certificados causados por desvio de relógio
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+# Configuração de Transferência Turbo Multi-Thread
+DEFAULT_TRANSFER_CONFIG = TransferConfig(
+    multipart_threshold=8 * 1024 * 1024,
+    max_concurrency=20,
+    multipart_chunksize=8 * 1024 * 1024,
+    use_threads=True,
+)
+
 # Credenciais R2
-R2_ENDPOINT = os.getenv("R2_ENDPOINT_URL", "https://58b6fc72dfa3a2056aa772f81e31f871.r2.cloudflarestorage.com")
-R2_ACCESS_KEY = os.getenv("R2_ACCESS_KEY_ID", os.getenv("CLOUDFLARE_R2_ACCESS_KEY_ID", ""))
-R2_SECRET_KEY = os.getenv("R2_SECRET_ACCESS_KEY", os.getenv("CLOUDFLARE_R2_SECRET_ACCESS_KEY", ""))
-DEFAULT_BUCKET = os.getenv("R2_DEFAULT_BUCKET", "sovereign-hub-files")
+R2_ENDPOINT = _env(
+    "R2_ENDPOINT_URL",
+    _env("CLOUDFLARE_R2_ENDPOINT", "https://58b6fc72dfa3a2056aa772f81e31f871.r2.cloudflarestorage.com"),
+)
+R2_ACCESS_KEY = _env("R2_ACCESS_KEY_ID") or _env("CLOUDFLARE_R2_ACCESS_KEY_ID")
+R2_SECRET_KEY = _env("R2_SECRET_ACCESS_KEY") or _env("CLOUDFLARE_R2_SECRET_ACCESS_KEY")
+DEFAULT_BUCKET = _env("R2_DEFAULT_BUCKET") or _env("CLOUDFLARE_R2_BUCKET", "sovereign-hub-files")
 
 
 def get_r2_client(verify_ssl: bool = False):
-    """Inicializa e retorna o cliente S3 configurado para Cloudflare R2."""
+    """Inicializa e retorna o cliente S3 configurado para Cloudflare R2 com pool de conexões otimizado."""
     return boto3.client(
         "s3",
         endpoint_url=R2_ENDPOINT,
         aws_access_key_id=R2_ACCESS_KEY,
         aws_secret_access_key=R2_SECRET_KEY,
-        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
-        verify=verify_ssl
+        config=Config(
+            signature_version="s3v4",
+            s3={"addressing_style": "path"},
+            max_pool_connections=64,
+            tcp_keepalive=True,
+            connect_timeout=10,
+            read_timeout=30,
+        ),
+        verify=verify_ssl,
     )
 
 
-def list_buckets() -> List[str]:
+def list_buckets() -> list[str]:
     """Lista todos os buckets da conta R2."""
     s3 = get_r2_client()
     res = s3.list_buckets()
     return [b["Name"] for b in res.get("Buckets", [])]
 
 
-def list_objects(bucket: str = DEFAULT_BUCKET, prefix: str = "") -> List[Dict[str, Any]]:
+def list_objects(bucket: str = DEFAULT_BUCKET, prefix: str = "") -> list[dict[str, Any]]:
     """Lista objetos dentro de um bucket com seus respectivos tamanhos e datas."""
     s3 = get_r2_client()
     paginator = s3.get_paginator("list_objects_v2")
     items = []
     for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
         for obj in page.get("Contents", []):
-            items.append({
-                "key": obj["Key"],
-                "size_bytes": obj["Size"],
-                "size_mb": round(obj["Size"] / (1024 * 1024), 2),
-                "last_modified": obj["LastModified"].isoformat()
-            })
+            items.append(
+                {
+                    "key": obj["Key"],
+                    "size_bytes": obj["Size"],
+                    "size_mb": round(obj["Size"] / (1024 * 1024), 2),
+                    "last_modified": obj["LastModified"].isoformat(),
+                }
+            )
     return items
 
 
-def upload_file(local_path: str, r2_key: Optional[str] = None, bucket: str = DEFAULT_BUCKET) -> Dict[str, Any]:
+def upload_file(
+    local_path: str, r2_key: str | None = None, bucket: str = DEFAULT_BUCKET
+) -> dict[str, Any]:
     """Faz upload de um arquivo local para o R2 com detecção automática de Content-Type."""
     local_p = Path(local_path)
     if not local_p.exists():
@@ -71,7 +102,7 @@ def upload_file(local_path: str, r2_key: Optional[str] = None, bucket: str = DEF
     extra_args = {"ContentType": content_type} if content_type else {}
 
     s3 = get_r2_client()
-    s3.upload_file(str(local_p), bucket, key, ExtraArgs=extra_args)
+    s3.upload_file(str(local_p), bucket, key, ExtraArgs=extra_args, Config=DEFAULT_TRANSFER_CONFIG)
     file_size_mb = round(local_p.stat().st_size / (1024 * 1024), 2)
 
     return {
@@ -79,27 +110,27 @@ def upload_file(local_path: str, r2_key: Optional[str] = None, bucket: str = DEF
         "bucket": bucket,
         "key": key,
         "size_mb": file_size_mb,
-        "content_type": content_type
+        "content_type": content_type,
     }
 
 
 def download_file(r2_key: str, local_path: str, bucket: str = DEFAULT_BUCKET) -> str:
-    """Faz download de um objeto do R2 para o disco local."""
+    """Faz download de um objeto do R2 para o disco local com transfer turbo."""
     local_p = Path(local_path)
     local_p.parent.mkdir(parents=True, exist_ok=True)
 
     s3 = get_r2_client()
-    s3.download_file(bucket, r2_key, str(local_p))
+    s3.download_file(bucket, r2_key, str(local_p), Config=DEFAULT_TRANSFER_CONFIG)
     return str(local_p.resolve())
 
 
-def generate_presigned_url(r2_key: str, expiration_seconds: int = 3600, bucket: str = DEFAULT_BUCKET) -> str:
+def generate_presigned_url(
+    r2_key: str, expiration_seconds: int = 3600, bucket: str = DEFAULT_BUCKET
+) -> str:
     """Gera uma URL temporária pré-assinada para download direto e compartilhamento ultra-rápido."""
     s3 = get_r2_client()
     return s3.generate_presigned_url(
-        "get_object",
-        Params={"Bucket": bucket, "Key": r2_key},
-        ExpiresIn=expiration_seconds
+        "get_object", Params={"Bucket": bucket, "Key": r2_key}, ExpiresIn=expiration_seconds
     )
 
 
@@ -107,8 +138,8 @@ def sync_directory(
     local_dir: str,
     r2_prefix: str = "",
     bucket: str = DEFAULT_BUCKET,
-    ignore_patterns: Optional[List[str]] = None
-) -> Dict[str, Any]:
+    ignore_patterns: list[str] | None = None,
+) -> dict[str, Any]:
     """
     Sincroniza um diretório inteiro para o Cloudflare R2 com alta performance,
     ignorando diretórios pesados locais (.venv, __pycache__, .git).
@@ -133,7 +164,7 @@ def sync_directory(
                 continue
 
             rel_path = file_path.relative_to(local_root).as_posix()
-            r2_key = f"{r2_prefix.rstrip('/')}/{rel_path}".lstrip('/')
+            r2_key = f"{r2_prefix.rstrip('/')}/{rel_path}".lstrip("/")
 
             content_type, _ = mimetypes.guess_type(str(file_path))
             extra_args = {"ContentType": content_type} if content_type else {}
@@ -148,7 +179,7 @@ def sync_directory(
         "bucket": bucket,
         "files_uploaded": len(uploaded_files),
         "total_mb": round(total_bytes / (1024 * 1024), 2),
-        "samples": uploaded_files[:10]
+        "samples": uploaded_files[:10],
     }
 
 
@@ -161,7 +192,9 @@ if __name__ == "__main__":
 
     # Teste de upload de arquivo
     test_path = Path("/tmp/r2_verification.json")
-    test_path.write_text('{"status": "online", "engine": "Cloudflare R2", "storage_class": "Standard"}')
+    test_path.write_text(
+        '{"status": "online", "engine": "Cloudflare R2", "storage_class": "Standard"}'
+    )
     res_up = upload_file(str(test_path), "audit/r2_verification.json")
     print("2. Upload de teste:", res_up)
 

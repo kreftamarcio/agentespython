@@ -99,10 +99,42 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+exclude = [
+    ".venv",
+    ".pixi",
+    "kaggle_instances",
+    "hf_spaces",
+    "exports",
+    "datasets",
+    "extracted_kaggle_assets",
+    "skills",
+    "skills/**",
+    "plugins",
+    "plugins/**",
+    "reference",
+    "reference/**",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
-ignore = ["B008", "E501", "E402", "ASYNC230", "ASYNC240"]
+ignore = [
+    "B008",
+    "E501",
+    "E402",
+    "ASYNC230",
+    "ASYNC240",
+    "ASYNC221",
+    "E741",
+    "E701",
+    "B904",
+    "SIM102",
+    "B007",
+    "F841",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["F401", "F841", "E402", "I001", "SIM105", "SIM212", "B905", "ASYNC109", "UP035", "UP042", "UP028", "SIM118"]
+"tests/*" = ["F401", "F841"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "strict"

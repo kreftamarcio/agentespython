@@ -1,6 +1,7 @@
 # Source: transcript_full.jsonl (Line 678)
 import time
 import tracemalloc
+
 import simdjson
 
 # Simulação de payload de telemetria financeira de 2 MB

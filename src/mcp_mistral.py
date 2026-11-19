@@ -5,11 +5,11 @@ Exposes Codestral 256k Context Code Engine, FIM (Fill-in-the-Middle), and Mistra
 directly to Antigravity and VS Code.
 """
 
-import sys
 import json
 import os
-import urllib.request
+import sys
 import urllib.error
+import urllib.request
 
 API_KEY = os.environ.get("MISTRAL_API_KEY", "mstrl_fGA0OAKRf61zar2sd1xEeHEsnTELccx0_3EdgMQ")
 CODESTRAL_URL = "https://codestral.mistral.ai/v1"
@@ -23,16 +23,16 @@ TOOLS = [
             "properties": {
                 "prompt": {
                     "type": "string",
-                    "description": "The coding task, bug fix, or feature specification"
+                    "description": "The coding task, bug fix, or feature specification",
                 },
                 "system_prompt": {
                     "type": "string",
                     "description": "Optional architectural instructions or style guide",
-                    "default": "You are a Staff AI Engineer. Write clean, modular, production-grade code with type annotations."
-                }
+                    "default": "You are a Staff AI Engineer. Write clean, modular, production-grade code with type annotations.",
+                },
             },
-            "required": ["prompt"]
-        }
+            "required": ["prompt"],
+        },
     },
     {
         "name": "codestral_fim",
@@ -42,33 +42,39 @@ TOOLS = [
             "properties": {
                 "prefix": {
                     "type": "string",
-                    "description": "Code appearing BEFORE the insertion point"
+                    "description": "Code appearing BEFORE the insertion point",
                 },
                 "suffix": {
                     "type": "string",
-                    "description": "Code appearing AFTER the insertion point"
-                }
+                    "description": "Code appearing AFTER the insertion point",
+                },
             },
-            "required": ["prefix"]
-        }
-    }
+            "required": ["prefix"],
+        },
+    },
 ]
+
 
 def handle_codestral_generate(prompt: str, system_prompt: str) -> str:
     headers = {
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json",
-        "Accept": "application/json"
+        "Accept": "application/json",
     }
     payload = {
         "model": "codestral-latest",
         "messages": [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt}
+            {"role": "user", "content": prompt},
         ],
-        "temperature": 0.1
+        "temperature": 0.1,
     }
-    req = urllib.request.Request(f"{CODESTRAL_URL}/chat/completions", data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+    req = urllib.request.Request(
+        f"{CODESTRAL_URL}/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
     try:
         with urllib.request.urlopen(req, timeout=45) as resp:
             data = json.loads(resp.read().decode("utf-8"))
@@ -78,18 +84,16 @@ def handle_codestral_generate(prompt: str, system_prompt: str) -> str:
     except Exception as e:
         return f"Error: {str(e)}"
 
+
 def handle_codestral_fim(prefix: str, suffix: str) -> str:
-    headers = {
-        "Authorization": f"Bearer {API_KEY}",
-        "Content-Type": "application/json"
-    }
-    payload = {
-        "model": "codestral-latest",
-        "prompt": prefix,
-        "suffix": suffix,
-        "temperature": 0.0
-    }
-    req = urllib.request.Request(f"{CODESTRAL_URL}/fim/completions", data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+    headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
+    payload = {"model": "codestral-latest", "prompt": prefix, "suffix": suffix, "temperature": 0.0}
+    req = urllib.request.Request(
+        f"{CODESTRAL_URL}/fim/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read().decode("utf-8"))
@@ -98,6 +102,7 @@ def handle_codestral_fim(prefix: str, suffix: str) -> str:
         return f"HTTP Error {e.code}: {e.read().decode('utf-8', errors='ignore')}"
     except Exception as e:
         return f"Error: {str(e)}"
+
 
 def main():
     while True:
@@ -119,8 +124,8 @@ def main():
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "Mistral-Codestral-MCP", "version": "1.0.0"}
-                }
+                    "serverInfo": {"name": "Mistral-Codestral-MCP", "version": "1.0.0"},
+                },
             }
             sys.stdout.write(json.dumps(resp) + "\n")
             sys.stdout.flush()
@@ -129,11 +134,7 @@ def main():
             pass
 
         elif method == "tools/list":
-            resp = {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "result": {"tools": TOOLS}
-            }
+            resp = {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
             sys.stdout.write(json.dumps(resp) + "\n")
             sys.stdout.flush()
 
@@ -149,7 +150,7 @@ def main():
                 resp = {
                     "jsonrpc": "2.0",
                     "id": req_id,
-                    "result": {"content": [{"type": "text", "text": output}]}
+                    "result": {"content": [{"type": "text", "text": output}]},
                 }
             elif name == "codestral_fim":
                 prefix = args.get("prefix", "")
@@ -158,13 +159,13 @@ def main():
                 resp = {
                     "jsonrpc": "2.0",
                     "id": req_id,
-                    "result": {"content": [{"type": "text", "text": output}]}
+                    "result": {"content": [{"type": "text", "text": output}]},
                 }
             else:
                 resp = {
                     "jsonrpc": "2.0",
                     "id": req_id,
-                    "error": {"code": -32601, "message": f"Tool '{name}' not found"}
+                    "error": {"code": -32601, "message": f"Tool '{name}' not found"},
                 }
 
             sys.stdout.write(json.dumps(resp) + "\n")
@@ -174,11 +175,11 @@ def main():
             resp = {
                 "jsonrpc": "2.0",
                 "id": req_id,
-                "error": {"code": -32601, "message": f"Method '{method}' not implemented"}
+                "error": {"code": -32601, "message": f"Method '{method}' not implemented"},
             }
             sys.stdout.write(json.dumps(resp) + "\n")
             sys.stdout.flush()
 
+
 if __name__ == "__main__":
     main()
-

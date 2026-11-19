@@ -8,14 +8,9 @@ e ecossistema do FastAPI para servidores de IA, microsserviços e streaming de L
 from __future__ import annotations
 
 import asyncio
-import json
 import os
-import sys
 import time
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, List, Optional
 
 import duckdb
 import httpx
@@ -275,7 +270,7 @@ def ingest_to_duckdb(repos: list[dict], exa_res: list[dict], tavily_res: list[di
     total_rules = con.execute("SELECT count(*) FROM sovereign_knowledge_registry").fetchone()[0]
     con.close()
 
-    print(f"✓ DuckDB atualizado com sucesso!")
+    print("✓ DuckDB atualizado com sucesso!")
     print(f"   • Total de Repositórios Mundiais: {total_repos}")
     print(f"   • Descobertas Neurais: {total_findings}")
     print(f"   • Regras Soberanas no Knowledge Registry: {total_rules}")

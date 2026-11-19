@@ -82,3 +82,4 @@ O motor [masterclass_phd_cpp_nanobind_duckdb_extreme_engine.py](file:///home/doi
 - **Micro-Benchmarks Periódicos**: Medição empírica contínua de microssegundos em cada iteração.
 - **Exportação Colunar Zstandard L19**: Compactação extrema em arquivo Parquet a cada 5 ciclos.
 - **Auditoria AST**: 100% dos snippets passam por análise sintática determinística e complexidade ciclomática $M \le 3$.
+
