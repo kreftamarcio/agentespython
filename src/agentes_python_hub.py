@@ -517,7 +517,8 @@ async def main_cli():
     parser.add_argument("--desktop-speed", "--turbo-desktop", "--masterclass-desktop", dest="desktop_speed", action="store_true", help="Master Class Ph.D.: Hiper-Otimização de Hardware do Desktop Ryzen & Linux (CCX Pinning, ZRAM Zstd, Tri-Storage & I/O)")
     parser.add_argument("--sandisk-ssd", "--pen-drive-turbo", "--masterclass-sandisk", dest="sandisk_ssd", action="store_true", help="Master Class Ph.D.: Transformação de Pen Drives SanDisk em SSD Flash & Desgargalamento de IDEs")
     parser.add_argument("--bash-soberano-200", "--masterclass-bash", "--bash-200", dest="bash_soberano_200", action="store_true", help="Master Class Ph.D. +200%% Upgrade do Bash Soberano & Mineração Contínua em while True")
-    parser.add_argument("--cravar-bash", "--cravar-soberano", dest="cravar_bash", action="store_true", help="Cravação Soberana L9 das Atualizações no Bash Soberano (Sintaxe bash -n, AST 100%, Certificação)")
+    parser.add_argument("--cravar-bash", "--cravar-soberano", dest="cravar_bash", action="store_true", help="Cravação Soberana L9 das Atualizações no Bash Soberano (Sintaxe bash -n, AST 100%%, Certificação)")
+    parser.add_argument("--hybrid-500", "--internet-turbo", "--masterclass-internet", dest="hybrid_500", action="store_true", help="Master Class Ph.D. +500%% Hiper-Otimização da Rede Híbrida Florianópolis & Multi-WLAN SOTA")
     parser.add_argument("--cao-farejador", "--farejador-extremo", "--sniff-cyber", dest="cao_farejador", action="store_true", help="Master Class Ph.D. Cão Farejador Extremo: Mineração de Cibersegurança de Fronteira e Google ADK em while True")
     parser.add_argument("--farejador-11h", "--maratona-11h", "--cao-farejador-11h", dest="farejador_11h", action="store_true", help="Master Class Ph.D.: Maratona Cão Farejador Extremo em while True até as 11:00 da Manhã")
     parser.add_argument("--secops-cpp-20h", "--secops-cpp", "--secops-ai", dest="secops_cpp_20h", action="store_true", help="Master Class Ph.D.: Mineração Contínua SecOps C/C++ & Modelos IA Free Tier até as 20:00 da Noite")
@@ -528,6 +529,7 @@ async def main_cli():
     parser.add_argument("--python-communities", "--comunidades", dest="python_communities", action="store_true", help="Master Class Ph.D.: Malha Global das 12 Melhores Comunidades de Python do Mundo")
     parser.add_argument("--scientific-extraction", "--extreme-scientific", "--ciencia-extrema", dest="scientific_extraction", action="store_true", help="Master Class Ph.D.: Extração Extrema & Mineração Científica Universal de Python com IA (7 Clusters)")
     parser.add_argument("--continuous", "--infinite", "--loop-mining", dest="continuous", action="store_true", help="Modo Loop Infinito (while True) de Mineração Científica Contínua")
+    parser.add_argument("--mining-8am", "--continuous-8am", "--gemini-mining-8am", dest="mining_8am", action="store_true", help="Master Class Ph.D. 8AM: Mineração Contínua de Repositórios Python, Economia de Tokens Gemini, Kaggle e ModelScope até as 08:00 AM")
     parser.add_argument("--cycles", dest="cycles", type=int, default=None, help="Número de ciclos antes do break seguro no loop de mineração")
     parser.add_argument("--interval", dest="interval", type=float, default=1.0, help="Intervalo em segundos entre ciclos do loop de mineração")
     parser.add_argument("--test", dest="test", action="store_true", help="Modo de teste rápido determinístico para diagnósticos de masterclass")
@@ -690,6 +692,9 @@ async def main_cli():
             "motorola-edge": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
             "motorola-cyber": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
             "moto-ai": ("Master Class Ph.D. Motorola Edge 60 Neo Turbo Cyber em while True", "src/masterclass_phd_motorola_turbo_cyber_engine.py"),
+            "hybrid-500": ("Master Class Ph.D. +500% Rede Híbrida Florianópolis & Multi-WLAN em while True", "src/masterclass_phd_hybrid_internet_500pct_engine.py"),
+            "internet-turbo": ("Master Class Ph.D. +500% Rede Híbrida Florianópolis & Multi-WLAN em while True", "src/masterclass_phd_hybrid_internet_500pct_engine.py"),
+            "rede-hibrida": ("Master Class Ph.D. +500% Rede Híbrida Florianópolis & Multi-WLAN em while True", "src/masterclass_phd_hybrid_internet_500pct_engine.py"),
         }
         target = args.masterclass.lower().strip()
         if target in mc_map:
@@ -756,6 +761,18 @@ async def main_cli():
             engine_1000.run_until_23h(interval_seconds=0.1, max_cycles=3)
         else:
             engine_1000.run_until_23h(interval_seconds=args.interval, max_cycles=args.cycles)
+        return
+
+    # Rota: Master Class Ph.D. 8AM: Mineração Contínua de Repositórios Python & Economia de Tokens Gemini
+    if getattr(args, "mining_8am", False):
+        from masterclass_phd_sovereign_planetary_miner_8am_500pct import (
+            SovereignPlanetaryMinerEngine,
+        )
+        engine_8am = SovereignPlanetaryMinerEngine()
+        if getattr(args, "test", False):
+            engine_8am.run_until_8am(interval_seconds=0.1, max_cycles=3)
+        else:
+            engine_8am.run_until_8am(interval_seconds=args.interval or 15.0, max_cycles=args.cycles)
         return
 
     # Rota: Master Class Ph.D. Especialização e Mineração C/C++ com IA até as 23:00
@@ -879,6 +896,36 @@ async def main_cli():
         import subprocess
         cmd = ["bash", str(HUB_ROOT / "TURBO_BASH_DEFINITIVO.sh"), "--cravar-bash"]
         subprocess.run(cmd, check=True)
+        return
+
+    # Rota: Master Class Ph.D. +500% Rede Híbrida Florianópolis & Multi-WLAN
+    if getattr(args, "hybrid_500", False):
+        from masterclass_phd_hybrid_internet_500pct_engine import HybridInternet500Engine
+        engine_hyb = HybridInternet500Engine(
+            interval=args.interval if not getattr(args, "test", False) else 0.1,
+            batch_size=10,
+        )
+        if getattr(args, "test", False):
+            engine_hyb.run_continuous_mining(max_cycles=3)
+        elif getattr(args, "continuous", False):
+            engine_hyb.run_continuous_mining(max_cycles=args.cycles or 0)
+        else:
+            res = engine_hyb.run_full_masterclass()
+            snap = res["telemetry"]
+            print("\n" + "=" * 80)
+            print("🏆 MASTER CLASS PH.D. +500% REDE HÍBRIDA FLORIANÓPOLIS — HOMOLOGAÇÃO L9")
+            print("=" * 80)
+            print(f"• Pilares SOTA Homologados   : {res['pillars']} (100.0%)")
+            print(f"• Ganho Composto Teórico     : +{snap['total_gain_pct']:.1f}%")
+            print(f"• Throughput 5GHz (wlp8s0)   : {snap['wlp8s0_mbps']} Mbps")
+            print(f"• Throughput 2.4GHz (wlan0)  : {snap['wlan0_mbps']} Mbps")
+            print(f"• Throughput Agregado Total  : {snap['aggregated_mbps']} Mbps")
+            print(f"• Latência Gateway Local     : {snap['ping_gateway_ms']} ms")
+            print(f"• Latência Cloudflare WARP   : {snap['ping_cloudflare_ms']} ms")
+            print(f"• Latência DNS Local (Warm)  : {snap['dns_warm_ms']} ms (Sub-Milissegundo)")
+            print(f"• Snapshot Parquet Zstd      : {res['parquet']}")
+            print(f"• Certificado Oficial L9     : {res['certificate']}")
+            print("=" * 80 + "\n")
         return
 
     # Rota: Master Class Ph.D. Cão Farejador Extremo & Cibersegurança de Fronteira

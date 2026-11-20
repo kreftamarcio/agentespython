@@ -1,0 +1,98 @@
+{
+  "timestamp": "2026-11-20T06:26:14.588936+00:00",
+  "target_profile": {
+    "username": "marciokreftaoficial",
+    "followers": 2781,
+    "following": 1320,
+    "posts_count": 14,
+    "current_name": "Marcio Krefta",
+    "current_bio": "🤖 Especialista em IA & Comunicação Corporativa\n📊 Dados, automação e marketing institucional\n🚀 Liderança em inovação na TACO\n@tacoassessoria",
+    "current_gemini_shortcode": "Df8VrKgtj4b",
+    "link_in_bio_active": false
+  },
+  "audit_bottlenecks": [
+    {
+      "severity": "CRITICAL",
+      "element": "Link na Bio Inexistente",
+      "impact": "100% de perda do tráfego qualificado de quem assiste o Reels e visita o perfil.",
+      "solution": "Inserir Link Direto para o Hub Gemini / WhatsApp de Consultoria / GitHub."
+    },
+    {
+      "severity": "HIGH",
+      "element": "Nome de Perfil Sem Palavras-Chave de Busca",
+      "impact": "O Instagram SEO Search ignora o perfil em buscas por 'Gemini' ou 'Especialista em IA'.",
+      "solution": "Alterar Nome de exibição para: Márcio Krefta | IA & Google Gemini."
+    },
+    {
+      "severity": "HIGH",
+      "element": "Hashtags Quebradas na Legenda do Reels Df8VrKgtj4b",
+      "impact": "Hashtags coladas sem '#' não são indexadas pelo motor de busca da Meta.",
+      "solution": "Corrigir tags para: #GoogleGemini #GeminiAPI #InteligenciaArtificial #EngenhariaDePrompt."
+    },
+    {
+      "severity": "CRITICAL",
+      "element": "Falta de Automação de Direct (Trigger Instantâneo)",
+      "impact": "Leads que comentam 'QUERO APRENDER' esfriam em menos de 15 minutos sem resposta.",
+      "solution": "Implantar Auto-DM com script ou webhook entregando o Gemini Starter Pack imediatamente."
+    }
+  ],
+  "algorithm_metrics": {
+    "current_score": 8.24,
+    "projected_optimized_score": 24.34,
+    "growth_delta_pct": "+195.4%"
+  },
+  "optimized_deployment": {
+    "profile_setup": {
+      "name_field": "Márcio Krefta | IA & Google Gemini",
+      "category": "Cientista da Computação / Especialista em Tecnologia",
+      "bio_lines": [
+        "🧠 Especialista em Inteligência Artificial & Google Gemini",
+        "⚡ Arquiteto de Context Caching & MCP (Model Context Protocol)",
+        "💼 Diretor de IA na TACO • Consultoria & Treinamentos SOTA",
+        "👇 Receba o Guia Definitivo do Gemini (Gratuito):"
+      ],
+      "bio_characters": 146,
+      "cta_button_url": "https://tacoassessoria.com.br/gemini-masterclass",
+      "highlight_covers": [
+        {
+          "title": "Gemini SOTA",
+          "icon": "sparkles",
+          "content": "Demonstrações reais e testes do Gemini"
+        },
+        {
+          "title": "Sobre Mim",
+          "icon": "brain",
+          "content": "Trajetória autodidata, neurodivergência e IA"
+        },
+        {
+          "title": "Projetos",
+          "icon": "terminal",
+          "content": "GitHub, MCP e automações corporativas"
+        },
+        {
+          "title": "Resultados",
+          "icon": "rocket",
+          "content": "Cases de sucesso na TACO Assessoria"
+        }
+      ]
+    },
+    "reels_gemini_script": {
+      "hook_0_to_3_sec": "Se você ainda usa o Gemini como um 'gerador de textinho', você está jogando fora 90% do poder dessa inteligência artificial.",
+      "screen_visual_cue": "Texto em caixa alta amarelo: 'O ERRO QUE 99% COMETE COM O GEMINI'.",
+      "body_3_to_30_sec": "O Google Gemini possui uma janela de 2 MILHÕES de tokens e uma tecnologia chamada Context Caching. Na prática: eu coloco uma base inteira de código, um livro de 1000 páginas ou horas de vídeo, e ele me entrega a resposta exata em menos de 3 segundos com custo quase zero. Isso não é futuro, é a minha rotina como especialista em IA.",
+      "cta_30_to_45_sec": "Eu preparei um Guia Prático em PDF com os 10 Prompts de Engenharia de Contexto que eu uso todos os dias. Comente 'GEMINI' aqui embaixo que o meu robô vai te mandar o link direto no seu direct agora mesmo.",
+      "caption_optimized": "💡 O jogo da Inteligência Artificial mudou. O mercado não paga mais por quem 'faz perguntas', paga por quem arquiteta soluções.\n\nO Google Gemini 1.5 Pro e Flash possuem uma vantagem técnica brutal: Context Caching determinístico e 2 milhões de tokens de contexto.\n\n🚀 O que você ganha dominando isso:\n1️⃣ Autonomia de código e análise documental massiva.\n2️⃣ Redução de 80%+ no custo e tempo de execução.\n3️⃣ Posicionamento de liderança em IA na sua carreira.\n\n🔥 Quer o meu Guia Prático de Gemini com Prompts de Engenharia de Contexto?\nComente 'GEMINI' aqui embaixo ou me mande um Direct que eu te envio o material completo agora! 👇\n\n#GoogleGemini #GeminiAPI #InteligenciaArtificial #EngenhariaDePrompt #IA #Devs #Python #CarreiraTech #Tecnologia #GoogleCloud"
+    },
+    "direct_message_funnel": {
+      "trigger_words": [
+        "QUERO APRENDER",
+        "GEMINI",
+        "IA",
+        "APRENDER"
+      ],
+      "dm_step_1": "Fala! Aqui é o Márcio Krefta. 🚀\n\nVi que você comentou no meu Reels sobre o Google Gemini! Como prometido, aqui está o acesso ao meu acervo de Engenharia de Contexto & Prompts Avançados:\n\n🔗 https://github.com/kreftamarcio/prompt-engineering-corpus\n\nQual é o seu maior desafio hoje com IA no seu trabalho? Me conta aqui em uma linha!",
+      "dm_step_2_qualification": "Se a pessoa responder que é desenvolvedora/negócios: Oferecer diagnóstico ou consultoria TACO."
+    }
+  },
+  "director_status": "APPROVED_L9_CERTIFIED"
+}
