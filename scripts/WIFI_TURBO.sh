@@ -32,8 +32,10 @@ NC='\033[0m'
 
 GATEWAY_IP="192.168.0.1"
 GATEWAY_MAC="2c:94:52:1a:ca:40"
-ETHERNET_IF="enp4s0"
-WIFI_IF="wlan0"
+ETHERNET_IF=$(ip -br link 2>/dev/null | awk '$1 ~ /^enp|^eth/ {print $1; exit}')
+[ -z "$ETHERNET_IF" ] && ETHERNET_IF="enp9s0"
+WIFI_IF="wlp8s0"
+WIFI_USB="wlan0"
 SSID_5G="RU_5G"
 SSID_2G="RU_2G"
 

@@ -1,7 +1,7 @@
 ================================================================================
   CERTIFICADO DE CRAVAÇÃO SOBERANA: 25 CONTAS GOOGLE AI PRO (JIO / GEMINI)
 ================================================================================
-Data de Cravação: 16/11/2026 22:51:48
+Data de Cravação: 19/11/2026 16:04:01
 Host: doido | Kernel: 7.0.0-43-generic
 Ambiente: Antigravity IDE · Python 3.12 · Hub Soberano L9
 

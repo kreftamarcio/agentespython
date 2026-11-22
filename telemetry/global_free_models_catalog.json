@@ -99,17 +99,6 @@
     "verified_status": "200_OK"
   },
   {
-    "model_id": "thinkingmachines/inkling-2-small:free",
-    "name": "Thinking Machines: Inkling 2 Small (free)",
-    "provider": "OpenRouter Free Tier",
-    "context_window": 1048576,
-    "modality": "text",
-    "cost_per_token": 0.0,
-    "latency_tier": "FAST",
-    "category": "general",
-    "verified_status": "200_OK"
-  },
-  {
     "model_id": "liquid/lfm-3-1.7b:free",
     "name": "LiquidAI: LFM3-1.7B (free)",
     "provider": "OpenRouter Free Tier",
