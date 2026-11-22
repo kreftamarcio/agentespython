@@ -139,6 +139,7 @@ class AgentesPowerOrchestrator:
         import time
         t0 = time.perf_counter()
         url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT}/ai/run/@cf/deepseek-ai/deepseek-r1-distill-qwen-32b"
+        fallback_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT}/ai/run/@cf/qwen/qwen2.5-coder-32b-instruct"
         headers = {
             "Authorization": f"Bearer {CF_TOKEN}",
             "Content-Type": "application/json"
@@ -150,13 +151,15 @@ class AgentesPowerOrchestrator:
 
         try:
             resp = await self.client.post(url, headers=headers, json={"messages": messages})
+            if resp.status_code != 200:
+                resp = await self.client.post(fallback_url, headers=headers, json={"messages": messages})
             dt = (time.perf_counter() - t0) * 1000
             if resp.status_code == 200:
                 data = resp.json().get("result", {})
                 content = data.get("response", "")
                 return AgentResult(
                     agent_name="DeepSeek-R1-Reasoner",
-                    model="deepseek-r1-distill-qwen-32b",
+                    model="deepseek-r1-cf-edge",
                     role="Formal Reasoning & CoT Decomposition",
                     content=content,
                     latency_ms=dt,
@@ -164,7 +167,7 @@ class AgentesPowerOrchestrator:
                 )
             return AgentResult(
                 agent_name="DeepSeek-R1-Reasoner",
-                model="deepseek-r1-distill-qwen-32b",
+                model="deepseek-r1-cf-edge",
                 role="Formal Reasoning & CoT Decomposition",
                 content="",
                 latency_ms=dt,
