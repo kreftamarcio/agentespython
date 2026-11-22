@@ -532,6 +532,7 @@ async def main_cli():
     parser.add_argument("--mining-8am", "--continuous-8am", "--gemini-mining-8am", dest="mining_8am", action="store_true", help="Master Class Ph.D. 8AM: Mineração Contínua de Repositórios Python, Economia de Tokens Gemini, Kaggle e ModelScope até as 08:00 AM")
     parser.add_argument("--scrape-20h", "--scraping-20h", "--extreme-scraping-20h", dest="scrape_20h", action="store_true", help="Master Class Ph.D. (+500%%): Raspagem Extrema em while True até as 20:00:00")
     parser.add_argument("--c-cpp-22h", "--c-cpp-world-hub", "--cpp-hub-22h", dest="cpp_22h", action="store_true", help="Master Class Ph.D. Suprema: O Maior e Melhor Hub de C e C++ do Mundo em while True até as 22:00:00")
+    parser.add_argument("--hyper-10am", "--mining-10am", "--2000pct-10am", dest="hyper_10am", action="store_true", help="Master Class Ph.D. (+2000%%): Hiper-Mineração em while True até as 10:00 AM da Manhã")
     parser.add_argument("--cycles", dest="cycles", type=int, default=None, help="Número de ciclos antes do break seguro no loop de mineração")
     parser.add_argument("--interval", dest="interval", type=float, default=1.0, help="Intervalo em segundos entre ciclos do loop de mineração")
     parser.add_argument("--test", dest="test", action="store_true", help="Modo de teste rápido determinístico para diagnósticos de masterclass")
@@ -541,6 +542,9 @@ async def main_cli():
     # Rota: Masterclasses de Elite Homologadas (Execução Instantânea Zero-Latency)
     if args.masterclass:
         mc_map = {
+            "10am": ("Master Class Ph.D. Suprema (+2000%): Hiper-Mineração até as 10:00 AM", "src/masterclass_phd_hyper_mining_2000pct_10am_engine.py"),
+            "hyper-10am": ("Master Class Ph.D. Suprema (+2000%): Hiper-Mineração até as 10:00 AM", "src/masterclass_phd_hyper_mining_2000pct_10am_engine.py"),
+            "2000pct": ("Master Class Ph.D. Suprema (+2000%): Hiper-Mineração até as 10:00 AM", "src/masterclass_phd_hyper_mining_2000pct_10am_engine.py"),
             "22h": ("Master Class Ph.D. Suprema: O Maior e Melhor Hub de C e C++ do Mundo até as 22:00:00", "src/masterclass_phd_sovereign_c_cpp_world_hub_22h_engine.py"),
             "cpp-22h": ("Master Class Ph.D. Suprema: O Maior e Melhor Hub de C e C++ do Mundo até as 22:00:00", "src/masterclass_phd_sovereign_c_cpp_world_hub_22h_engine.py"),
             "c-cpp-hub": ("Master Class Ph.D. Suprema: O Maior e Melhor Hub de C e C++ do Mundo até as 22:00:00", "src/masterclass_phd_sovereign_c_cpp_world_hub_22h_engine.py"),
@@ -804,6 +808,18 @@ async def main_cli():
             engine_22h.run_until_22h(interval_seconds=0.1, max_cycles=3)
         else:
             engine_22h.run_until_22h(interval_seconds=args.interval or 15.0, max_cycles=args.cycles)
+        return
+
+    # Rota: Master Class Ph.D. 10AM: Hiper-Mineração (+2000% SOTA) até as 10:00 AM
+    if getattr(args, "hyper_10am", False):
+        from masterclass_phd_hyper_mining_2000pct_10am_engine import (
+            HyperMining2000pctEngine,
+        )
+        engine_10am = HyperMining2000pctEngine()
+        if getattr(args, "test", False):
+            engine_10am.run_until_10am(interval_seconds=0.1, max_cycles=3)
+        else:
+            engine_10am.run_until_10am(interval_seconds=args.interval or 15.0, max_cycles=args.cycles)
         return
 
     # Rota: Master Class Ph.D. Especialização e Mineração C/C++ com IA até as 23:00
