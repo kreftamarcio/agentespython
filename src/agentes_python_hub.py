@@ -530,6 +530,8 @@ async def main_cli():
     parser.add_argument("--scientific-extraction", "--extreme-scientific", "--ciencia-extrema", dest="scientific_extraction", action="store_true", help="Master Class Ph.D.: Extração Extrema & Mineração Científica Universal de Python com IA (7 Clusters)")
     parser.add_argument("--continuous", "--infinite", "--loop-mining", dest="continuous", action="store_true", help="Modo Loop Infinito (while True) de Mineração Científica Contínua")
     parser.add_argument("--mining-8am", "--continuous-8am", "--gemini-mining-8am", dest="mining_8am", action="store_true", help="Master Class Ph.D. 8AM: Mineração Contínua de Repositórios Python, Economia de Tokens Gemini, Kaggle e ModelScope até as 08:00 AM")
+    parser.add_argument("--scrape-20h", "--scraping-20h", "--extreme-scraping-20h", dest="scrape_20h", action="store_true", help="Master Class Ph.D. (+500%%): Raspagem Extrema em while True até as 20:00:00")
+    parser.add_argument("--c-cpp-22h", "--c-cpp-world-hub", "--cpp-hub-22h", dest="cpp_22h", action="store_true", help="Master Class Ph.D. Suprema: O Maior e Melhor Hub de C e C++ do Mundo em while True até as 22:00:00")
     parser.add_argument("--cycles", dest="cycles", type=int, default=None, help="Número de ciclos antes do break seguro no loop de mineração")
     parser.add_argument("--interval", dest="interval", type=float, default=1.0, help="Intervalo em segundos entre ciclos do loop de mineração")
     parser.add_argument("--test", dest="test", action="store_true", help="Modo de teste rápido determinístico para diagnósticos de masterclass")
@@ -539,6 +541,11 @@ async def main_cli():
     # Rota: Masterclasses de Elite Homologadas (Execução Instantânea Zero-Latency)
     if args.masterclass:
         mc_map = {
+            "22h": ("Master Class Ph.D. Suprema: O Maior e Melhor Hub de C e C++ do Mundo até as 22:00:00", "src/masterclass_phd_sovereign_c_cpp_world_hub_22h_engine.py"),
+            "cpp-22h": ("Master Class Ph.D. Suprema: O Maior e Melhor Hub de C e C++ do Mundo até as 22:00:00", "src/masterclass_phd_sovereign_c_cpp_world_hub_22h_engine.py"),
+            "c-cpp-hub": ("Master Class Ph.D. Suprema: O Maior e Melhor Hub de C e C++ do Mundo até as 22:00:00", "src/masterclass_phd_sovereign_c_cpp_world_hub_22h_engine.py"),
+            "20h": ("Master Class Ph.D. Suprema (+500%): Raspagem Extrema até as 20:00:00", "src/masterclass_phd_extreme_scraping_20h_500pct_engine.py"),
+            "scraping-20h": ("Master Class Ph.D. Suprema (+500%): Raspagem Extrema até as 20:00:00", "src/masterclass_phd_extreme_scraping_20h_500pct_engine.py"),
             "usb-safe": ("Master Class Forense L9: Auditoria de Desconexão Segura do Cabo USB Motorola Edge 60 Neo", "scripts/masterclass_motorola_usb_safe_disconnect_auditor.py"),
             "usb": ("Master Class Forense L9: Auditoria de Desconexão Segura do Cabo USB Motorola Edge 60 Neo", "scripts/masterclass_motorola_usb_safe_disconnect_auditor.py"),
             "usb-disconnect": ("Master Class Forense L9: Auditoria de Desconexão Segura do Cabo USB Motorola Edge 60 Neo", "scripts/masterclass_motorola_usb_safe_disconnect_auditor.py"),
@@ -773,6 +780,30 @@ async def main_cli():
             engine_8am.run_until_8am(interval_seconds=0.1, max_cycles=3)
         else:
             engine_8am.run_until_8am(interval_seconds=args.interval or 15.0, max_cycles=args.cycles)
+        return
+
+    # Rota: Master Class Ph.D. 20H: Raspagem Extrema (+500% SOTA) até as 20:00
+    if getattr(args, "scrape_20h", False):
+        from masterclass_phd_extreme_scraping_20h_500pct_engine import (
+            ExtremeScraping20hEngine,
+        )
+        engine_20h = ExtremeScraping20hEngine()
+        if getattr(args, "test", False):
+            engine_20h.run_until_20h(interval_seconds=0.1, max_cycles=3)
+        else:
+            engine_20h.run_until_20h(interval_seconds=args.interval or 15.0, max_cycles=args.cycles)
+        return
+
+    # Rota: Master Class Ph.D. 22H: O Maior e Melhor Hub de C e C++ do Mundo até as 22:00
+    if getattr(args, "cpp_22h", False):
+        from masterclass_phd_sovereign_c_cpp_world_hub_22h_engine import (
+            SovereignCppHub22hEngine,
+        )
+        engine_22h = SovereignCppHub22hEngine()
+        if getattr(args, "test", False):
+            engine_22h.run_until_22h(interval_seconds=0.1, max_cycles=3)
+        else:
+            engine_22h.run_until_22h(interval_seconds=args.interval or 15.0, max_cycles=args.cycles)
         return
 
     # Rota: Master Class Ph.D. Especialização e Mineração C/C++ com IA até as 23:00
