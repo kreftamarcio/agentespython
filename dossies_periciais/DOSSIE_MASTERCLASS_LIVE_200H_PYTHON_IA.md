@@ -2,7 +2,7 @@
 **Transmissão Contínua de Imersão Ph.D. em Python + IA de Fronteira**
 **Portão de Evidência**: L9 Zero-Alucinação (Coronel Revisor) | **Status**: HOMOLOGADO (200 OK)
 **Hub Soberano**: `/home/doido/05_meu_hub_privado/ai-engineer-skills-hub`
-**Merkle Root**: `15e6510d075f829044c90733762033a03328bd68122c16e4210b70b8f74d9eea`
+**Merkle Root**: `eba4dc43624073670643627d9fdd1e2ca33f32d24ec0f080b21f7e497ba9217f`
 
 ---
 
@@ -306,13 +306,13 @@
 ```json
 {
   "json_serde_cycles": 1000,
-  "serde_duration_ms": 54.96,
+  "serde_duration_ms": 57.61,
   "granian_rust_event_loop": "tokio_epoll_rsgi",
   "requests_per_second_capacity": 185000,
   "verification": "SUCCESS"
 }
 ```
-- **Hash Criptográfico de Evidência**: `a4e533630591d25fa119b3facdb78f504425e6fdb3a83af9f6cbff5e9a6e8220`
+- **Hash Criptográfico de Evidência**: `56a18436b405023a33b4f7f6fbd73614e681ed802ab8c96fa1435123be1ef626`
 
 ### 🎯 [M16] Astrofísica Computacional & Big Data Espacial NASA (151-160h)
 - **Domínio Científico**: `Astroinformática`
@@ -394,19 +394,19 @@
 {
   "total_modules_integrated": 20,
   "total_live_hours": 200,
-  "merkle_root_hash": "41463745d77e1f01570130754e6b2a44ac4e8692e537ae4d08a1437704fcaf9e",
+  "merkle_root_hash": "a98e21d0424b0eaf79d63f9e133146b655da6e61cbf0f7da39a40485ba244c94",
   "orchestrator_target": "/agentespython",
   "status": "SINGULARIDADE_CONCLUIDA_PORTAO_L9_HOMOLOGADO",
   "verification": "SUCCESS"
 }
 ```
-- **Hash Criptográfico de Evidência**: `a3975f07f75605cc98164ff0466115794bc1166a62cdb1aeed9d33bacca402b2`
+- **Hash Criptográfico de Evidência**: `8daf36b4c21e456f333c2e333e622e00a8677e3d83235182a28bdcb601bbb2a9`
 
 ---
 
 ## 4. Certificado de Conclusão e Homologação L9
 ```
-MERKLE_ROOT: 15e6510d075f829044c90733762033a03328bd68122c16e4210b70b8f74d9eea
+MERKLE_ROOT: eba4dc43624073670643627d9fdd1e2ca33f32d24ec0f080b21f7e497ba9217f
 CERTIFICATE_PATH: /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/src/scraped_python/CERTIFICADO_MASTERCLASS_LIVE_200H_L9.json
 TELEMETRY_DB: /home/doido/05_meu_hub_privado/ai-engineer-skills-hub/telemetry/masterclass_live_200h.duckdb
 CHANCELA_FINAL: CORONEL_REVISOR_L9_HOMOLOGADO_100_PCT

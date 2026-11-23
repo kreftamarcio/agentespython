@@ -1,6 +1,6 @@
 {
-  "certificado_id": "CERT-SUPREMO-MASTERCLASS-PHD-1795002573",
-  "timestamp_utc": "2026-11-18T11:49:33.019498+00:00",
+  "certificado_id": "CERT-SUPREMO-MASTERCLASS-PHD-1795447228",
+  "timestamp_utc": "2026-11-23T15:20:28.034011+00:00",
   "status": "HOMOLOGADO_L9_SOBERANO",
   "governor": "Coronel Revisor L9 & Diretor Geral Supervisor",
   "skills_cravadas": [
@@ -31,14 +31,62 @@
       "config_path": "/home/doido/.gemini/config/skills/bash-soberano-200pct-sota/SKILL.md",
       "sha256": "62b395722e8d569ba5d1ed840aa503b915c63dc369339f8b89a98e88631fdde2",
       "size_bytes": 1284
+    },
+    {
+      "skill_name": "masterclass-comercial-vendas-phd",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/masterclass-comercial-vendas-phd/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/masterclass-comercial-vendas-phd/SKILL.md",
+      "sha256": "1f703419724e4be1ef00d43c420b32eb1bb7a5aa3856bd69d39498607bf22ad7",
+      "size_bytes": 1927
+    },
+    {
+      "skill_name": "masterclass-scraper-extremo-phd",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/masterclass-scraper-extremo-phd/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/masterclass-scraper-extremo-phd/SKILL.md",
+      "sha256": "badd6aee4ccdd62a4b2a9bd6fe94d41b48f186360d1494d0f9f3c4a1658c3cf2",
+      "size_bytes": 1084
+    },
+    {
+      "skill_name": "masterclass-18-motores-ia-free",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/masterclass-18-motores-ia-free/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/masterclass-18-motores-ia-free/SKILL.md",
+      "sha256": "8a3df1b119284cab151ed69eb41db6cb67d527a16cb439a982843fb1989246e0",
+      "size_bytes": 1070
+    },
+    {
+      "skill_name": "masterclass-orquestracao-multiagente",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/masterclass-orquestracao-multiagente/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/masterclass-orquestracao-multiagente/SKILL.md",
+      "sha256": "a2e61b78a464b10be0d1a19738943de99dd204f34c910c3c30c117887a8b7468",
+      "size_bytes": 948
+    },
+    {
+      "skill_name": "masterclass-direitos-humanos-tutela-pcd",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/masterclass-direitos-humanos-tutela-pcd/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/masterclass-direitos-humanos-tutela-pcd/SKILL.md",
+      "sha256": "ec3899275c9bdf7eb71fb26799d11eb68a62db71018ea2aabc0ae0e5c755d0c4",
+      "size_bytes": 1090
+    },
+    {
+      "skill_name": "masterclass-motorola-turbo-cyber",
+      "hub_path": "/home/doido/05_meu_hub_privado/ai-engineer-skills-hub/skills/masterclass-motorola-turbo-cyber/SKILL.md",
+      "config_path": "/home/doido/.gemini/config/skills/masterclass-motorola-turbo-cyber/SKILL.md",
+      "sha256": "7354cd5378cc24ea10b2cb2f4b55f2eab91c66776ce2aa717bf6777d08213bbb",
+      "size_bytes": 1080
     }
   ],
-  "registros_colunares_auditados": 828982,
+  "registros_colunares_auditados": 3318871,
   "clusters_minerados": [
     "Cão Farejador Extremo & Frontier Cybersecurity",
     "C++ Nanobind & DuckDB High-Performance Interop",
     "SanDisk Flash SSD Storage & IDE Optimization",
-    "Bash Soberano +200% SOTA OS Kernel Tuning"
+    "Bash Soberano +200% SOTA OS Kernel Tuning",
+    "Masterclass Comercial & Playbook de Vendas Ph.D.",
+    "Masterclass Scraper Extremo Ph.D. (+500 Trilhões %)",
+    "Masterclass Suíte de 18 Motores de IA Free (Zero Custo)",
+    "Masterclass Orquestração Multiagente Resiliente",
+    "Masterclass Escudo de Direitos Humanos & Tutela PcD",
+    "Masterclass Motorola Edge 60 Neo Turbo Cyber"
   ],
   "zero_cost_total": "R$ 0,00"
 }
