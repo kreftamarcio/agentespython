@@ -600,6 +600,12 @@ def build_clone_manifest(
             target_rel_path=".var/app/com.google.Chrome/config/google-chrome/Profile 3/Extensions/bpanegeigcjabmofichmidnfmfhomkgo",
         ),
         CloneSyncItem(
+            name="local_applications_desktop",
+            category="runtime",
+            source_path=home / ".local" / "share" / "applications",
+            target_rel_path=".local/share/applications",
+        ),
+        CloneSyncItem(
             name="gemini_projects_json",
             category="auth",
             source_path=home / ".gemini" / "projects.json",
@@ -636,8 +642,8 @@ def _prepare_target_container(target: Path, is_file: bool, deref: bool) -> None:
     target.mkdir(parents=True, exist_ok=True)
 
 
-def run_sync_item(item: CloneSyncItem, usb_home: Path, dry_run: bool = False) -> SyncStepResult:
-    """Execute incremental rsync for one manifest item."""
+def run_sync_item(item: CloneSyncItem, usb_home: Path, dry_run: bool = False, force: bool = False) -> SyncStepResult:
+    """Execute incremental (or forced checksum/ignore-times) rsync for one manifest item."""
     t0 = time.perf_counter()
     target = usb_home / item.target_rel_path
     if not item.source_path.exists():
@@ -656,6 +662,10 @@ def run_sync_item(item: CloneSyncItem, usb_home: Path, dry_run: bool = False) ->
         _prepare_target_container(target, item.is_file, item.dereference_symlinks)
 
     cmd = ["rsync", "-a", "--stats", "--no-specials", "--no-devices"]
+    if force:
+        cmd.append("--checksum")
+        if item.category in ("auth", "ide_ai", "cli_ai", "vscode"):
+            cmd.append("--ignore-times")
     if item.dereference_symlinks:
         cmd.append("-L")
     if item.delete_extraneous and not item.is_file:
@@ -899,6 +909,7 @@ def execute_usb_clone_masterclass(
     usb_mount: Path | None = None,
     dry_run: bool = False,
     min_free_gb: float = 1.5,
+    force: bool = False,
 ) -> tuple[UsbCloneMasterclassReceipt, list[SyncStepResult], list[Sha256ParityCheck]]:
     """Run the full 500GB -> USB 120GB Master Class synchronization and SHA-256 verification."""
     pc_home = Path.home()
@@ -917,7 +928,7 @@ def execute_usb_clone_masterclass(
     t_all = time.perf_counter()
     step_results: list[SyncStepResult] = []
     for item in manifest:
-        res = run_sync_item(item, usb_home=usb_home, dry_run=dry_run)
+        res = run_sync_item(item, usb_home=usb_home, dry_run=dry_run, force=force)
         step_results.append(res)
 
     rewrites = canonicalize_usb_configs(usb_home=usb_home, dry_run=dry_run)
@@ -970,10 +981,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Master Class Clone 500GB Hub+IDE -> USB SSD 120GB")
     parser.add_argument("--usb-mount", type=Path, default=None, help="Explicit mount path of external 120GB SSD")
     parser.add_argument("--dry-run", action="store_true", help="Compute transfer deltas without writing to USB SSD")
+    parser.add_argument("--force", action="store_true", help="Force checksum/ignore-times overwrite parity across all configs and APIs")
     parser.add_argument("--json", action="store_true", help="Emit JSON receipt cleanly")
     args = parser.parse_args(argv)
 
-    receipt, steps, parity = execute_usb_clone_masterclass(usb_mount=args.usb_mount, dry_run=args.dry_run)
+    receipt, steps, parity = execute_usb_clone_masterclass(
+        usb_mount=args.usb_mount,
+        dry_run=args.dry_run,
+        force=args.force,
+    )
     if args.json:
         print(json.dumps({"receipt": receipt.model_dump(), "steps": [s.model_dump() for s in steps], "parity": [p.model_dump() for p in parity]}, indent=2))
         return 0 if receipt.steps_failed == 0 else 1
