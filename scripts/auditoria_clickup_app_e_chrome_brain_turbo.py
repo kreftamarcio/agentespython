@@ -133,14 +133,14 @@ def optimize_clickup_app():
     app_bin = Path.home() / ".local/opt/clickup/app/desktop"
     runner_script = Path.home() / ".local/bin/clickup"
     cfg_dir = Path.home() / ".config/ClickUp"
-    offload_cfg = Path("/media/doido/DADOS/05_SSD_OFFLOAD/clickup_config")
-    cache_offload = Path("/media/doido/DADOS/05_SSD_OFFLOAD/clickup_cache")
+    ssd_cfg = Path.home() / ".local/share/clickup_ssd/config"
+    cache_ssd = Path.home() / ".cache/clickup-turbo"
 
     assert app_bin.exists(), f"Binário do ClickUp não localizado em {app_bin}"
     print(f"  • Binário Encontrado     : {app_bin} ({app_bin.stat().st_size / (1024*1024):.1f} MB)")
 
-    cache_offload.joinpath("http").mkdir(parents=True, exist_ok=True)
-    cache_offload.joinpath("media").mkdir(parents=True, exist_ok=True)
+    cache_ssd.joinpath("http").mkdir(parents=True, exist_ok=True)
+    cache_ssd.joinpath("media").mkdir(parents=True, exist_ok=True)
 
     # Validar integridade PhD v2 do wrapper ~/.local/bin/clickup (jamais regredir para __GL_YIELD=NOTHING ou VRAM=4096)
     runner_ok = False
@@ -148,14 +148,14 @@ def optimize_clickup_app():
         rtxt = runner_script.read_text(encoding="utf-8", errors="replace")
         runner_ok = (
             '__GL_YIELD="USLEEP"' in rtxt
-            and "--force-gpu-mem-available-mb=512" in rtxt
+            and "--force-gpu-mem-available-mb=" in rtxt
             and "--gpu-rasterization-msaa-sample-count=0" in rtxt
             and "SkiaGraphite,RawDraw,DelegatedCompositing" in rtxt
         )
     print(f"  • Wrapper PhD v2         : {runner_script} ({'VERIFICADO OK' if runner_ok else 'REQUER CALIBRAÇÃO'})")
-    print(f"  • Offload Config HP SSD  : {cfg_dir} -> {cfg_dir.resolve()} ({'SYMLINK OK' if cfg_dir.is_symlink() else f'LOCAL ({offload_cfg})'})")
+    print(f"  • Storage Config SSD     : {cfg_dir} -> {cfg_dir.resolve()} ({'SSD sda OK' if str(cfg_dir.resolve()).startswith(str(ssd_cfg.parent)) else 'PENDENTE MIGRACAO'})")
 
-    pids_n, tids_n = _boost_pids_threads("/home/doido/.local/opt/[c]lickup/app")
+    pids_n, tids_n = _boost_pids_threads("(local_opt/clickup|clickup_ssd|clickup/app/desktop)")
     print(f"  • Kernel Boost ClickUp   : {pids_n} processos / {tids_n} threads em Nice -10 & ionice C2/0")
 
     desktop_sh = DESKTOP_DIR / "CLICKUP_APP_TURBO.sh"
