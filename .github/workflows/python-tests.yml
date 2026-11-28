@@ -1,0 +1,42 @@
+# Testes do portao L9.
+#
+# Roda so as suites novas, que nao precisam do workspace uv instalado:
+# a suite antiga (test_sorcerer_core.py) exige sorcerer_core + pydantic e
+# continua sendo rodada localmente/por quem tem o ambiente sincronizado.
+name: Python Tests (L9)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unittest:
+    name: unittest (gate + auditor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Testes do portao L9
+        run: python -m unittest discover -s tests -p "test_l9_gate.py" -v
+
+      - name: Testes do auditor de portfolio
+        run: python -m unittest discover -s tests -p "test_portfolio_auditor.py" -v
